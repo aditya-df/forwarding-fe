@@ -40,7 +40,7 @@ export default function Component() {
         },
         {
           name: 'Contact',
-          route: '/master'
+          route: '/master/contacts'
         },
         {
           name: 'Bill of Lading',
