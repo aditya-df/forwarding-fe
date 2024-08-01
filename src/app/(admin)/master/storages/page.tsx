@@ -121,11 +121,11 @@ export default function AirlinePage() {
     const [columnDefs, setColumnDefs] = useState<ColDef[]>([
         {
             field: "isDeleted",
-            headerName: 'del'
+            headerName: 'del',
         },
-        { field: "code", headerName: 'Code' },
-        { field: "airlineCode", headerName: 'Group Name' },
-        { field: "createdAt", headerName: 'Entry Date', valueFormatter: p => dateFormat(p.value) },
+        { field: "code", headerName: 'Name' },
+        { field: "airlineCode", headerName: 'Shipment Status', initialWidth: 150 },
+        { field: "description", headerName: 'Ranged Description', },
     ])
 
     const [selectedData, setSelectedData] = useState<Data>()

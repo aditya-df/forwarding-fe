@@ -52,7 +52,7 @@ export default function Component() {
         },
         {
           name: 'User',
-          route: '/master'
+          route: '/master/users'
         },
         {
           name: 'Principle',
