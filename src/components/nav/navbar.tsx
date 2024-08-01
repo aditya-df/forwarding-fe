@@ -48,7 +48,7 @@ export default function Component() {
         },
         {
           name: 'Vessel',
-          route: '/master'
+          route: '/master/vessels'
         },
         {
           name: 'User',
