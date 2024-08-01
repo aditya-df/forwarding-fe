@@ -1,359 +1,211 @@
-/**
- * v0 by Vercel.
- * @see https://v0.dev/t/Iz9tCZs2gPm
- * Documentation: https://v0.dev/docs#integrating-generated-code-into-your-nextjs-app
- */
 "use client"
 
-import { useState, useEffect } from "react"
-import { Button } from "@/components/ui/button"
-import { Input } from "@/components/ui/input"
-import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription, DialogFooter, DialogClose } from "@/components/ui/dialog"
-import { Label } from "@/components/ui/label"
+import { useEffect, useState } from 'react'
+import { ColDef } from "ag-grid-community";
 
 import { useStore } from '@/stores/airlines/useStore'
+import { Data } from '@/stores/airlines/model';
+import { dateFormat } from '@/lib/utils'
 
 import Table from '@/components/layouts/table'
+import { Button } from '@/components/ui/button';
+import {
+    Dialog,
+    DialogContent,
+    DialogHeader,
+    DialogTitle,
+    DialogDescription,
+    DialogTrigger
+} from "@/components/ui/dialog"
+import { Label } from "@/components/ui/label"
+import { Input } from "@/components/ui/input"
+import { Cross2Icon, FilePlusIcon } from '@radix-ui/react-icons';
 
-export default function Component() {
-    const store = useStore()
-    const { data: dataStore } = store
-
+interface modal {
+    open: boolean
+    save: (data: any) => void
+    close: () => void
+    data?: any
+}
+function ModalCreate({ open, save, close, data }: modal) {
+    const [mutatedData, setMutatedData] = useState(new Data())
     useEffect(() => {
-        store.getList({ page: 1, limit: 1 })
+        setMutatedData({ ...data })
+    }, [data])
+
+    const [columnDefs, setColumnDefs] = useState<ColDef[]>([
+        { field: "internationalCode", headerName: 'Int. Country', cellStyle: { textAlign: 'center' } },
+        { field: "name", headerName: 'Country Name' },
+    ])
+
+    return (
+        <Dialog open={open} onOpenChange={close}>
+            <DialogContent className="sm:max-w-[800px] max-h-[90vh] overflow-y-auto pt-0">
+                <DialogHeader className='sticky top-0 bg-background pt-6 pb-2 border-b'>
+                    <DialogTitle>Master Airline</DialogTitle>
+                    <DialogDescription className='mt-2'>
+                        <Button onClick={() => save(mutatedData)} variant={'ghost'} size={'sm'} type='submit' className='hover:bg-gray-200'>
+                            <FilePlusIcon className="mr-2 h-4 w-4" />Save
+                        </Button>
+                        <Button onClick={close} variant={'ghost'} size={'sm'} className='hover:bg-gray-200'>
+                            <Cross2Icon className="mr-2 h-4 w-4" />Close
+                        </Button>
+                    </DialogDescription>
+                </DialogHeader>
+
+                <div className="grid gap-4 py-4">
+                    <div className="grid grid-cols-4 gap-4 items-center">
+                        <Label htmlFor="code" className="text-right">
+                            Code
+                        </Label>
+                        <Input id="code" className="col-span-3" disabled value={mutatedData.id} />
+                    </div>
+                    <div className="grid grid-cols-4 gap-4 items-center">
+                        <Label htmlFor="int-name" className="text-right">
+                            International Code
+                        </Label>
+                        <Input
+                            id="int-name"
+                            className="col-span-3"
+                            value={mutatedData.airlineCode}
+                            onChange={(e) => setMutatedData({ ...mutatedData, airlineCode: e.target.value })}
+                        />
+                    </div>
+                    <div className="grid grid-cols-4 gap-4 items-center">
+                        <Label htmlFor="initial-company" className="text-right">
+                            Name
+                        </Label>
+                        <Input
+                            id="initial-company"
+                            className="col-span-3"
+                            value={mutatedData.airlineName}
+                            onChange={(e) => setMutatedData({ ...mutatedData, airlineName: e.target.value })}
+                        />
+                    </div>
+                </div>
+            </DialogContent>
+        </Dialog>
+    )
+}
+
+function ModalConfirmation({ open, save, close, data }: modal) {
+    return (
+        <Dialog open={open} onOpenChange={close}>
+            <DialogContent className="sm:max-w-[420px]">
+                <div className="flex flex-col items-center justify-center gap-6 px-6 py-8">
+                    <div className="space-y-2 text-center">
+                        <h3 className="text-2xl font-bold">Are you sure?</h3>
+                        <p className="text-muted-foreground">
+                            Please confirm that you wish to proceed with this action. Note that this change is irreversible.
+                        </p>
+                    </div>
+                    <div className="flex w-full justify-between gap-4">
+                        <Button variant="outline" onClick={close}>Cancel</Button>
+                        <Button className="flex-1" onClick={save}>Confirm</Button>
+                    </div>
+                </div>
+            </DialogContent>
+        </Dialog>
+    )
+}
+function ModalNotification({ open, save, close, data }: modal) {
+    return (
+        <Dialog open={open} onOpenChange={close}>
+            <DialogContent className="sm:max-w-[420px]">
+                <div className="flex flex-col items-center justify-center gap-6 px-6 py-8">
+                    <div className="space-y-2 text-center">
+                        <h3 className="text-2xl font-bold">Information</h3>
+                        <p className="text-muted-foreground">
+                            Please select Data first
+                        </p>
+                    </div>
+                    <div className="flex w-full justify-between gap-4">
+                        <Button className="flex-1" onClick={close}>Ok</Button>
+                    </div>
+                </div>
+            </DialogContent>
+        </Dialog>
+    )
+}
+
+export default function AirlinePage() {
+    const store = useStore()
+    const { data: dataStore, loading } = store
+
+    const [page, setPage] = useState(1)
+    const [limit, setLimit] = useState(10)
+    const loadData = () => {
+        store.getList({ page, limit })
+    }
+    useEffect(() => {
+        loadData()
     }, [])
 
-    const [searchTerm, setSearchTerm] = useState("")
-    const [sortColumn, setSortColumn] = useState("Code")
-    const [sortDirection, setSortDirection] = useState("asc")
-    const [columnWidths, setColumnWidths] = useState({
-        isDelete: 50,
-        Code: 100,
-        Int: 100,
-        Airline: 200,
-        "Entry date": 150,
-    })
-    const [showModal, setShowModal] = useState(false)
-    const data = dataStore?.map((item) => {
-        return {
-            isDelete: item.isDeleted,
-            Code: item.code,
-            Int: item.airlineCode,
-            Airline: item.airlineName,
-            "Entry date": item.createdAt,
-        }
-    })
-    const filteredData = data?.filter((item) =>
-        Object.values(item).some((value) => value?.toString().toLowerCase().includes(searchTerm.toLowerCase())),
-    )
-    const sortedData = filteredData?.sort((a: { [key: string]: any }, b: { [key: string]: any }) => {
-        const aValue = a[sortColumn]
-        const bValue = b[sortColumn]
-        if (aValue < bValue) return sortDirection === "asc" ? -1 : 1
-        if (aValue > bValue) return sortDirection === "asc" ? 1 : -1
-        return 0
-    })
-    const handleSort = (column: string) => {
-        if (sortColumn === column) {
-            setSortDirection(sortDirection === "asc" ? "desc" : "asc")
+    const [columnDefs, setColumnDefs] = useState<ColDef[]>([
+        {
+            field: "isDeleted",
+            headerName: 'del', width: 100,
+        },
+        { field: "code", headerName: 'Code', cellStyle: { textAlign: 'center' } },
+        { field: "airlineCode", headerName: 'Int' },
+        { field: "airlineName", headerName: 'Airline' },
+        { field: "createdAt", headerName: 'Entry Date', valueFormatter: p => dateFormat(p.value) },
+    ])
+
+    const [selectedData, setSelectedData] = useState<Data>()
+    const [modalType, setModalType] = useState('')
+    const closeModal = () => {
+        setModalType('')
+    }
+
+    const handleSaveModal = (data: any) => {
+        if (modalType === 'edit') {
+            store.update(data)
         } else {
-            setSortColumn(column)
-            setSortDirection("asc")
+            store.create(data)
+        }
+        closeModal()
+        setSelectedData(new Data())
+    }
+    const handleDelete = () => {
+        if (selectedData?.id) {
+            store.delete(selectedData.id)
+            closeModal()
+            setSelectedData(new Data())
         }
     }
-    const handleResize = (column: string, width: string) => {
-        setColumnWidths((prevWidths) => ({
-            ...prevWidths,
-            [column]: width,
-        }))
-    }
-    const handleCreateData = () => {
-        setShowModal(true)
-    }
-    const handleCloseModal = () => {
-        setShowModal(false)
-    }
+    useEffect(() => {
+        if (modalType === 'create') {
+            setSelectedData(new Data())
+        }
+    }, [modalType])
+
     return (
         <div className="p-4 sm:p-6 md:p-8">
-            <div className="mb-4 flex items-center justify-between">
-                <h1 className="text-2xl font-bold">Master Airlines</h1>
-                <div className="flex items-center">
-                    <Button onClick={handleCreateData}>Create Data</Button>
-                </div>
+            <div className="mb-2 flex items-center justify-between">
+                <h1 className="text-2xl font-bold">Master Airline</h1>
             </div>
-            <div className="overflow-x-auto">
-                <table className="w-full table-auto">
-                    <thead>
-                        <tr>
-                            <th
-                                className="cursor-pointer px-4 py-3 text-left text-sm font-medium text-gray-500 hover:bg-gray-100"
-                                onClick={() => handleSort("isDelete")}
-                            >
-                                <div className="flex items-center">
-                                    <span>Del</span>
-                                    {sortColumn === "isDelete" && <ArrowUpDownIcon className="ml-2 h-4 w-4 text-gray-400" />}
-                                </div>
-                                <div className="mt-2">
-                                    <Input
-                                        type="text"
-                                        placeholder="Search..."
-                                        value={searchTerm}
-                                        onChange={(e) => setSearchTerm(e.target.value)}
-                                        className="w-full max-w-sm rounded-md border border-gray-300 px-3 py-2 text-sm focus:border-primary focus:outline-none focus:ring-2 focus:ring-primary"
-                                    />
-                                </div>
-                            </th>
-                            <th
-                                className="cursor-pointer px-4 py-3 text-left text-sm font-medium text-gray-500 hover:bg-gray-100"
-                                onClick={() => handleSort("Code")}
-                            >
-                                <div className="flex items-center">
-                                    <span>Code</span>
-                                    {sortColumn === "Code" && <ArrowUpDownIcon className="ml-2 h-4 w-4 text-gray-400" />}
-                                </div>
-                                <div className="mt-2">
-                                    <Input
-                                        type="text"
-                                        placeholder="Search..."
-                                        value={searchTerm}
-                                        onChange={(e) => setSearchTerm(e.target.value)}
-                                        className="w-full max-w-sm rounded-md border border-gray-300 px-3 py-2 text-sm focus:border-primary focus:outline-none focus:ring-2 focus:ring-primary"
-                                    />
-                                </div>
-                            </th>
-                            <th
-                                className="cursor-pointer px-4 py-3 text-left text-sm font-medium text-gray-500 hover:bg-gray-100"
-                                onClick={() => handleSort("Int")}
-                            >
-                                <div className="flex items-center">
-                                    <span>Int</span>
-                                    {sortColumn === "Int" && <ArrowUpDownIcon className="ml-2 h-4 w-4 text-gray-400" />}
-                                </div>
-                                <div className="mt-2">
-                                    <Input
-                                        type="text"
-                                        placeholder="Search..."
-                                        value={searchTerm}
-                                        onChange={(e) => setSearchTerm(e.target.value)}
-                                        className="w-full max-w-sm rounded-md border border-gray-300 px-3 py-2 text-sm focus:border-primary focus:outline-none focus:ring-2 focus:ring-primary"
-                                    />
-                                </div>
-                            </th>
-                            <th
-                                className="cursor-pointer px-4 py-3 text-left text-sm font-medium text-gray-500 hover:bg-gray-100"
-                                onClick={() => handleSort("Airline")}
-                            >
-                                <div className="flex items-center">
-                                    <span>Airline</span>
-                                    {sortColumn === "Airline" && <ArrowUpDownIcon className="ml-2 h-4 w-4 text-gray-400" />}
-                                </div>
-                                <div className="mt-2">
-                                    <Input
-                                        type="text"
-                                        placeholder="Search..."
-                                        value={searchTerm}
-                                        onChange={(e) => setSearchTerm(e.target.value)}
-                                        className="w-full rounded-md border border-gray-300 px-3 py-2 text-sm focus:border-primary focus:outline-none focus:ring-2 focus:ring-primary"
-                                    />
-                                </div>
-                            </th>
-                            <th
-                                className="cursor-pointer px-4 py-3 text-left text-sm font-medium text-gray-500 hover:bg-gray-100"
-                                onClick={() => handleSort("Entry date")}
-                            >
-                                <div className="flex items-center">
-                                    <span>Entry date</span>
-                                    {sortColumn === "Entry date" && <ArrowUpDownIcon className="ml-2 h-4 w-4 text-gray-400" />}
-                                </div>
-                                <div className="mt-2">
-                                    <Input
-                                        type="text"
-                                        placeholder="Search..."
-                                        value={searchTerm}
-                                        onChange={(e) => setSearchTerm(e.target.value)}
-                                        className="w-full max-w-sm rounded-md border border-gray-300 px-3 py-2 text-sm focus:border-primary focus:outline-none focus:ring-2 focus:ring-primary"
-                                    />
-                                </div>
-                            </th>
-                        </tr>
-                    </thead>
-                    <tbody>
-                        {sortedData?.map((item, index) => (
-                            <tr
-                                key={index}
-                                className={`border-b border-gray-200 hover:bg-gray-100`}
-                            >
-                                <td className="px-4 py-3 text-sm font-medium" style={{ width: columnWidths.isDelete }}>
-                                    {item.isDelete && (
-                                        <TrashIcon className="h-5 w-5 text-red-500" />
-                                    )}
-                                </td>
-                                <td className="px-4 py-3 text-sm font-medium" style={{ width: columnWidths.Code }}>
-                                    {item.Code}
-                                </td>
-                                <td className="px-4 py-3 text-sm font-medium" style={{ width: columnWidths.Int }}>
-                                    {item.Int}
-                                </td>
-                                <td className="px-4 py-3 text-sm font-medium" style={{ width: columnWidths.Airline }}>
-                                    {item.Airline}
-                                </td>
-                                <td className="px-4 py-3 text-sm font-medium" style={{ width: columnWidths["Entry date"] }}>
-                                    {item["Entry date"]}
-                                </td>
-                            </tr>
-                        ))}
-                    </tbody>
-                </table>
+            <div>
+                <Table
+                    loading={loading}
+                    rowData={dataStore}
+                    columnDefs={columnDefs}
+                    setModalType={setModalType}
+                    reload={loadData}
+                    setRowSelection={setSelectedData}
+                />
             </div>
-            {showModal && (
-                <Dialog open={showModal} onOpenChange={handleCloseModal}>
-                    <DialogContent className="sm:max-w-[425px]">
-                        <DialogHeader>
-                            <DialogTitle>Create New Data</DialogTitle>
-                            <DialogDescription>Fill out the form to create a new data entry.</DialogDescription>
-                        </DialogHeader>
-                        <div className="grid gap-4 py-4">
-                            <div className="grid items-center grid-cols-4 gap-4">
-                                <Label htmlFor="code" className="text-right">
-                                    Code
-                                </Label>
-                                <Input id="code" className="col-span-3" />
-                            </div>
-                            <div className="grid items-center grid-cols-4 gap-4">
-                                <Label htmlFor="int" className="text-right">
-                                    Int
-                                </Label>
-                                <Input id="int" className="col-span-3" />
-                            </div>
-                            <div className="grid items-center grid-cols-4 gap-4">
-                                <Label htmlFor="airline" className="text-right">
-                                    Airline
-                                </Label>
-                                <Input id="airline" className="col-span-3" />
-                            </div>
-                            <div className="grid items-center grid-cols-4 gap-4">
-                                <Label htmlFor="entryDate" className="text-right">
-                                    Entry Date
-                                </Label>
-                                <Input id="entryDate" className="col-span-3" />
-                            </div>
-                        </div>
-                        <DialogFooter>
-                            <Button type="submit">Create</Button>
-                            <div>
-                                <Button variant="ghost">Cancel</Button>
-                            </div>
-                        </DialogFooter>
-                    </DialogContent>
-                </Dialog>
-            )}
+            <ModalCreate
+                open={modalType === 'create' || (modalType === 'edit' && selectedData?.airlineName != null && 'airlineName' in selectedData)}
+                close={closeModal}
+                save={handleSaveModal}
+                data={selectedData}
+            />
+            <ModalConfirmation open={modalType === 'delete' && selectedData?.airlineName != null && 'id' in selectedData} close={closeModal} save={handleDelete} />
+            <ModalNotification
+                open={(modalType === 'delete' || modalType === 'edit') && selectedData?.airlineName == null}
+                close={closeModal} save={handleDelete}
+            />
         </div>
-    )
-}
-
-function ArrowUpDownIcon(props: any) {
-    return (
-        <svg
-            {...props}
-            xmlns="http://www.w3.org/2000/svg"
-            width="24"
-            height="24"
-            viewBox="0 0 24 24"
-            fill="none"
-            stroke="currentColor"
-            strokeWidth="2"
-            strokeLinecap="round"
-            strokeLinejoin="round"
-        >
-            <path d="m21 16-4 4-4-4" />
-            <path d="M17 20V4" />
-            <path d="m3 8 4-4 4 4" />
-            <path d="M7 4v16" />
-        </svg>
-    )
-}
-
-
-function ArrowUpIcon(props: any) {
-    return (
-        <svg
-            {...props}
-            xmlns="http://www.w3.org/2000/svg"
-            width="24"
-            height="24"
-            viewBox="0 0 24 24"
-            fill="none"
-            stroke="currentColor"
-            strokeWidth="2"
-            strokeLinecap="round"
-            strokeLinejoin="round"
-        >
-            <path d="m5 12 7-7 7 7" />
-            <path d="M12 19V5" />
-        </svg>
-    )
-}
-
-
-function CircleCheckIcon(props: any) {
-    return (
-        <svg
-            {...props}
-            xmlns="http://www.w3.org/2000/svg"
-            width="24"
-            height="24"
-            viewBox="0 0 24 24"
-            fill="none"
-            stroke="currentColor"
-            strokeWidth="2"
-            strokeLinecap="round"
-            strokeLinejoin="round"
-        >
-            <circle cx="12" cy="12" r="10" />
-            <path d="m9 12 2 2 4-4" />
-        </svg>
-    )
-}
-
-
-function TrashIcon(props: any) {
-    return (
-        <svg
-            {...props}
-            xmlns="http://www.w3.org/2000/svg"
-            width="24"
-            height="24"
-            viewBox="0 0 24 24"
-            fill="none"
-            stroke="currentColor"
-            strokeWidth="2"
-            strokeLinecap="round"
-            strokeLinejoin="round"
-        >
-            <path d="M3 6h18" />
-            <path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6" />
-            <path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2" />
-        </svg>
-    )
-}
-
-
-function XIcon(props: any) {
-    return (
-        <svg
-            {...props}
-            xmlns="http://www.w3.org/2000/svg"
-            width="24"
-            height="24"
-            viewBox="0 0 24 24"
-            fill="none"
-            stroke="currentColor"
-            strokeWidth="2"
-            strokeLinecap="round"
-            strokeLinejoin="round"
-        >
-            <path d="M18 6 6 18" />
-            <path d="m6 6 12 12" />
-        </svg>
     )
 }
