@@ -67,7 +67,7 @@ function ModalCreate({ open, save, close, data }: modal) {
         <Dialog open={open} onOpenChange={close}>
             <DialogContent className="sm:max-w-[800px] max-h-[90vh] overflow-y-auto pt-0">
                 <DialogHeader className='sticky top-0 bg-background pt-6 pb-2 border-b'>
-                    <DialogTitle>Master Country</DialogTitle>
+                    <DialogTitle>Master City</DialogTitle>
                     <DialogDescription className='mt-2'>
                         <Button onClick={() => save(mutatedData)} variant={'ghost'} size={'sm'} type='submit' className='hover:bg-gray-200'>
                             <FilePlusIcon className="mr-2 h-4 w-4" />Save

@@ -45,7 +45,7 @@ function ModalCreate({ open, save, close, data }: modal) {
         <Dialog open={open} onOpenChange={close}>
             <DialogContent className="sm:max-w-[800px] max-h-[90vh] overflow-y-auto pt-0">
                 <DialogHeader className='sticky top-0 bg-background pt-6 pb-2 border-b'>
-                    <DialogTitle>Master Vessels</DialogTitle>
+                    <DialogTitle>Master Vessel</DialogTitle>
                     <DialogDescription className='mt-2'>
                         <Button onClick={() => save(mutatedData)} variant={'ghost'} size={'sm'} type='submit' className='hover:bg-gray-200'>
                             <FilePlusIcon className="mr-2 h-4 w-4" />Save
@@ -146,7 +146,7 @@ export default function AirlinePage() {
     return (
         <div className="p-4 sm:p-6 md:p-8">
             <div className="mb-2 flex items-center justify-between">
-                <h1 className="text-2xl font-bold">Master Vessels</h1>
+                <h1 className="text-2xl font-bold">Master Vessel</h1>
             </div>
             <div>
                 <Table

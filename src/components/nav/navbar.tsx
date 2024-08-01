@@ -60,7 +60,7 @@ export default function Component() {
         },
         {
           name: 'Storage',
-          route: '/master'
+          route: '/master/storages'
         },
       ]
     },
