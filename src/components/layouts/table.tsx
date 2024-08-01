@@ -40,6 +40,13 @@ const TableComponent = (
         if (setRowSelection)
             setRowSelection(selectedRows.length === 1 ? selectedRows[0] : null);
     }, []);
+
+    const isRowSelectable = (rowNode: any) => !rowNode.data.isDeleted
+    const getRowStyle = (params: any) => {
+        if (params.data.isDeleted) {
+            return { background: '#eee' };
+        }
+    };
     return (
         <div
             className={
@@ -75,6 +82,8 @@ const TableComponent = (
                 autoSizeStrategy={autoSizeStrategy}
                 defaultColDef={defaultColDef}
                 rowSelection="single"
+                isRowSelectable={isRowSelectable}
+                getRowStyle={getRowStyle}
                 pagination={dataOnly ? false : true}
                 paginationPageSize={10}
                 paginationPageSizeSelector={[10, 25, 50]}

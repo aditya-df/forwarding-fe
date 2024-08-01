@@ -149,6 +149,25 @@ function ModalConfirmation({ open, save, close, data }: modal) {
         </Dialog>
     )
 }
+function ModalNotification({ open, save, close, data }: modal) {
+    return (
+        <Dialog open={open} onOpenChange={close}>
+            <DialogContent className="sm:max-w-[420px]">
+                <div className="flex flex-col items-center justify-center gap-6 px-6 py-8">
+                    <div className="space-y-2 text-center">
+                        <h3 className="text-2xl font-bold">Information</h3>
+                        <p className="text-muted-foreground">
+                            Please select Data first
+                        </p>
+                    </div>
+                    <div className="flex w-full justify-between gap-4">
+                        <Button className="flex-1" onClick={close}>Ok</Button>
+                    </div>
+                </div>
+            </DialogContent>
+        </Dialog>
+    )
+}
 
 export default function CountryPage() {
     const store = useStore()
@@ -175,10 +194,12 @@ export default function CountryPage() {
         { field: "createdAt", headerName: 'Entry Date', valueFormatter: p => dateFormat(p.value) },
     ])
 
-    const [modalType, setModalType] = useState('')
-    const closeModal = () => setModalType('')
-
     const [selectedData, setSelectedData] = useState<Data>()
+    const [modalType, setModalType] = useState('')
+    const closeModal = () => {
+        setModalType('')
+    }
+
     const handleSaveModal = (data: any) => {
         if (modalType === 'edit') {
             store.update(data)
@@ -189,7 +210,6 @@ export default function CountryPage() {
         setSelectedData(new Data())
     }
     const handleDelete = () => {
-        console.log('delete')
         if (selectedData?.id) {
             store.delete(selectedData.id)
             closeModal()
@@ -197,7 +217,7 @@ export default function CountryPage() {
         }
     }
     useEffect(() => {
-        if (modalType === '') {
+        if (modalType === 'create') {
             setSelectedData(new Data())
         }
     }, [modalType])
@@ -224,6 +244,10 @@ export default function CountryPage() {
                 data={selectedData}
             />
             <ModalConfirmation open={modalType === 'delete' && selectedData?.name != null && 'id' in selectedData} close={closeModal} save={handleDelete} />
+            <ModalNotification
+                open={(modalType === 'delete' || modalType === 'edit') && selectedData?.name == null}
+                close={closeModal} save={handleDelete}
+            />
         </div>
     )
 }

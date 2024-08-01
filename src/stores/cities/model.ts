@@ -1,10 +1,8 @@
-export class Data {
-  id?: string
-  name!: string
-  type!: string
-  endpoint!: string
-  port!: string
-  uploadedAuthUrl!: string
-  status?: string
-  description?: string
+import { BaseData } from "../basemodel";
+import { Data as DataCountry } from "../countries/model";
+
+export class Data extends BaseData {
+  name!: string;
+  internationalCode!: string;
+  country!: DataCountry;
 }
