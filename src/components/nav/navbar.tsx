@@ -56,7 +56,7 @@ export default function Component() {
         },
         {
           name: 'Principle',
-          route: '/master'
+          route: '/master/principles'
         },
         {
           name: 'Storage',
