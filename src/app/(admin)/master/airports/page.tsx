@@ -6,6 +6,8 @@ import { ColDef } from "ag-grid-community";
 import { useStore } from '@/stores/airports/useStore'
 import { Data } from '@/stores/airports/model';
 import { dateFormat } from '@/lib/utils'
+import { useStore as useStoreCities } from '@/stores/cities/useStore'
+import { Data as DataCities } from '@/stores/cities/model'
 
 import Table from '@/components/layouts/table'
 import { Button } from '@/components/ui/button';
@@ -31,14 +33,20 @@ interface modal {
     data?: any
 }
 function ModalCreate({ open, save, close, data }: modal) {
+    const citiesStore = useStoreCities()
+    const { data: citiesData } = citiesStore
+
     const [mutatedData, setMutatedData] = useState(new Data())
+    useEffect(() => {
+        citiesStore.getList({ page: 1, limit: 10 })
+    }, [])
     useEffect(() => {
         setMutatedData({ ...data })
     }, [data])
 
     const [columnDefs, setColumnDefs] = useState<ColDef[]>([
-        { field: "internationalCode", headerName: 'Int. Country', cellStyle: { textAlign: 'center' } },
-        { field: "name", headerName: 'Country Name' },
+        { field: "internationalCode", headerName: 'Int. City', cellStyle: { textAlign: 'center' } },
+        { field: "name", headerName: 'City Name' },
     ])
 
     const [cityModal, setCityModal] = useState(false)
@@ -113,12 +121,12 @@ function ModalCreate({ open, save, close, data }: modal) {
                                     <div className="mb-2 flex items-center justify-between">
                                         <h1 className="text-2xl font-bold">Country</h1>
                                     </div>
-                                    {/* <Table
-                                        rowData={continentData}
+                                    <Table
+                                        rowData={citiesData}
                                         columnDefs={columnDefs}
                                         dataOnly
                                         setRowSelection={setCitySelected}
-                                    /> */}
+                                    />
                                 </DialogContent>
                             </Dialog>
                             <Input id="continent_name" className="flex-1" disabled />

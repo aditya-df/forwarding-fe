@@ -24,7 +24,7 @@ export default function Component() {
         },
         {
           name: 'Port',
-          route: '/master'
+          route: '/master/ports'
         },
         {
           name: 'Air Port',
