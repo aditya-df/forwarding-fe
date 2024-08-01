@@ -52,7 +52,7 @@ export default function Component() {
         {
           name: 'Bill of Lading',
           // route: '/receipts'
-          route: '/master'
+          route: '/master/bill-of-lading'
         },
         {
           name: 'Vessel',
