@@ -16,62 +16,50 @@ export default function Component() {
       childrenRoutes: [
         {
           name: 'Country',
-          // route: '/invoices'
           route: '/master/countries'
         },
         {
           name: 'City',
-          // route: '/invoices'
           route: '/master/cities'
         },
         {
           name: 'Port',
-          // route: '/invoices'
           route: '/master'
         },
         {
           name: 'Air Port',
-          // route: '/invoices'
           route: '/master/airports'
         },
         {
           name: 'Airlines',
-          // route: '/invoices'
           route: '/master/airlines'
         },
         {
           name: 'Group Contact',
-          // route: '/purchase-orders'
-          route: '/master'
+          route: '/master/groups'
         },
         {
           name: 'Contact',
-          // route: '/payments'
           route: '/master'
         },
         {
           name: 'Bill of Lading',
-          // route: '/receipts'
           route: '/master/bill-of-lading'
         },
         {
           name: 'Vessel',
-          // route: '/receipts'
           route: '/master'
         },
         {
           name: 'User',
-          // route: '/receipts'
           route: '/master'
         },
         {
           name: 'Principle',
-          // route: '/receipts'
           route: '/master'
         },
         {
           name: 'Storage',
-          // route: '/receipts'
           route: '/master'
         },
       ]
