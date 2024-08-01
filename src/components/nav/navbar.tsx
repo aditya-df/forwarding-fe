@@ -17,12 +17,12 @@ export default function Component() {
         {
           name: 'Country',
           // route: '/invoices'
-          route: '/master/country'
+          route: '/master/countries'
         },
         {
           name: 'City',
           // route: '/invoices'
-          route: '/master/city'
+          route: '/master/cities'
         },
         {
           name: 'Port',
@@ -32,7 +32,7 @@ export default function Component() {
         {
           name: 'Air Port',
           // route: '/invoices'
-          route: '/master'
+          route: '/master/airports'
         },
         {
           name: 'Airlines',
