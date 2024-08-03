@@ -8,6 +8,9 @@ import {
 } from "@/components/ui/dropdown-menu";
 import { Avatar, AvatarImage, AvatarFallback } from "@/components/ui/avatar";
 import { Button } from "@/components/ui/button";
+import { FaFlag, FaCity, FaShip, FaPlaneDeparture, FaPlane, FaUsers, FaUser, FaFileAlt, FaAnchor, FaUserCircle, FaGavel, FaWarehouse } from "react-icons/fa";
+import { cn } from "@/lib/utils";
+
 
 export default function Component() {
   const route = [
@@ -16,51 +19,63 @@ export default function Component() {
       childrenRoutes: [
         {
           name: 'Country',
-          route: '/master/countries'
+          route: '/master/countries',
+          icon: <FaFlag />
         },
         {
           name: 'City',
-          route: '/master/cities'
+          route: '/master/cities',
+          icon: <FaCity />
         },
         {
           name: 'Port',
-          route: '/master/ports'
+          route: '/master/ports',
+          icon: <FaShip />
         },
         {
           name: 'Air Port',
-          route: '/master/airports'
+          route: '/master/airports',
+          icon: <FaPlaneDeparture />
         },
         {
           name: 'Airlines',
-          route: '/master/airlines'
+          route: '/master/airlines',
+          icon: <FaPlane />
         },
         {
           name: 'Group Contact',
-          route: '/master/groups'
+          route: '/master/groups',
+          icon: <FaUsers />
         },
         {
           name: 'Contact',
-          route: '/master/contacts'
+          route: '/master/contacts',
+          icon: <FaUser />
         },
         {
           name: 'Bill of Lading',
-          route: '/master/bill-of-lading'
+          route: '/master/bill-of-lading',
+          icon: <FaFileAlt />
         },
         {
           name: 'Vessel',
-          route: '/master/vessels'
+          route: '/master/vessels',
+          icon: <FaAnchor />
         },
         {
           name: 'User',
-          route: '/master/users'
+          route: '/master/users',
+          icon: <FaUserCircle />
         },
         {
           name: 'Principle',
-          route: '/master/principles'
+          route: '/master/principles',
+          icon: <FaGavel />
         },
         {
           name: 'Storage',
-          route: '/master/storages'
+          route: '/master/storages',
+          icon: <FaWarehouse />
         },
       ]
     },
@@ -70,7 +85,7 @@ export default function Component() {
         {
           name: 'Booking Confirmation',
           // route: '/invoices'
-          route: '/master'
+          route: '/transactions/booking-confirmation'
         },
         {
           name: 'Shipment Orders',
@@ -193,7 +208,7 @@ export default function Component() {
           <MountainIcon className="h-6 w-6" />
           <span className="text-lg font-semibold">Zenith</span>
         </Link>
-        <nav className="hidden md:flex items-center gap-6 text-sm font-medium">
+        <nav className="hidden lg:flex items-center gap-6 text-sm font-medium">
           {
             route.map((route, index) => {
               return (
@@ -209,7 +224,12 @@ export default function Component() {
                       return (
                         <Link key={cindex} href={children.route} prefetch={false}>
                           <DropdownMenuItem>
-                            {children.name}
+                            <Button variant={'link'} size={'sm'} className={cn("flex w-full items-center justify-start gap-2 py-1 h-6", 'icon' in children ? "" : 'pl-0')}>
+                              <span className="text-sky-950">
+                                {'icon' in children ? children.icon : null}
+                              </span>
+                              {children.name}
+                            </Button>
                           </DropdownMenuItem>
                         </Link>
                       )

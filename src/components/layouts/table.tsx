@@ -19,7 +19,8 @@ const TableComponent = (
         print,
         exportData,
         dataOnly,
-        setRowSelection
+        setRowSelection,
+        additionalButton
     }: any) => {
     const defaultColDef = useMemo(() => {
         return {
@@ -73,6 +74,7 @@ const TableComponent = (
                 <Button onClick={exportData} variant={'ghost'} size={'sm'} className='hover:bg-gray-200'>
                     <ArchiveIcon className="mr-2 h-4 w-4" />Export
                 </Button>
+                {additionalButton}
             </div>}
             <AgGridReact
                 ref={gridRef}

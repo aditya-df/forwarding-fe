@@ -54,11 +54,7 @@ function ModalCreate({ open, save, close, data }: modal) {
         if (country && country.id !== undefined) {
             setContinentModal(false)
             setMutatedData({
-                ...mutatedData, country: {
-                    name: country.name,
-                    id: country.id,
-                    internationalCode: country.internationalCode
-                }
+                ...mutatedData, country
             })
         }
     }
@@ -130,6 +126,15 @@ function ModalCreate({ open, save, close, data }: modal) {
                                 </DialogContent>
                             </Dialog>
                             <Input id="continent_name" className="flex-1" value={mutatedData.country?.name} disabled />
+                        </div>
+                    </div>
+                    <div className="grid grid-cols-4 gap-4 items-center">
+                        <Label htmlFor="city" className="text-right">
+                            Continent
+                        </Label>
+                        <div className="col-span-3 flex gap-2">
+                            <Input id="continent_code" className="w-16" disabled value={mutatedData.country?.continent?.code} />
+                            <Input id="continent_name" className="flex-1" value={mutatedData.country?.continent?.name} disabled />
                         </div>
                     </div>
                 </div>
