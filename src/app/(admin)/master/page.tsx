@@ -4,7 +4,7 @@ import Image from "next/image";
 export default function Home() {
     return (
         <main className="flex flex-col items-center justify-between p-6">
-            <Image src="/container1.jpg"
+            <Image src="/container.jpg"
                 width={2000}
                 height={2000}
                 quality={100}
