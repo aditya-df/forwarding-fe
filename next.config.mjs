@@ -1,7 +1,7 @@
 /** @type {import('next').NextConfig} */
 import("./src/env.mjs");
 const nextConfig = {
-  output: "export",
+  // output: "export",
   reactStrictMode: true,
   pageExtensions: ["tsx", "mdx", "ts", "js"],
   images: {
