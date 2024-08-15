@@ -1,9 +1,9 @@
-import TitleContainer from "@/components/layouts/TitledContainer"
-import DetailComponent from '@/components/transactions/shipment-order/detail'
-import Modal from "@/components/widget/modal/modal"
+import DetailComponent from "@/components/transactions/shipment-order/detail";
+
+export function generateStaticParams() {
+  return [{ id: "test" }];
+}
 
 export default function DetailShipmentOrder() {
-    return (
-        <DetailComponent />
-    )
+  return <DetailComponent />;
 }

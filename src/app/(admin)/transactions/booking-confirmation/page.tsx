@@ -136,8 +136,8 @@ function ModalCreate({ open, save, close, data }: modal) {
                             <Input
                                 id="int-name"
                                 className="col-span-3"
-                                value={mutatedData.airlineCode}
-                                onChange={(e) => setMutatedData({ ...mutatedData, airlineCode: e.target.value })}
+                                value={mutatedData.code}
+                                onChange={(e) => setMutatedData({ ...mutatedData, code: e.target.value })}
                             />
                         </div>
                         <div className="grid grid-cols-4 gap-4 items-center">
@@ -147,8 +147,8 @@ function ModalCreate({ open, save, close, data }: modal) {
                             <Input
                                 id="initial-company"
                                 className="col-span-3"
-                                value={mutatedData.airlineName}
-                                onChange={(e) => setMutatedData({ ...mutatedData, airlineName: e.target.value })}
+                                value={mutatedData.code}
+                                onChange={(e) => setMutatedData({ ...mutatedData, code: e.target.value })}
                             />
                         </div>
 
@@ -194,8 +194,8 @@ function ModalCreate({ open, save, close, data }: modal) {
                             <Input
                                 id="initial-company"
                                 className="col-span-3"
-                                value={mutatedData.airlineName}
-                                onChange={(e) => setMutatedData({ ...mutatedData, airlineName: e.target.value })}
+                                value={mutatedData.code}
+                                onChange={(e) => setMutatedData({ ...mutatedData, code: e.target.value })}
                             />
                         </div>
 
@@ -232,8 +232,8 @@ function ModalCreate({ open, save, close, data }: modal) {
                                     <Input
                                         id="initial-company"
                                         className="col-span-3"
-                                        value={mutatedData.airlineName}
-                                        onChange={(e) => setMutatedData({ ...mutatedData, airlineName: e.target.value })}
+                                        value={mutatedData.code}
+                                        onChange={(e) => setMutatedData({ ...mutatedData, code: e.target.value })}
                                     />
                                 </div>
                                 <div className="grid grid-cols-4 gap-4 items-center">
@@ -243,8 +243,8 @@ function ModalCreate({ open, save, close, data }: modal) {
                                     <Input
                                         id="initial-company"
                                         className="col-span-3"
-                                        value={mutatedData.airlineName}
-                                        onChange={(e) => setMutatedData({ ...mutatedData, airlineName: e.target.value })}
+                                        value={mutatedData.code}
+                                        onChange={(e) => setMutatedData({ ...mutatedData, code: e.target.value })}
                                     />
                                 </div>
                                 <div className="grid grid-cols-4 gap-4 items-center">
@@ -254,8 +254,8 @@ function ModalCreate({ open, save, close, data }: modal) {
                                     <Input
                                         id="initial-company"
                                         className="col-span-3"
-                                        value={mutatedData.airlineName}
-                                        onChange={(e) => setMutatedData({ ...mutatedData, airlineName: e.target.value })}
+                                        value={mutatedData.code}
+                                        onChange={(e) => setMutatedData({ ...mutatedData, code: e.target.value })}
                                     />
                                 </div>
                                 <div className="grid grid-cols-4 gap-4 items-center">
@@ -265,8 +265,8 @@ function ModalCreate({ open, save, close, data }: modal) {
                                     <Input
                                         id="initial-company"
                                         className="col-span-3"
-                                        value={mutatedData.airlineName}
-                                        onChange={(e) => setMutatedData({ ...mutatedData, airlineName: e.target.value })}
+                                        value={mutatedData.code}
+                                        onChange={(e) => setMutatedData({ ...mutatedData, code: e.target.value })}
                                     />
                                 </div>
                                 <div className="grid grid-cols-4 gap-4 items-center">
@@ -276,8 +276,8 @@ function ModalCreate({ open, save, close, data }: modal) {
                                     <Input
                                         id="initial-company"
                                         className="col-span-3"
-                                        value={mutatedData.airlineName}
-                                        onChange={(e) => setMutatedData({ ...mutatedData, airlineName: e.target.value })}
+                                        value={mutatedData.code}
+                                        onChange={(e) => setMutatedData({ ...mutatedData, code: e.target.value })}
                                     />
                                 </div>
                             </div>
@@ -316,8 +316,8 @@ function ModalCreate({ open, save, close, data }: modal) {
                                     <Input
                                         id="initial-company"
                                         className="col-span-3"
-                                        value={mutatedData.airlineName}
-                                        onChange={(e) => setMutatedData({ ...mutatedData, airlineName: e.target.value })}
+                                        value={mutatedData.code}
+                                        onChange={(e) => setMutatedData({ ...mutatedData, code: e.target.value })}
                                     />
                                 </div>
                             </div>
@@ -344,8 +344,8 @@ function ModalCreate({ open, save, close, data }: modal) {
                                 <Input
                                     id="int-name"
                                     className="col-span-3"
-                                    value={mutatedData.airlineCode}
-                                    onChange={(e) => setMutatedData({ ...mutatedData, airlineCode: e.target.value })}
+                                    value={mutatedData.code}
+                                    onChange={(e) => setMutatedData({ ...mutatedData, code: e.target.value })}
                                 />
                             </div>
                         </div>
@@ -391,8 +391,8 @@ function ModalCreate({ open, save, close, data }: modal) {
                                     <Input
                                         id="initial-company"
                                         className="col-span-3"
-                                        value={mutatedData.airlineName}
-                                        onChange={(e) => setMutatedData({ ...mutatedData, airlineName: e.target.value })}
+                                        value={mutatedData.code}
+                                        onChange={(e) => setMutatedData({ ...mutatedData, code: e.target.value })}
                                     />
                                     <Checkbox id="agent" />
                                 </div>
@@ -433,8 +433,8 @@ function ModalCreate({ open, save, close, data }: modal) {
                                 <Input
                                     id="initial-company"
                                     className="col-span-3"
-                                    value={mutatedData.airlineName}
-                                    onChange={(e) => setMutatedData({ ...mutatedData, airlineName: e.target.value })}
+                                    value={mutatedData.code}
+                                    onChange={(e) => setMutatedData({ ...mutatedData, code: e.target.value })}
                                 />
                             </div>
                         </div>
@@ -475,8 +475,8 @@ function ModalCreate({ open, save, close, data }: modal) {
                                 <Input
                                     id="initial-company"
                                     className="col-span-3"
-                                    value={mutatedData.airlineName}
-                                    onChange={(e) => setMutatedData({ ...mutatedData, airlineName: e.target.value })}
+                                    value={mutatedData.code}
+                                    onChange={(e) => setMutatedData({ ...mutatedData, code: e.target.value })}
                                 />
                             </div>
                         </div>
@@ -1111,8 +1111,8 @@ function ModalCreate({ open, save, close, data }: modal) {
                                             <Input
                                                 id="int-name"
                                                 className="col-span-3"
-                                                value={mutatedData.airlineCode}
-                                                onChange={(e) => setMutatedData({ ...mutatedData, airlineCode: e.target.value })}
+                                                value={mutatedData.code}
+                                                onChange={(e) => setMutatedData({ ...mutatedData, code: e.target.value })}
                                             />
                                         </div>
                                     </div>
@@ -1122,8 +1122,8 @@ function ModalCreate({ open, save, close, data }: modal) {
                                             <Input
                                                 id="int-name"
                                                 className="col-span-3"
-                                                value={mutatedData.airlineCode}
-                                                onChange={(e) => setMutatedData({ ...mutatedData, airlineCode: e.target.value })}
+                                                value={mutatedData.code}
+                                                onChange={(e) => setMutatedData({ ...mutatedData, code: e.target.value })}
                                             />
                                         </div>
                                     </div>
@@ -1133,8 +1133,8 @@ function ModalCreate({ open, save, close, data }: modal) {
                                             <Input
                                                 id="int-name"
                                                 className="col-span-3"
-                                                value={mutatedData.airlineCode}
-                                                onChange={(e) => setMutatedData({ ...mutatedData, airlineCode: e.target.value })}
+                                                value={mutatedData.code}
+                                                onChange={(e) => setMutatedData({ ...mutatedData, code: e.target.value })}
                                             />
                                         </div>
                                     </div>
@@ -1148,8 +1148,8 @@ function ModalCreate({ open, save, close, data }: modal) {
                                                 <Input
                                                     id="int-name"
                                                     className="col-span-3"
-                                                    value={mutatedData.airlineCode}
-                                                    onChange={(e) => setMutatedData({ ...mutatedData, airlineCode: e.target.value })}
+                                                    value={mutatedData.code}
+                                                    onChange={(e) => setMutatedData({ ...mutatedData, code: e.target.value })}
                                                 />
                                             </div>
                                             <div className="p-2 overflow-y-auto space-y-2 flex items-center gap-x-2">
@@ -1159,8 +1159,8 @@ function ModalCreate({ open, save, close, data }: modal) {
                                                 <Input
                                                     id="int-name"
                                                     className="col-span-3"
-                                                    value={mutatedData.airlineCode}
-                                                    onChange={(e) => setMutatedData({ ...mutatedData, airlineCode: e.target.value })}
+                                                    value={mutatedData.code}
+                                                    onChange={(e) => setMutatedData({ ...mutatedData, code: e.target.value })}
                                                 />
                                             </div>
                                         </div>
@@ -1175,8 +1175,8 @@ function ModalCreate({ open, save, close, data }: modal) {
                                                 <Input
                                                     id="int-name"
                                                     className="col-span-3"
-                                                    value={mutatedData.airlineCode}
-                                                    onChange={(e) => setMutatedData({ ...mutatedData, airlineCode: e.target.value })}
+                                                    value={mutatedData.code}
+                                                    onChange={(e) => setMutatedData({ ...mutatedData, code: e.target.value })}
                                                 />
                                             </div>
                                             <div className="grid grid-cols-4 gap-x-2">
@@ -1186,8 +1186,8 @@ function ModalCreate({ open, save, close, data }: modal) {
                                                 <Input
                                                     id="int-name"
                                                     className="col-span-3"
-                                                    value={mutatedData.airlineCode}
-                                                    onChange={(e) => setMutatedData({ ...mutatedData, airlineCode: e.target.value })}
+                                                    value={mutatedData.code}
+                                                    onChange={(e) => setMutatedData({ ...mutatedData, code: e.target.value })}
                                                 />
                                             </div>
                                         </div>
@@ -1325,8 +1325,8 @@ function ModalCreate({ open, save, close, data }: modal) {
                                                                             <Input
                                                                                 id="int-name"
                                                                                 className="col-span-3"
-                                                                                value={mutatedData.airlineCode}
-                                                                                onChange={(e) => setMutatedData({ ...mutatedData, airlineCode: e.target.value })}
+                                                                                value={mutatedData.code}
+                                                                                onChange={(e) => setMutatedData({ ...mutatedData, code: e.target.value })}
                                                                             />
                                                                         </div>
                                                                     </div>
@@ -1338,8 +1338,8 @@ function ModalCreate({ open, save, close, data }: modal) {
                                                                             <Input
                                                                                 id="int-name"
                                                                                 className="col-span-3"
-                                                                                value={mutatedData.airlineCode}
-                                                                                onChange={(e) => setMutatedData({ ...mutatedData, airlineCode: e.target.value })}
+                                                                                value={mutatedData.code}
+                                                                                onChange={(e) => setMutatedData({ ...mutatedData, code: e.target.value })}
                                                                             />
                                                                         </div>
                                                                     </div>
@@ -1353,8 +1353,8 @@ function ModalCreate({ open, save, close, data }: modal) {
                                                                     <Input
                                                                         id="int-name"
                                                                         className="w-64"
-                                                                        value={mutatedData.airlineCode}
-                                                                        onChange={(e) => setMutatedData({ ...mutatedData, airlineCode: e.target.value })}
+                                                                        value={mutatedData.code}
+                                                                        onChange={(e) => setMutatedData({ ...mutatedData, code: e.target.value })}
                                                                     />
 
                                                                     <div className="flex items-center gap-x-2 p-2 border">
@@ -1387,8 +1387,8 @@ function ModalCreate({ open, save, close, data }: modal) {
                                                                     <Input
                                                                         id="int-name"
                                                                         className="w-64"
-                                                                        value={mutatedData.airlineCode}
-                                                                        onChange={(e) => setMutatedData({ ...mutatedData, airlineCode: e.target.value })}
+                                                                        value={mutatedData.code}
+                                                                        onChange={(e) => setMutatedData({ ...mutatedData, code: e.target.value })}
                                                                     />
                                                                 </div>
                                                             </td>
@@ -1401,8 +1401,8 @@ function ModalCreate({ open, save, close, data }: modal) {
                                                                     <Input
                                                                         id="int-name"
                                                                         className="w-64"
-                                                                        value={mutatedData.airlineCode}
-                                                                        onChange={(e) => setMutatedData({ ...mutatedData, airlineCode: e.target.value })}
+                                                                        value={mutatedData.code}
+                                                                        onChange={(e) => setMutatedData({ ...mutatedData, code: e.target.value })}
                                                                     />
                                                                 </div>
                                                             </td>
@@ -1529,8 +1529,8 @@ function ModalCreate({ open, save, close, data }: modal) {
                                                                             <Input
                                                                                 id="int-name"
                                                                                 className="col-span-3"
-                                                                                value={mutatedData.airlineCode}
-                                                                                onChange={(e) => setMutatedData({ ...mutatedData, airlineCode: e.target.value })}
+                                                                                value={mutatedData.code}
+                                                                                onChange={(e) => setMutatedData({ ...mutatedData, code: e.target.value })}
                                                                             />
                                                                         </div>
                                                                     </div>
@@ -1542,8 +1542,8 @@ function ModalCreate({ open, save, close, data }: modal) {
                                                                             <Input
                                                                                 id="int-name"
                                                                                 className="col-span-3"
-                                                                                value={mutatedData.airlineCode}
-                                                                                onChange={(e) => setMutatedData({ ...mutatedData, airlineCode: e.target.value })}
+                                                                                value={mutatedData.code}
+                                                                                onChange={(e) => setMutatedData({ ...mutatedData, code: e.target.value })}
                                                                             />
                                                                         </div>
                                                                     </div>
@@ -1557,8 +1557,8 @@ function ModalCreate({ open, save, close, data }: modal) {
                                                                     <Input
                                                                         id="int-name"
                                                                         className="w-64"
-                                                                        value={mutatedData.airlineCode}
-                                                                        onChange={(e) => setMutatedData({ ...mutatedData, airlineCode: e.target.value })}
+                                                                        value={mutatedData.code}
+                                                                        onChange={(e) => setMutatedData({ ...mutatedData, code: e.target.value })}
                                                                     />
 
                                                                     <div className="flex items-center gap-x-2 p-2 border">
@@ -1591,8 +1591,8 @@ function ModalCreate({ open, save, close, data }: modal) {
                                                                     <Input
                                                                         id="int-name"
                                                                         className="w-64"
-                                                                        value={mutatedData.airlineCode}
-                                                                        onChange={(e) => setMutatedData({ ...mutatedData, airlineCode: e.target.value })}
+                                                                        value={mutatedData.code}
+                                                                        onChange={(e) => setMutatedData({ ...mutatedData, code: e.target.value })}
                                                                     />
                                                                 </div>
                                                             </td>
@@ -1605,8 +1605,8 @@ function ModalCreate({ open, save, close, data }: modal) {
                                                                     <Input
                                                                         id="int-name"
                                                                         className="w-64"
-                                                                        value={mutatedData.airlineCode}
-                                                                        onChange={(e) => setMutatedData({ ...mutatedData, airlineCode: e.target.value })}
+                                                                        value={mutatedData.code}
+                                                                        onChange={(e) => setMutatedData({ ...mutatedData, code: e.target.value })}
                                                                     />
                                                                 </div>
                                                             </td>
@@ -1733,8 +1733,8 @@ function ModalCreate({ open, save, close, data }: modal) {
                                                                             <Input
                                                                                 id="int-name"
                                                                                 className="col-span-3"
-                                                                                value={mutatedData.airlineCode}
-                                                                                onChange={(e) => setMutatedData({ ...mutatedData, airlineCode: e.target.value })}
+                                                                                value={mutatedData.code}
+                                                                                onChange={(e) => setMutatedData({ ...mutatedData, code: e.target.value })}
                                                                             />
                                                                         </div>
                                                                     </div>
@@ -1746,8 +1746,8 @@ function ModalCreate({ open, save, close, data }: modal) {
                                                                             <Input
                                                                                 id="int-name"
                                                                                 className="col-span-3"
-                                                                                value={mutatedData.airlineCode}
-                                                                                onChange={(e) => setMutatedData({ ...mutatedData, airlineCode: e.target.value })}
+                                                                                value={mutatedData.code}
+                                                                                onChange={(e) => setMutatedData({ ...mutatedData, code: e.target.value })}
                                                                             />
                                                                         </div>
                                                                     </div>
@@ -1761,8 +1761,8 @@ function ModalCreate({ open, save, close, data }: modal) {
                                                                     <Input
                                                                         id="int-name"
                                                                         className="w-64"
-                                                                        value={mutatedData.airlineCode}
-                                                                        onChange={(e) => setMutatedData({ ...mutatedData, airlineCode: e.target.value })}
+                                                                        value={mutatedData.code}
+                                                                        onChange={(e) => setMutatedData({ ...mutatedData, code: e.target.value })}
                                                                     />
 
                                                                     <div className="flex items-center gap-x-2 p-2 border">
@@ -1795,8 +1795,8 @@ function ModalCreate({ open, save, close, data }: modal) {
                                                                     <Input
                                                                         id="int-name"
                                                                         className="w-64"
-                                                                        value={mutatedData.airlineCode}
-                                                                        onChange={(e) => setMutatedData({ ...mutatedData, airlineCode: e.target.value })}
+                                                                        value={mutatedData.code}
+                                                                        onChange={(e) => setMutatedData({ ...mutatedData, code: e.target.value })}
                                                                     />
                                                                 </div>
                                                             </td>
@@ -1809,8 +1809,8 @@ function ModalCreate({ open, save, close, data }: modal) {
                                                                     <Input
                                                                         id="int-name"
                                                                         className="w-64"
-                                                                        value={mutatedData.airlineCode}
-                                                                        onChange={(e) => setMutatedData({ ...mutatedData, airlineCode: e.target.value })}
+                                                                        value={mutatedData.code}
+                                                                        onChange={(e) => setMutatedData({ ...mutatedData, code: e.target.value })}
                                                                     />
                                                                 </div>
                                                             </td>
@@ -1827,8 +1827,8 @@ function ModalCreate({ open, save, close, data }: modal) {
                                                     <Input
                                                         id="int-name"
                                                         className="col-span-3"
-                                                        value={mutatedData.airlineCode}
-                                                        onChange={(e) => setMutatedData({ ...mutatedData, airlineCode: e.target.value })}
+                                                        value={mutatedData.code}
+                                                        onChange={(e) => setMutatedData({ ...mutatedData, code: e.target.value })}
                                                     />
                                                 </div>
                                             </div>
@@ -1838,8 +1838,8 @@ function ModalCreate({ open, save, close, data }: modal) {
                                                     <Input
                                                         id="int-name"
                                                         className="col-span-3"
-                                                        value={mutatedData.airlineCode}
-                                                        onChange={(e) => setMutatedData({ ...mutatedData, airlineCode: e.target.value })}
+                                                        value={mutatedData.code}
+                                                        onChange={(e) => setMutatedData({ ...mutatedData, code: e.target.value })}
                                                     />
                                                 </div>
                                             </div>
@@ -1978,8 +1978,8 @@ function ModalCreate({ open, save, close, data }: modal) {
                                                                             <Input
                                                                                 id="int-name"
                                                                                 className="col-span-3"
-                                                                                value={mutatedData.airlineCode}
-                                                                                onChange={(e) => setMutatedData({ ...mutatedData, airlineCode: e.target.value })}
+                                                                                value={mutatedData.code}
+                                                                                onChange={(e) => setMutatedData({ ...mutatedData, code: e.target.value })}
                                                                             />
                                                                         </div>
                                                                     </div>
@@ -1991,8 +1991,8 @@ function ModalCreate({ open, save, close, data }: modal) {
                                                                             <Input
                                                                                 id="int-name"
                                                                                 className="col-span-3"
-                                                                                value={mutatedData.airlineCode}
-                                                                                onChange={(e) => setMutatedData({ ...mutatedData, airlineCode: e.target.value })}
+                                                                                value={mutatedData.code}
+                                                                                onChange={(e) => setMutatedData({ ...mutatedData, code: e.target.value })}
                                                                             />
                                                                         </div>
                                                                     </div>
@@ -2006,8 +2006,8 @@ function ModalCreate({ open, save, close, data }: modal) {
                                                                     <Input
                                                                         id="int-name"
                                                                         className="w-64"
-                                                                        value={mutatedData.airlineCode}
-                                                                        onChange={(e) => setMutatedData({ ...mutatedData, airlineCode: e.target.value })}
+                                                                        value={mutatedData.code}
+                                                                        onChange={(e) => setMutatedData({ ...mutatedData, code: e.target.value })}
                                                                     />
 
                                                                     <div className="flex items-center gap-x-2 p-2 border">
@@ -2040,8 +2040,8 @@ function ModalCreate({ open, save, close, data }: modal) {
                                                                     <Input
                                                                         id="int-name"
                                                                         className="w-64"
-                                                                        value={mutatedData.airlineCode}
-                                                                        onChange={(e) => setMutatedData({ ...mutatedData, airlineCode: e.target.value })}
+                                                                        value={mutatedData.code}
+                                                                        onChange={(e) => setMutatedData({ ...mutatedData, code: e.target.value })}
                                                                     />
                                                                 </div>
                                                             </td>
@@ -2054,8 +2054,8 @@ function ModalCreate({ open, save, close, data }: modal) {
                                                                     <Input
                                                                         id="int-name"
                                                                         className="w-64"
-                                                                        value={mutatedData.airlineCode}
-                                                                        onChange={(e) => setMutatedData({ ...mutatedData, airlineCode: e.target.value })}
+                                                                        value={mutatedData.code}
+                                                                        onChange={(e) => setMutatedData({ ...mutatedData, code: e.target.value })}
                                                                     />
                                                                 </div>
                                                             </td>
@@ -2182,8 +2182,8 @@ function ModalCreate({ open, save, close, data }: modal) {
                                                                             <Input
                                                                                 id="int-name"
                                                                                 className="col-span-3"
-                                                                                value={mutatedData.airlineCode}
-                                                                                onChange={(e) => setMutatedData({ ...mutatedData, airlineCode: e.target.value })}
+                                                                                value={mutatedData.code}
+                                                                                onChange={(e) => setMutatedData({ ...mutatedData, code: e.target.value })}
                                                                             />
                                                                         </div>
                                                                     </div>
@@ -2195,8 +2195,8 @@ function ModalCreate({ open, save, close, data }: modal) {
                                                                             <Input
                                                                                 id="int-name"
                                                                                 className="col-span-3"
-                                                                                value={mutatedData.airlineCode}
-                                                                                onChange={(e) => setMutatedData({ ...mutatedData, airlineCode: e.target.value })}
+                                                                                value={mutatedData.code}
+                                                                                onChange={(e) => setMutatedData({ ...mutatedData, code: e.target.value })}
                                                                             />
                                                                         </div>
                                                                     </div>
@@ -2210,8 +2210,8 @@ function ModalCreate({ open, save, close, data }: modal) {
                                                                     <Input
                                                                         id="int-name"
                                                                         className="w-64"
-                                                                        value={mutatedData.airlineCode}
-                                                                        onChange={(e) => setMutatedData({ ...mutatedData, airlineCode: e.target.value })}
+                                                                        value={mutatedData.code}
+                                                                        onChange={(e) => setMutatedData({ ...mutatedData, code: e.target.value })}
                                                                     />
 
                                                                     <div className="flex items-center gap-x-2 p-2 border">
@@ -2244,8 +2244,8 @@ function ModalCreate({ open, save, close, data }: modal) {
                                                                     <Input
                                                                         id="int-name"
                                                                         className="w-64"
-                                                                        value={mutatedData.airlineCode}
-                                                                        onChange={(e) => setMutatedData({ ...mutatedData, airlineCode: e.target.value })}
+                                                                        value={mutatedData.code}
+                                                                        onChange={(e) => setMutatedData({ ...mutatedData, code: e.target.value })}
                                                                     />
                                                                 </div>
                                                             </td>
@@ -2258,8 +2258,8 @@ function ModalCreate({ open, save, close, data }: modal) {
                                                                     <Input
                                                                         id="int-name"
                                                                         className="w-64"
-                                                                        value={mutatedData.airlineCode}
-                                                                        onChange={(e) => setMutatedData({ ...mutatedData, airlineCode: e.target.value })}
+                                                                        value={mutatedData.code}
+                                                                        onChange={(e) => setMutatedData({ ...mutatedData, code: e.target.value })}
                                                                     />
                                                                 </div>
                                                             </td>
@@ -2386,8 +2386,8 @@ function ModalCreate({ open, save, close, data }: modal) {
                                                                             <Input
                                                                                 id="int-name"
                                                                                 className="col-span-3"
-                                                                                value={mutatedData.airlineCode}
-                                                                                onChange={(e) => setMutatedData({ ...mutatedData, airlineCode: e.target.value })}
+                                                                                value={mutatedData.code}
+                                                                                onChange={(e) => setMutatedData({ ...mutatedData, code: e.target.value })}
                                                                             />
                                                                         </div>
                                                                     </div>
@@ -2399,8 +2399,8 @@ function ModalCreate({ open, save, close, data }: modal) {
                                                                             <Input
                                                                                 id="int-name"
                                                                                 className="col-span-3"
-                                                                                value={mutatedData.airlineCode}
-                                                                                onChange={(e) => setMutatedData({ ...mutatedData, airlineCode: e.target.value })}
+                                                                                value={mutatedData.code}
+                                                                                onChange={(e) => setMutatedData({ ...mutatedData, code: e.target.value })}
                                                                             />
                                                                         </div>
                                                                     </div>
@@ -2414,8 +2414,8 @@ function ModalCreate({ open, save, close, data }: modal) {
                                                                     <Input
                                                                         id="int-name"
                                                                         className="w-64"
-                                                                        value={mutatedData.airlineCode}
-                                                                        onChange={(e) => setMutatedData({ ...mutatedData, airlineCode: e.target.value })}
+                                                                        value={mutatedData.code}
+                                                                        onChange={(e) => setMutatedData({ ...mutatedData, code: e.target.value })}
                                                                     />
 
                                                                     <div className="flex items-center gap-x-2 p-2 border">
@@ -2448,8 +2448,8 @@ function ModalCreate({ open, save, close, data }: modal) {
                                                                     <Input
                                                                         id="int-name"
                                                                         className="w-64"
-                                                                        value={mutatedData.airlineCode}
-                                                                        onChange={(e) => setMutatedData({ ...mutatedData, airlineCode: e.target.value })}
+                                                                        value={mutatedData.code}
+                                                                        onChange={(e) => setMutatedData({ ...mutatedData, code: e.target.value })}
                                                                     />
                                                                 </div>
                                                             </td>
@@ -2462,8 +2462,8 @@ function ModalCreate({ open, save, close, data }: modal) {
                                                                     <Input
                                                                         id="int-name"
                                                                         className="w-64"
-                                                                        value={mutatedData.airlineCode}
-                                                                        onChange={(e) => setMutatedData({ ...mutatedData, airlineCode: e.target.value })}
+                                                                        value={mutatedData.code}
+                                                                        onChange={(e) => setMutatedData({ ...mutatedData, code: e.target.value })}
                                                                     />
                                                                 </div>
                                                             </td>
@@ -2480,8 +2480,8 @@ function ModalCreate({ open, save, close, data }: modal) {
                                                     <Input
                                                         id="int-name"
                                                         className="col-span-3"
-                                                        value={mutatedData.airlineCode}
-                                                        onChange={(e) => setMutatedData({ ...mutatedData, airlineCode: e.target.value })}
+                                                        value={mutatedData.code}
+                                                        onChange={(e) => setMutatedData({ ...mutatedData, code: e.target.value })}
                                                     />
                                                 </div>
                                             </div>
@@ -2491,8 +2491,8 @@ function ModalCreate({ open, save, close, data }: modal) {
                                                     <Input
                                                         id="int-name"
                                                         className="col-span-3"
-                                                        value={mutatedData.airlineCode}
-                                                        onChange={(e) => setMutatedData({ ...mutatedData, airlineCode: e.target.value })}
+                                                        value={mutatedData.code}
+                                                        onChange={(e) => setMutatedData({ ...mutatedData, code: e.target.value })}
                                                     />
                                                 </div>
                                             </div>
@@ -2733,14 +2733,14 @@ export default function AirlinePage() {
                 />
             </div>
             <ModalCreate
-                open={modalType === 'create' || (modalType === 'edit' && selectedData?.airlineName != null && 'airlineName' in selectedData)}
+                open={modalType === 'create' || (modalType === 'edit' && selectedData?.code != null && 'code' in selectedData)}
                 close={closeModal}
                 save={handleSaveModal}
                 data={selectedData}
             />
-            <ModalConfirmation open={modalType === 'delete' && selectedData?.airlineName != null && 'id' in selectedData} close={closeModal} save={handleDelete} />
+            <ModalConfirmation open={modalType === 'delete' && selectedData?.code != null && 'id' in selectedData} close={closeModal} save={handleDelete} />
             <ModalNotification
-                open={(modalType === 'delete' || modalType === 'edit') && selectedData?.airlineName == null}
+                open={(modalType === 'delete' || modalType === 'edit') && selectedData?.code == null}
                 close={closeModal} save={handleDelete}
             />
         </div>
