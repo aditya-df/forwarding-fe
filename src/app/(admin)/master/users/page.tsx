@@ -55,9 +55,9 @@ function ModalCreate({ open, save, close, data }: modal) {
 
   const [mutatedData, setMutatedData] = useState(new Data());
   useEffect(() => {
-    companiesStore.getList({ page: 1, limit: 10 });
-    departmentStore.getList({ page: 1, limit: 10 });
-    jobsStore.getList({ page: 1, limit: 10 });
+    companiesStore.getList({ page: 1, limit: 100 });
+    departmentStore.getList({ page: 1, limit: 100 });
+    jobsStore.getList({ page: 1, limit: 100 });
   }, []);
   useEffect(() => {
     setMutatedData({ ...data, departmentId: data?.department?.id });
@@ -392,7 +392,7 @@ export default function UserPage() {
   const { data: dataStore, loading } = store;
 
   const [page, setPage] = useState(1);
-  const [limit, setLimit] = useState(10);
+  const [limit, setLimit] = useState(100);
   const loadData = () => {
     store.getList({ page, limit });
   };

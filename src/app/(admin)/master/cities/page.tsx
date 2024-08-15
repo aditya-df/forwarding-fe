@@ -38,7 +38,7 @@ function ModalCreate({ open, save, close, data }: modal) {
 
     const [mutatedData, setMutatedData] = useState(new Data())
     useEffect(() => {
-        countryStore.getList({ page: 1, limit: 10 })
+        countryStore.getList({ page: 1, limit: 100 })
     }, [])
     useEffect(() => {
         setMutatedData({ ...data })
@@ -148,7 +148,7 @@ export default function CountryPage() {
     const { data: dataStore, loading } = store
 
     const [page, setPage] = useState(1)
-    const [limit, setLimit] = useState(10)
+    const [limit, setLimit] = useState(100)
     const loadData = () => {
         store.getList({ page, limit })
     }

@@ -14,7 +14,7 @@ export const useTable = () => {
   const [loading, setLoading] = useState(false);
   const [selectedData, setSelectedData] = useState<any>();
   const [page, setPage] = useState(1);
-  const [limit, setLimit] = useState(10);
+  const [limit, setLimit] = useState(100);
 
   const reload = () => {
     store.getList({ page, limit });

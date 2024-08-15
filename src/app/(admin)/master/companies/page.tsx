@@ -390,7 +390,7 @@ export default function CompaniesPage() {
   const { data: dataStore, loading } = store;
 
   const [page, setPage] = useState(1);
-  const [limit, setLimit] = useState(10);
+  const [limit, setLimit] = useState(100);
   const loadData = () => {
     store.getList({ page, limit });
   };
