@@ -1,9 +1,13 @@
-export class Data {
-  id?: string;
-  airlineName!: string;
-  airlineCode!: string;
+import { BaseData } from "../basemodel";
+import { Data as DataCompany } from "../companies/model";
+export class Data extends BaseData {
   code!: string;
-  isDeleted?: string;
-  createdAt?: string;
-  updatedAt?: string;
+  name!: string;
+  email!: string;
+  password!: string;
+  company!: DataCompany;
+  userType!: string | "User" | "Admin Company";
+  departmentId!: string | undefined; ///
+  positionTitle!: string | "Director" | "General Manager" | "Manager" | "Staff";
+  jobs!: any[];
 }

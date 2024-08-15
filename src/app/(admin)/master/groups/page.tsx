@@ -15,15 +15,13 @@ import {
     DialogHeader,
     DialogTitle,
     DialogDescription,
-    DialogTrigger
 } from "@/components/ui/dialog"
 import { Label } from "@/components/ui/label"
 import { Input } from "@/components/ui/input"
 import { Cross2Icon, FilePlusIcon } from '@radix-ui/react-icons';
-import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group"
 
-import ModalConfirmation from '@/components/widget/modalConfirmation';
-import ModalNotification from '@/components/widget/modalNotification';
+import ModalConfirmation from '@/components/widget/modal/modalConfirmation';
+import ModalNotification from '@/components/widget/modal/modalNotification';
 
 interface modal {
     open: boolean
@@ -60,14 +58,14 @@ function ModalCreate({ open, save, close, data }: modal) {
                         <Input id="code" className="col-span-3" disabled value={mutatedData.id} />
                     </div>
                     <div className="grid grid-cols-4 gap-4 items-center">
-                        <Label htmlFor="initial-company" className="text-right">
+                        <Label htmlFor="group-name" className="text-right">
                             Name
                         </Label>
                         <Input
-                            id="initial-company"
+                            id="group-name"
                             className="col-span-3"
-                            value={mutatedData.airlineName}
-                            onChange={(e) => setMutatedData({ ...mutatedData, airlineName: e.target.value })}
+                            value={mutatedData.groupName}
+                            onChange={(e) => setMutatedData({ ...mutatedData, groupName: e.target.value })}
                         />
                     </div>
                 </div>
@@ -94,8 +92,8 @@ export default function AirlinePage() {
             field: "isDeleted",
             headerName: 'del'
         },
-        { field: "code", headerName: 'Code' },
-        { field: "airlineCode", headerName: 'Group Name' },
+        { field: "id", headerName: 'Code', valueFormatter: p => p.value.toString().padStart(6, '0') },
+        { field: "groupName", headerName: 'Group Name' },
         { field: "createdAt", headerName: 'Entry Date', valueFormatter: p => dateFormat(p.value) },
     ])
 
@@ -143,14 +141,14 @@ export default function AirlinePage() {
                 />
             </div>
             <ModalCreate
-                open={modalType === 'create' || (modalType === 'edit' && selectedData?.airlineName != null && 'airlineName' in selectedData)}
+                open={modalType === 'create' || (modalType === 'edit' && selectedData?.groupName != null && 'groupName' in selectedData)}
                 close={closeModal}
                 save={handleSaveModal}
                 data={selectedData}
             />
-            <ModalConfirmation open={modalType === 'delete' && selectedData?.airlineName != null && 'id' in selectedData} close={closeModal} save={handleDelete} />
+            <ModalConfirmation open={modalType === 'delete' && selectedData?.groupName != null && 'id' in selectedData} close={closeModal} save={handleDelete} />
             <ModalNotification
-                open={(modalType === 'delete' || modalType === 'edit') && selectedData?.airlineName == null}
+                open={(modalType === 'delete' || modalType === 'edit') && selectedData?.groupName == null}
                 close={closeModal} save={handleDelete}
             />
         </div>

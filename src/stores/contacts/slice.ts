@@ -33,9 +33,17 @@ export const createSlice: StateCreator<Slice, [], [], Slice> = (set, get) => ({
   },
   create: async (obj: Data) => {
     const body = {
-      airlineCode: obj.airlineCode,
-      airlineName: obj.airlineName,
+      ...obj,
+      creditTermUSD: parseInt(obj.creditTermUSD),
+      creditTermIDR: parseInt(obj.creditTermIDR),
+      creditTermDays: parseInt(obj.creditTermDays),
+      cityId: obj.city.id,
+      groupId: obj.group.id,
+      principles: obj.principles.map((principle) => principle.id),
     };
+
+    delete (body as any).city;
+    delete (body as any).group;
     return await postData<any>(
       `${process.env.NEXT_PUBLIC_BACKEND_API_URL}/${endpoint}`,
       body,
@@ -45,9 +53,17 @@ export const createSlice: StateCreator<Slice, [], [], Slice> = (set, get) => ({
   },
   update: async (obj: Data) => {
     const body = {
-      airlineCode: obj.airlineCode,
-      airlineName: obj.airlineName,
+      ...obj,
+      creditTermUSD: parseInt(obj.creditTermUSD),
+      creditTermIDR: parseInt(obj.creditTermIDR),
+      creditTermDays: parseInt(obj.creditTermDays),
+      cityId: obj.city.id,
+      groupId: obj.group.id,
+      principles: obj.principles?.map((principle) => principle.id),
     };
+
+    delete (body as any).city;
+    delete (body as any).group;
     return await putData<any>(
       `${process.env.NEXT_PUBLIC_BACKEND_API_URL}/${endpoint}/${obj.id}`,
       body,

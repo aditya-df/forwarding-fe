@@ -20,10 +20,9 @@ import {
 import { Label } from "@/components/ui/label"
 import { Input } from "@/components/ui/input"
 import { Cross2Icon, FilePlusIcon } from '@radix-ui/react-icons';
-import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group"
 
-import ModalConfirmation from '@/components/widget/modalConfirmation';
-import ModalNotification from '@/components/widget/modalNotification';
+import ModalConfirmation from '@/components/widget/modal/modalConfirmation';
+import ModalNotification from '@/components/widget/modal/modalNotification';
 
 interface modal {
     open: boolean
@@ -66,8 +65,8 @@ function ModalCreate({ open, save, close, data }: modal) {
                         <Input
                             id="initial-company"
                             className="col-span-3"
-                            value={mutatedData.airlineName}
-                            onChange={(e) => setMutatedData({ ...mutatedData, airlineName: e.target.value })}
+                            value={mutatedData.name}
+                            onChange={(e) => setMutatedData({ ...mutatedData, name: e.target.value })}
                         />
                     </div>
                 </div>
@@ -76,7 +75,7 @@ function ModalCreate({ open, save, close, data }: modal) {
     )
 }
 
-export default function AirlinePage() {
+export default function PrinciplePage() {
     const store = useStore()
     const { data: dataStore, loading } = store
 
@@ -94,8 +93,8 @@ export default function AirlinePage() {
             field: "isDeleted",
             headerName: 'del'
         },
-        { field: "code", headerName: 'Code' },
-        { field: "airlineCode", headerName: 'Name' },
+        { field: "id", headerName: 'Code', valueFormatter: p => p.value.toString().padStart(6, '0') },
+        { field: "name", headerName: 'Name' },
         { field: "createdAt", headerName: 'Entry Date', valueFormatter: p => dateFormat(p.value) },
     ])
 
@@ -143,14 +142,14 @@ export default function AirlinePage() {
                 />
             </div>
             <ModalCreate
-                open={modalType === 'create' || (modalType === 'edit' && selectedData?.airlineName != null && 'airlineName' in selectedData)}
+                open={modalType === 'create' || (modalType === 'edit' && selectedData?.name != null && 'name' in selectedData)}
                 close={closeModal}
                 save={handleSaveModal}
                 data={selectedData}
             />
-            <ModalConfirmation open={modalType === 'delete' && selectedData?.airlineName != null && 'id' in selectedData} close={closeModal} save={handleDelete} />
+            <ModalConfirmation open={modalType === 'delete' && selectedData?.name != null && 'id' in selectedData} close={closeModal} save={handleDelete} />
             <ModalNotification
-                open={(modalType === 'delete' || modalType === 'edit') && selectedData?.airlineName == null}
+                open={(modalType === 'delete' || modalType === 'edit') && selectedData?.name == null}
                 close={closeModal} save={handleDelete}
             />
         </div>

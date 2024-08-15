@@ -43,8 +43,8 @@ import { FaCheck } from "react-icons/fa6";
 import { MdBlock } from "react-icons/md";
 import { IoMdPrint } from "react-icons/io";
 
-import ModalConfirmation from '@/components/widget/modalConfirmation';
-import ModalNotification from '@/components/widget/modalNotification';
+import ModalConfirmation from '@/components/widget/modal/modalConfirmation';
+import ModalNotification from '@/components/widget/modal/modalNotification';
 
 interface modal {
     open: boolean

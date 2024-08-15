@@ -1,187 +1,402 @@
-"use client"
+"use client";
 
-import { useEffect, useState } from 'react'
+import { useEffect, useState } from "react";
 import { ColDef } from "ag-grid-community";
 
-import { useStore } from '@/stores/storages/useStore'
-import { Data } from '@/stores/storages/model';
-import { dateFormat } from '@/lib/utils'
+import { useStore } from "@/stores/storages/useStore";
+import { Data } from "@/stores/storages/model";
 
-import Table from '@/components/layouts/table'
-import { Button } from '@/components/ui/button';
+import Table from "@/components/layouts/table";
+import { Button } from "@/components/ui/button";
 import {
-    Dialog,
-    DialogContent,
-    DialogHeader,
-    DialogTitle,
-    DialogDescription,
-    DialogTrigger
-} from "@/components/ui/dialog"
-import { Label } from "@/components/ui/label"
-import { Input } from "@/components/ui/input"
-import { Cross2Icon, FilePlusIcon } from '@radix-ui/react-icons';
+  Dialog,
+  DialogContent,
+  DialogHeader,
+  DialogTitle,
+  DialogDescription,
+} from "@/components/ui/dialog";
+import { Label } from "@/components/ui/label";
+import { Input } from "@/components/ui/input";
+import { Cross2Icon, FilePlusIcon } from "@radix-ui/react-icons";
 import {
-    Select,
-    SelectContent,
-    SelectItem,
-    SelectTrigger,
-    SelectValue,
-} from "@/components/ui/select"
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
 
-
-import ModalConfirmation from '@/components/widget/modalConfirmation';
-import ModalNotification from '@/components/widget/modalNotification';
+import ModalConfirmation from "@/components/widget/modal/modalConfirmation";
+import ModalNotification from "@/components/widget/modal/modalNotification";
 
 interface modal {
-    open: boolean
-    save: (data: any) => void
-    close: () => void
-    data?: any
+  open: boolean;
+  save: (data: any) => void;
+  close: () => void;
+  data?: any;
 }
+class Description {
+  id?: number;
+  description!: string;
+}
+
 function ModalCreate({ open, save, close, data }: modal) {
-    const [mutatedData, setMutatedData] = useState(new Data())
-    useEffect(() => {
-        setMutatedData({ ...data })
-    }, [data])
+  const [mutatedData, setMutatedData] = useState(new Data());
+  useEffect(() => {
+    setMutatedData({ ...data });
+    if (data?.rangeDescription != null) {
+      setRangeDescription(JSON.parse(data.rangeDescription));
+    } else {
+      setRangeDescription([]);
+    }
+  }, [data]);
 
-    return (
-        <Dialog open={open} onOpenChange={close}>
-            <DialogContent className="sm:max-w-[800px] max-h-[90vh] overflow-y-auto pt-0">
-                <DialogHeader className='sticky top-0 bg-background pt-6 pb-2 border-b'>
-                    <DialogTitle>Master Storage</DialogTitle>
-                    <DialogDescription className='mt-2'>
-                        <Button onClick={() => save(mutatedData)} variant={'ghost'} size={'sm'} type='submit' className='hover:bg-gray-200'>
-                            <FilePlusIcon className="mr-2 h-4 w-4" />Save
-                        </Button>
-                        <Button onClick={close} variant={'ghost'} size={'sm'} className='hover:bg-gray-200'>
-                            <Cross2Icon className="mr-2 h-4 w-4" />Close
-                        </Button>
-                    </DialogDescription>
-                </DialogHeader>
+  const [rangeDescription, setRangeDescription] = useState<Description[]>([]);
+  const [selectedDescription, setSelectedDescription] = useState<Description>();
+  const [descriptionColumn, setDescriptionColumn] = useState<ColDef[]>([
+    { field: "description", headerName: "Description" },
+  ]);
 
-                <div className="grid gap-4 py-4">
-                    <div className="grid grid-cols-4 gap-4 items-center">
-                        <Label htmlFor="code" className="text-right">
-                            Name
-                        </Label>
-                        <Input id="code" className="col-span-3" value={mutatedData.id} />
-                    </div>
-                    <div className="grid grid-cols-4 gap-4 items-center">
-                        <Label htmlFor="initial-company" className="text-right">
-                            Shipment Status
-                        </Label>
-                        <Select>
-                            <SelectTrigger className="w-[180px]">
-                                <SelectValue placeholder="Shipment Status" />
-                            </SelectTrigger>
-                            <SelectContent>
-                                <SelectItem value="light">Freehand</SelectItem>
-                                <SelectItem value="dark">Nominasi</SelectItem>
-                                <SelectItem value="system">Corporate</SelectItem>
-                            </SelectContent>
-                        </Select>
-                    </div>
+  const [modalType, setModalType] = useState("");
+  const closeModal = () => {
+    setModalType("");
+  };
+  useEffect(() => {
+    if (modalType === "create") {
+      setSelectedDescription(new Description());
+    }
+  }, [modalType]);
 
-                    <div className="border rounded">
-                        <h1 className='py-1 text-center bg-blue-50 text-blue-500 font-semibold'>Description</h1>
-                        <div className="p-2 h-40 overflow-y-auto">
+  const handleSaveModalDescription = (data: Description) => {
+    if (modalType === "edit") {
+      setRangeDescription(
+        rangeDescription.map((item: Description) => {
+          if (item.id === data.id) {
+            return { ...item, description: data.description };
+          }
+          return item;
+        })
+      );
+    } else {
+      setRangeDescription([
+        ...rangeDescription,
+        { ...data, id: rangeDescription.length + 1 },
+      ]);
+    }
+    closeModal();
+    setSelectedDescription(new Description());
+  };
+  const handleDeleteDescription = () => {
+    if (selectedDescription?.id) {
+      setRangeDescription(
+        rangeDescription.filter(
+          (item: Description) => item.id !== selectedDescription.id
+        )
+      );
+      closeModal();
+      setSelectedDescription(new Description());
+    }
+  };
+  useEffect(() => {
+    setMutatedData({
+      ...mutatedData,
+      rangeDescription: JSON.stringify(rangeDescription),
+    });
+  }, [rangeDescription]);
 
-                        </div>
-                    </div>
-                    <div className="flex gap-x-2">
-                        <Button size={'sm'} className='bg-green-500 hover:bg-green-600'>
-                            Add
-                        </Button>
-                        <Button size={'sm'} className='bg-green-500 hover:bg-green-600'>
-                            Edit
-                        </Button>
-                        <Button size={'sm'} className='bg-green-500 hover:bg-green-600'>
-                            Delete
-                        </Button>
-                    </div>
-                </div>
-            </DialogContent>
-        </Dialog>
-    )
+  return (
+    <>
+      <Dialog open={open} onOpenChange={close}>
+        <DialogContent className="sm:max-w-[800px] max-h-[90vh] overflow-y-auto pt-0">
+          <DialogHeader className="sticky top-0 bg-background pt-6 pb-2 border-b">
+            <DialogTitle>Master Storage</DialogTitle>
+            <DialogDescription className="mt-2">
+              <Button
+                onClick={() => save(mutatedData)}
+                variant={"ghost"}
+                size={"sm"}
+                type="submit"
+                className="hover:bg-gray-200"
+              >
+                <FilePlusIcon className="mr-2 h-4 w-4" />
+                Save
+              </Button>
+              <Button
+                onClick={close}
+                variant={"ghost"}
+                size={"sm"}
+                className="hover:bg-gray-200"
+              >
+                <Cross2Icon className="mr-2 h-4 w-4" />
+                Close
+              </Button>
+            </DialogDescription>
+          </DialogHeader>
+
+          <div className="grid gap-4 py-4">
+            <div className="grid grid-cols-4 gap-4 items-center">
+              <Label htmlFor="code" className="text-right">
+                Name
+              </Label>
+              <Input
+                id="code"
+                className="col-span-3"
+                value={mutatedData.name}
+                onChange={(e) =>
+                  setMutatedData({
+                    ...mutatedData,
+                    name: e.target.value,
+                  })
+                }
+              />
+            </div>
+            <div className="grid grid-cols-4 gap-4 items-center">
+              <Label htmlFor="initial-company" className="text-right">
+                Shipment Status
+              </Label>
+              <Select
+                value={mutatedData.shipmentStatus}
+                onValueChange={(value) =>
+                  setMutatedData({ ...mutatedData, shipmentStatus: value })
+                }
+              >
+                <SelectTrigger className="w-[180px]">
+                  <SelectValue placeholder="Shipment Status" />
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="Freehand">Freehand</SelectItem>
+                  <SelectItem value="Nominate">Nominate</SelectItem>
+                  <SelectItem value="Corporate">Corporate</SelectItem>
+                </SelectContent>
+              </Select>
+            </div>
+
+            <Table
+              rowData={rangeDescription}
+              columnDefs={descriptionColumn}
+              setModalType={setModalType}
+              setRowSelection={setSelectedDescription}
+              dataOnly
+            />
+
+            <div className="flex gap-x-2">
+              <Button
+                size={"sm"}
+                className="bg-green-500 hover:bg-green-600"
+                onClick={() => setModalType("create")}
+              >
+                Add
+              </Button>
+              <Button
+                size={"sm"}
+                className="bg-green-500 hover:bg-green-600"
+                onClick={() => setModalType("edit")}
+              >
+                Edit
+              </Button>
+              <Button
+                size={"sm"}
+                className="bg-green-500 hover:bg-green-600"
+                onClick={() => setModalType("delete")}
+              >
+                Delete
+              </Button>
+            </div>
+          </div>
+        </DialogContent>
+      </Dialog>
+
+      <ModalCreateDescription
+        open={
+          modalType === "create" ||
+          (modalType === "edit" &&
+            selectedDescription?.description != null &&
+            "description" in selectedDescription)
+        }
+        close={closeModal}
+        save={handleSaveModalDescription}
+        data={selectedDescription}
+      />
+      <ModalConfirmation
+        open={
+          modalType === "delete" &&
+          selectedDescription?.description != null &&
+          "description" in selectedDescription
+        }
+        close={closeModal}
+        save={handleDeleteDescription}
+      />
+      <ModalNotification
+        open={
+          (modalType === "delete" || modalType === "edit") &&
+          selectedDescription?.description == null
+        }
+        close={closeModal}
+        save={handleDeleteDescription}
+      />
+    </>
+  );
 }
 
-export default function AirlinePage() {
-    const store = useStore()
-    const { data: dataStore, loading } = store
+function ModalCreateDescription({ open, save, close, data }: modal) {
+  const [mutatedData, setMutatedData] = useState(new Description());
+  useEffect(() => {
+    setMutatedData({ ...data });
+  }, [data]);
 
-    const [page, setPage] = useState(1)
-    const [limit, setLimit] = useState(10)
-    const loadData = () => {
-        store.getList({ page, limit })
-    }
-    useEffect(() => {
-        loadData()
-    }, [])
+  return (
+    <Dialog open={open} onOpenChange={close}>
+      <DialogContent className="sm:max-w-[800px] max-h-[90vh] overflow-y-auto pt-0">
+        <DialogHeader className="sticky top-0 bg-background pt-6 pb-2 border-b">
+          <DialogTitle>Description</DialogTitle>
+          <DialogDescription className="mt-2">
+            <Button
+              onClick={() => save(mutatedData)}
+              variant={"ghost"}
+              size={"sm"}
+              type="submit"
+              className="hover:bg-gray-200"
+            >
+              <FilePlusIcon className="mr-2 h-4 w-4" />
+              Save
+            </Button>
+            <Button
+              onClick={close}
+              variant={"ghost"}
+              size={"sm"}
+              className="hover:bg-gray-200"
+            >
+              <Cross2Icon className="mr-2 h-4 w-4" />
+              Close
+            </Button>
+          </DialogDescription>
+        </DialogHeader>
 
-    const [columnDefs, setColumnDefs] = useState<ColDef[]>([
-        {
-            field: "isDeleted",
-            headerName: 'del',
-        },
-        { field: "code", headerName: 'Name' },
-        { field: "airlineCode", headerName: 'Shipment Status', initialWidth: 150 },
-        { field: "description", headerName: 'Ranged Description', },
-    ])
-
-    const [selectedData, setSelectedData] = useState<Data>()
-    const [modalType, setModalType] = useState('')
-    const closeModal = () => {
-        setModalType('')
-    }
-
-    const handleSaveModal = (data: any) => {
-        if (modalType === 'edit') {
-            store.update(data)
-        } else {
-            store.create(data)
-        }
-        closeModal()
-        setSelectedData(new Data())
-    }
-    const handleDelete = () => {
-        if (selectedData?.id) {
-            store.delete(selectedData.id)
-            closeModal()
-            setSelectedData(new Data())
-        }
-    }
-    useEffect(() => {
-        if (modalType === 'create') {
-            setSelectedData(new Data())
-        }
-    }, [modalType])
-
-    return (
-        <div className="p-4 sm:p-6 md:p-8">
-            <div className="mb-2 flex items-center justify-between">
-                <h1 className="text-2xl font-bold">Master Storage</h1>
-            </div>
-            <div>
-                <Table
-                    loading={loading}
-                    rowData={dataStore}
-                    columnDefs={columnDefs}
-                    setModalType={setModalType}
-                    reload={loadData}
-                    setRowSelection={setSelectedData}
-                />
-            </div>
-            <ModalCreate
-                open={modalType === 'create' || (modalType === 'edit' && selectedData?.airlineName != null && 'airlineName' in selectedData)}
-                close={closeModal}
-                save={handleSaveModal}
-                data={selectedData}
+        <div className="grid gap-4 py-4">
+          <div className="grid grid-cols-4 gap-4 items-center">
+            <Label htmlFor="description" className="text-right">
+              Description
+            </Label>
+            <Input
+              id="description"
+              className="col-span-3"
+              value={mutatedData.description}
+              onChange={(e) =>
+                setMutatedData({ ...mutatedData, description: e.target.value })
+              }
             />
-            <ModalConfirmation open={modalType === 'delete' && selectedData?.airlineName != null && 'id' in selectedData} close={closeModal} save={handleDelete} />
-            <ModalNotification
-                open={(modalType === 'delete' || modalType === 'edit') && selectedData?.airlineName == null}
-                close={closeModal} save={handleDelete}
-            />
+          </div>
         </div>
-    )
+      </DialogContent>
+    </Dialog>
+  );
+}
+
+export default function StoragePage() {
+  const store = useStore();
+  const { data: dataStore, loading } = store;
+
+  const [page, setPage] = useState(1);
+  const [limit, setLimit] = useState(10);
+  const loadData = () => {
+    store.getList({ page, limit });
+  };
+  useEffect(() => {
+    loadData();
+  }, []);
+
+  const [columnDefs, setColumnDefs] = useState<ColDef[]>([
+    {
+      field: "isDeleted",
+      headerName: "del",
+    },
+    { field: "name", headerName: "Name" },
+    {
+      field: "shipmentStatus",
+      headerName: "Shipment Status",
+      initialWidth: 150,
+    },
+    {
+      field: "rangeDescription",
+      headerName: "Ranged Description",
+      valueFormatter: (p) =>
+        JSON.parse(p.value)
+          .map((i: Description) => i.description)
+          .join(", "),
+    },
+  ]);
+
+  const [selectedData, setSelectedData] = useState<Data>();
+  const [modalType, setModalType] = useState("");
+  const closeModal = () => {
+    setModalType("");
+  };
+
+  const handleSaveModal = (data: any) => {
+    if (modalType === "edit") {
+      store.update(data);
+    } else {
+      store.create(data);
+    }
+    closeModal();
+    setSelectedData(new Data());
+  };
+  const handleDelete = () => {
+    if (selectedData?.id) {
+      store.delete(selectedData.id);
+      closeModal();
+      setSelectedData(new Data());
+    }
+  };
+  useEffect(() => {
+    if (modalType === "create") {
+      setSelectedData(new Data());
+    }
+  }, [modalType]);
+
+  return (
+    <div className="p-4 sm:p-6 md:p-8">
+      <div className="mb-2 flex items-center justify-between">
+        <h1 className="text-2xl font-bold">Master Storage</h1>
+      </div>
+      <div>
+        <Table
+          loading={loading}
+          rowData={dataStore}
+          columnDefs={columnDefs}
+          setModalType={setModalType}
+          reload={loadData}
+          setRowSelection={setSelectedData}
+        />
+      </div>
+      <ModalCreate
+        open={
+          modalType === "create" ||
+          (modalType === "edit" &&
+            selectedData?.name != null &&
+            "name" in selectedData)
+        }
+        close={closeModal}
+        save={handleSaveModal}
+        data={selectedData}
+      />
+      <ModalConfirmation
+        open={
+          modalType === "delete" &&
+          selectedData?.name != null &&
+          "id" in selectedData
+        }
+        close={closeModal}
+        save={handleDelete}
+      />
+      <ModalNotification
+        open={
+          (modalType === "delete" || modalType === "edit") &&
+          selectedData?.name == null
+        }
+        close={closeModal}
+        save={handleDelete}
+      />
+    </div>
+  );
 }

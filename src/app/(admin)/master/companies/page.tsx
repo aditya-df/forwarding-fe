@@ -1,0 +1,501 @@
+"use client";
+
+import { useEffect, useState } from "react";
+import { ColDef } from "ag-grid-community";
+
+import { useStore } from "@/stores/companies/useStore";
+import { dateFormat } from "@/lib/utils";
+import { Data } from "@/stores/companies/model";
+import { useStore as useStoreCity } from "@/stores/cities/useStore";
+import { Data as DataCity } from "@/stores/cities/model";
+
+import Table from "@/components/layouts/table";
+import { Button } from "@/components/ui/button";
+import {
+  Dialog,
+  DialogContent,
+  DialogHeader,
+  DialogTitle,
+  DialogDescription,
+  DialogTrigger,
+} from "@/components/ui/dialog";
+import { Label } from "@/components/ui/label";
+import { Input } from "@/components/ui/input";
+import { Cross2Icon, FilePlusIcon } from "@radix-ui/react-icons";
+
+import ModalConfirmation from "@/components/widget/modal/modalConfirmation";
+import ModalNotification from "@/components/widget/modal/modalNotification";
+import { Textarea } from "@/components/ui/textarea";
+import TitleContainer from "@/components/layouts/TitledContainer";
+
+interface modal {
+  open: boolean;
+  save: (data: any) => void;
+  close: () => void;
+  data?: any;
+}
+function ModalCreate({ open, save, close, data }: modal) {
+  const continentStore = useStoreCity();
+  const { data: continentData } = continentStore;
+
+  const [mutatedData, setMutatedData] = useState(new Data());
+  useEffect(() => {
+    continentStore.getList({ page: 1, limit: 1 });
+  }, []);
+  useEffect(() => {
+    setMutatedData({ ...data });
+  }, [data]);
+
+  const [columnDefs, setColumnDefs] = useState<ColDef[]>([
+    {
+      field: "internationalCode",
+      headerName: "Int. City",
+      cellStyle: { textAlign: "center" },
+    },
+    { field: "name", headerName: "City Name" },
+  ]);
+
+  const [cityModal, setCityModal] = useState(false);
+  const setCitySelected = (city: DataCity) => {
+    if (city && city.id !== undefined) {
+      setCityModal(false);
+      setMutatedData({ ...mutatedData, city });
+    }
+  };
+
+  return (
+    <Dialog open={open} onOpenChange={close}>
+      <DialogContent className="sm:max-w-[800px] max-h-[90vh] overflow-y-auto pt-0">
+        <DialogHeader className="sticky top-0 bg-background pt-6 pb-2 border-b">
+          <DialogTitle>Master Company</DialogTitle>
+          <DialogDescription className="mt-2">
+            <Button
+              onClick={() => save(mutatedData)}
+              variant={"ghost"}
+              size={"sm"}
+              type="submit"
+              className="hover:bg-gray-200"
+            >
+              <FilePlusIcon className="mr-2 h-4 w-4" />
+              Save
+            </Button>
+            <Button
+              onClick={close}
+              variant={"ghost"}
+              size={"sm"}
+              className="hover:bg-gray-200"
+            >
+              <Cross2Icon className="mr-2 h-4 w-4" />
+              Close
+            </Button>
+          </DialogDescription>
+        </DialogHeader>
+
+        <div className="grid gap-4 py-4">
+          <div className="grid grid-cols-4 gap-4 items-center">
+            <Label htmlFor="code" className="text-right">
+              Code
+            </Label>
+            <Input
+              id="code"
+              className="col-span-3"
+              disabled
+              value={mutatedData.id?.toString()?.padStart(6, "0")}
+            />
+          </div>
+
+          <div className="grid grid-cols-4 gap-4 items-center">
+            <Label htmlFor="int-name" className="text-right">
+              International Name
+            </Label>
+            <Input
+              id="int-name"
+              className="col-span-3"
+              value={mutatedData.internationalName}
+              onChange={(e) =>
+                setMutatedData({
+                  ...mutatedData,
+                  internationalName: e.target.value,
+                })
+              }
+            />
+          </div>
+
+          <div className="grid grid-cols-4 gap-4 items-center">
+            <Label htmlFor="initial-company" className="text-right">
+              Initial Company
+            </Label>
+            <Input
+              id="initial-company"
+              className="col-span-3"
+              value={mutatedData.initialName}
+              onChange={(e) =>
+                setMutatedData({ ...mutatedData, initialName: e.target.value })
+              }
+            />
+          </div>
+
+          <div className="grid grid-cols-4 gap-4 items-center">
+            <Label htmlFor="name" className="text-right">
+              Name
+            </Label>
+            <Input
+              id="name"
+              className="col-span-3"
+              value={mutatedData.name}
+              onChange={(e) =>
+                setMutatedData({ ...mutatedData, name: e.target.value })
+              }
+            />
+          </div>
+
+          <div className="grid grid-cols-4 gap-4 items-center">
+            <Label htmlFor="address" className="text-right">
+              Address
+            </Label>
+            <Textarea
+              id="address"
+              className="col-span-3"
+              value={mutatedData.address}
+              onChange={(e) =>
+                setMutatedData({ ...mutatedData, address: e.target.value })
+              }
+            />
+          </div>
+
+          <div className="grid grid-cols-4 gap-4 items-center">
+            <Label htmlFor="postal_code" className="text-right">
+              Postal Code
+            </Label>
+            <Input
+              id="postal_code"
+              className="col-span-3"
+              value={mutatedData.postalCode}
+              onChange={(e) =>
+                setMutatedData({ ...mutatedData, postalCode: e.target.value })
+              }
+            />
+          </div>
+
+          <div className="grid grid-cols-2 gap-x-4">
+            <div className="grid grid-cols-4 gap-4 items-center">
+              <Label htmlFor="phone" className="text-right">
+                Phone
+              </Label>
+              <Input
+                id="phone"
+                className="col-span-3"
+                value={mutatedData.phone}
+                onChange={(e) =>
+                  setMutatedData({ ...mutatedData, phone: e.target.value })
+                }
+              />
+            </div>
+            <div className="grid grid-cols-4 gap-4 items-center">
+              <Label htmlFor="fax" className="text-right">
+                Fax
+              </Label>
+              <Input
+                id="fax"
+                className="col-span-3"
+                value={mutatedData.fax}
+                onChange={(e) =>
+                  setMutatedData({ ...mutatedData, fax: e.target.value })
+                }
+              />
+            </div>
+          </div>
+
+          <div className="grid grid-cols-4 gap-4 items-center">
+            <Label htmlFor="email" className="text-right">
+              Email
+            </Label>
+            <Input
+              id="email"
+              className="col-span-3"
+              value={mutatedData.email}
+              onChange={(e) =>
+                setMutatedData({ ...mutatedData, email: e.target.value })
+              }
+            />
+          </div>
+
+          <div className="grid grid-cols-4 gap-4 items-center">
+            <Label htmlFor="email_cs" className="text-right">
+              Email CS
+            </Label>
+            <Input
+              id="email_cs"
+              className="col-span-3"
+              value={mutatedData.emailCs}
+              onChange={(e) =>
+                setMutatedData({ ...mutatedData, emailCs: e.target.value })
+              }
+            />
+          </div>
+
+          <div className="grid grid-cols-4 gap-4 items-center">
+            <Label htmlFor="city" className="text-right">
+              City
+            </Label>
+            <div className="col-span-3 flex gap-2">
+              <Input
+                id="city_code"
+                className="w-16"
+                disabled
+                value={mutatedData.city?.name}
+              />
+              <Dialog open={cityModal} onOpenChange={setCityModal}>
+                <DialogTrigger>
+                  <Button variant={"outline"}>:</Button>
+                </DialogTrigger>
+                <DialogContent>
+                  <div className="mb-2 flex items-center justify-between">
+                    <h1 className="text-2xl font-bold">City</h1>
+                  </div>
+                  <Table
+                    rowData={continentData}
+                    columnDefs={columnDefs}
+                    dataOnly
+                    setRowSelection={setCitySelected}
+                  />
+                </DialogContent>
+              </Dialog>
+              <Input
+                id="continent_name"
+                className="flex-1"
+                value={mutatedData.city?.name}
+                disabled
+              />
+            </div>
+          </div>
+
+          <div className="grid grid-cols-4 gap-4 items-center">
+            <Label htmlFor="country" className="text-right">
+              Country
+            </Label>
+            <Input
+              id="country"
+              className="col-span-3"
+              value={mutatedData.city?.country.name}
+            />
+          </div>
+
+          <div className="grid grid-cols-4 gap-4 items-center">
+            <Label htmlFor="continent" className="text-right">
+              Continent
+            </Label>
+            <Input
+              id="continent"
+              className="col-span-3"
+              value={mutatedData.city?.country.continent?.name}
+            />
+          </div>
+
+          <div className="grid grid-cols-4 gap-4 items-center">
+            <Label htmlFor="timezone" className="text-right">
+              Timezone
+            </Label>
+            <Input
+              id="timezone"
+              className="col-span-3"
+              value={mutatedData.timezone}
+              onChange={(e) =>
+                setMutatedData({ ...mutatedData, timezone: e.target.value })
+              }
+            />
+          </div>
+
+          <TitleContainer title="Wajib Pajak">
+            <div className="grid grid-cols-4 gap-4 items-center">
+              <Label htmlFor="npwp" className="text-right">
+                NPWP
+              </Label>
+              <Input
+                id="npwp"
+                className="col-span-3"
+                value={mutatedData.npwp}
+                onChange={(e) =>
+                  setMutatedData({ ...mutatedData, npwp: e.target.value })
+                }
+              />
+            </div>
+            <div className="grid grid-cols-4 gap-4 items-center">
+              <Label htmlFor="nppkp" className="text-right">
+                NPPKP
+              </Label>
+              <Input
+                id="nppkp"
+                className="col-span-3"
+                value={mutatedData.nppkp}
+                onChange={(e) =>
+                  setMutatedData({ ...mutatedData, nppkp: e.target.value })
+                }
+              />
+            </div>
+
+            <div className="grid grid-cols-4 gap-4 items-center">
+              <Label htmlFor="tax_name" className="text-right">
+                Nama Wajib Pajak
+              </Label>
+              <Input
+                id="tax_name"
+                className="col-span-3"
+                value={mutatedData.taxName}
+                onChange={(e) =>
+                  setMutatedData({ ...mutatedData, taxName: e.target.value })
+                }
+              />
+            </div>
+
+            <div className="grid grid-cols-4 gap-4 items-center">
+              <Label htmlFor="tax_address" className="text-right">
+                Alamat Wajib Pajak
+              </Label>
+              <Textarea
+                id="tax_address"
+                className="col-span-3"
+                value={mutatedData.taxAddress}
+                onChange={(e) =>
+                  setMutatedData({ ...mutatedData, taxAddress: e.target.value })
+                }
+              />
+            </div>
+
+            <div className="grid grid-cols-4 gap-4 items-center">
+              <Label htmlFor="tax_approval" className="text-right">
+                Approval Wajib Pajak
+              </Label>
+              <Input
+                id="tax_approval"
+                className="col-span-3"
+                value={mutatedData.taxApproval}
+                onChange={(e) =>
+                  setMutatedData({
+                    ...mutatedData,
+                    taxApproval: e.target.value,
+                  })
+                }
+              />
+            </div>
+          </TitleContainer>
+        </div>
+      </DialogContent>
+    </Dialog>
+  );
+}
+
+export default function CompaniesPage() {
+  const store = useStore();
+  const { data: dataStore, loading } = store;
+
+  const [page, setPage] = useState(1);
+  const [limit, setLimit] = useState(10);
+  const loadData = () => {
+    store.getList({ page, limit });
+  };
+  useEffect(() => {
+    loadData();
+  }, []);
+
+  const [columnDefs, setColumnDefs] = useState<ColDef[]>([
+    {
+      field: "isDeleted",
+      headerName: "del",
+      width: 100,
+    },
+    {
+      field: "id",
+      headerName: "Code",
+      cellStyle: { textAlign: "center" },
+      valueFormatter: (p) => p.value.toString().padStart(6, "0"),
+    },
+    { field: "name", headerName: "Company" },
+    { field: "phone", headerName: "Phone" },
+    { field: "fax", headerName: "Fax" },
+    { field: "email", headerName: "Email" },
+    { field: "city.name", headerName: "City" },
+    { field: "npwp", headerName: "NPWP" },
+    { field: "taxApproval", headerName: "ApprovalWP" },
+    {
+      field: "createdAt",
+      headerName: "Entry Date",
+      valueFormatter: (p) => dateFormat(p.value),
+    },
+    { field: "timezone", headerName: "Timezone" },
+  ]);
+
+  const [selectedData, setSelectedData] = useState<Data>();
+  const [modalType, setModalType] = useState("");
+  const closeModal = () => {
+    setModalType("");
+  };
+
+  const handleSaveModal = (data: any) => {
+    if (modalType === "edit") {
+      store.update(data);
+    } else {
+      store.create(data);
+    }
+    closeModal();
+    setSelectedData(new Data());
+  };
+  const handleDelete = () => {
+    if (selectedData?.id) {
+      store.delete(selectedData.id);
+      closeModal();
+      setSelectedData(new Data());
+    }
+  };
+  useEffect(() => {
+    if (modalType === "create") {
+      setSelectedData(new Data());
+    }
+  }, [modalType]);
+
+  return (
+    <div className="p-4 sm:p-6 md:p-8">
+      <div className="mb-2 flex items-center justify-between">
+        <h1 className="text-2xl font-bold">Master Company</h1>
+      </div>
+      <div>
+        <Table
+          loading={loading}
+          rowData={dataStore}
+          columnDefs={columnDefs}
+          setModalType={setModalType}
+          reload={loadData}
+          setRowSelection={setSelectedData}
+        />
+      </div>
+      <ModalCreate
+        open={
+          modalType === "create" ||
+          (modalType === "edit" &&
+            selectedData?.name != null &&
+            "name" in selectedData)
+        }
+        close={closeModal}
+        save={handleSaveModal}
+        data={selectedData}
+      />
+      <ModalConfirmation
+        open={
+          modalType === "delete" &&
+          selectedData?.name != null &&
+          "id" in selectedData
+        }
+        close={closeModal}
+        save={handleDelete}
+      />
+      <ModalNotification
+        open={
+          (modalType === "delete" || modalType === "edit") &&
+          selectedData?.name == null
+        }
+        close={closeModal}
+        save={handleDelete}
+      />
+    </div>
+  );
+}

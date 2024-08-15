@@ -8,21 +8,12 @@ import { Data } from '@/stores/airlines/model';
 import { dateFormat } from '@/lib/utils'
 
 import Table from '@/components/layouts/table'
-import { Button } from '@/components/ui/button';
-import {
-    Dialog,
-    DialogContent,
-    DialogHeader,
-    DialogTitle,
-    DialogDescription,
-    DialogTrigger
-} from "@/components/ui/dialog"
 import { Label } from "@/components/ui/label"
 import { Input } from "@/components/ui/input"
-import { Cross2Icon, FilePlusIcon } from '@radix-ui/react-icons';
 
-import ModalConfirmation from '@/components/widget/modalConfirmation';
-import ModalNotification from '@/components/widget/modalNotification';
+import ModalConfirmation from '@/components/widget/modal/modalConfirmation';
+import ModalNotification from '@/components/widget/modal/modalNotification';
+import Modal from '@/components/widget/modal/modal';
 
 interface modal {
     open: boolean
@@ -30,64 +21,51 @@ interface modal {
     close: () => void
     data?: any
 }
+
 function ModalCreate({ open, save, close, data }: modal) {
     const [mutatedData, setMutatedData] = useState(new Data())
     useEffect(() => {
         setMutatedData({ ...data })
     }, [data])
 
-    const [columnDefs, setColumnDefs] = useState<ColDef[]>([
-        { field: "internationalCode", headerName: 'Int. Country', cellStyle: { textAlign: 'center' } },
-        { field: "name", headerName: 'Country Name' },
-    ])
-
     return (
-        <Dialog open={open} onOpenChange={close}>
-            <DialogContent className="sm:max-w-[800px] max-h-[90vh] overflow-y-auto pt-0">
-                <DialogHeader className='sticky top-0 bg-background pt-6 pb-2 border-b'>
-                    <DialogTitle>Master Airline</DialogTitle>
-                    <DialogDescription className='mt-2'>
-                        <Button onClick={() => save(mutatedData)} variant={'ghost'} size={'sm'} type='submit' className='hover:bg-gray-200'>
-                            <FilePlusIcon className="mr-2 h-4 w-4" />Save
-                        </Button>
-                        <Button onClick={close} variant={'ghost'} size={'sm'} className='hover:bg-gray-200'>
-                            <Cross2Icon className="mr-2 h-4 w-4" />Close
-                        </Button>
-                    </DialogDescription>
-                </DialogHeader>
-
-                <div className="grid gap-4 py-4">
-                    <div className="grid grid-cols-4 gap-4 items-center">
-                        <Label htmlFor="code" className="text-right">
-                            Code
-                        </Label>
-                        <Input id="code" className="col-span-3" disabled value={mutatedData.id} />
-                    </div>
-                    <div className="grid grid-cols-4 gap-4 items-center">
-                        <Label htmlFor="int-name" className="text-right">
-                            International Code
-                        </Label>
-                        <Input
-                            id="int-name"
-                            className="col-span-3"
-                            value={mutatedData.airlineCode}
-                            onChange={(e) => setMutatedData({ ...mutatedData, airlineCode: e.target.value })}
-                        />
-                    </div>
-                    <div className="grid grid-cols-4 gap-4 items-center">
-                        <Label htmlFor="initial-company" className="text-right">
-                            Name
-                        </Label>
-                        <Input
-                            id="initial-company"
-                            className="col-span-3"
-                            value={mutatedData.airlineName}
-                            onChange={(e) => setMutatedData({ ...mutatedData, airlineName: e.target.value })}
-                        />
-                    </div>
+        <Modal
+            title="Master Airline"
+            open={open}
+            close={close}
+            save={() => save(mutatedData)}
+        >
+            <div className="grid gap-4 py-4">
+                <div className="grid grid-cols-4 gap-4 items-center">
+                    <Label htmlFor="code" className="text-right">
+                        Code
+                    </Label>
+                    <Input id="code" className="col-span-3" disabled value={mutatedData.id} />
                 </div>
-            </DialogContent>
-        </Dialog>
+                <div className="grid grid-cols-4 gap-4 items-center">
+                    <Label htmlFor="int-name" className="text-right">
+                        International Code
+                    </Label>
+                    <Input
+                        id="int-name"
+                        className="col-span-3"
+                        value={mutatedData.airlineCode}
+                        onChange={(e) => setMutatedData({ ...mutatedData, airlineCode: e.target.value })}
+                    />
+                </div>
+                <div className="grid grid-cols-4 gap-4 items-center">
+                    <Label htmlFor="initial-company" className="text-right">
+                        Name
+                    </Label>
+                    <Input
+                        id="initial-company"
+                        className="col-span-3"
+                        value={mutatedData.airlineName}
+                        onChange={(e) => setMutatedData({ ...mutatedData, airlineName: e.target.value })}
+                    />
+                </div>
+            </div>
+        </Modal>
     )
 }
 
@@ -109,7 +87,7 @@ export default function AirlinePage() {
             field: "isDeleted",
             headerName: 'del', width: 100,
         },
-        { field: "code", headerName: 'Code', cellStyle: { textAlign: 'center' } },
+        { field: "id", headerName: 'Code', cellStyle: { textAlign: 'center' }, valueFormatter: p => p.value.toString().padStart(6, '0') },
         { field: "airlineCode", headerName: 'Int' },
         { field: "airlineName", headerName: 'Airline' },
         { field: "createdAt", headerName: 'Entry Date', valueFormatter: p => dateFormat(p.value) },
@@ -158,6 +136,7 @@ export default function AirlinePage() {
                     setRowSelection={setSelectedData}
                 />
             </div>
+
             <ModalCreate
                 open={modalType === 'create' || (modalType === 'edit' && selectedData?.airlineName != null && 'airlineName' in selectedData)}
                 close={closeModal}

@@ -23,8 +23,8 @@ import { Label } from "@/components/ui/label"
 import { Input } from "@/components/ui/input"
 import { Cross2Icon, FilePlusIcon } from '@radix-ui/react-icons';
 
-import ModalConfirmation from '@/components/widget/modalConfirmation';
-import ModalNotification from '@/components/widget/modalNotification';
+import ModalConfirmation from '@/components/widget/modal/modalConfirmation';
+import ModalNotification from '@/components/widget/modal/modalNotification';
 
 interface modal {
     open: boolean
@@ -50,16 +50,12 @@ function ModalCreate({ open, save, close, data }: modal) {
     ])
 
     const [cityModal, setCityModal] = useState(false)
-    const setCitySelected = (city: any) => {
+    const setCitySelected = (city: DataCities) => {
         if (city && city.id !== undefined) {
-            // setContinentModal(false)
-            // setMutatedData({
-            //     ...mutatedData, country: {
-            //         name: country.name,
-            //         id: country.id,
-            //         internationalCode: country.internationalCode
-            //     }
-            // })
+            setCityModal(false)
+            setMutatedData({
+                ...mutatedData, city
+            })
         }
     }
 
@@ -83,7 +79,7 @@ function ModalCreate({ open, save, close, data }: modal) {
                         <Label htmlFor="code" className="text-right">
                             Code
                         </Label>
-                        <Input id="code" className="col-span-3" disabled value={mutatedData.id} />
+                        <Input id="code" className="col-span-3" disabled value={mutatedData.id?.toString().padStart(6, '0')} />
                     </div>
                     <div className="grid grid-cols-4 gap-4 items-center">
                         <Label htmlFor="int-name" className="text-right">
@@ -92,8 +88,8 @@ function ModalCreate({ open, save, close, data }: modal) {
                         <Input
                             id="int-name"
                             className="col-span-3"
-                            value={mutatedData.airlineCode}
-                            onChange={(e) => setMutatedData({ ...mutatedData, airlineCode: e.target.value })}
+                            value={mutatedData.code}
+                            onChange={(e) => setMutatedData({ ...mutatedData, code: e.target.value })}
                         />
                     </div>
                     <div className="grid grid-cols-4 gap-4 items-center">
@@ -103,8 +99,8 @@ function ModalCreate({ open, save, close, data }: modal) {
                         <Input
                             id="initial-company"
                             className="col-span-3"
-                            value={mutatedData.airlineName}
-                            onChange={(e) => setMutatedData({ ...mutatedData, airlineName: e.target.value })}
+                            value={mutatedData.portName}
+                            onChange={(e) => setMutatedData({ ...mutatedData, portName: e.target.value })}
                         />
                     </div>
                     <div className="grid grid-cols-4 gap-4 items-center">
@@ -112,14 +108,14 @@ function ModalCreate({ open, save, close, data }: modal) {
                             City
                         </Label>
                         <div className="col-span-3 flex gap-2">
-                            <Input id="continent_code" className="w-16" disabled />
+                            <Input id="city_code" className="w-16" disabled value={mutatedData.city?.internationalCode} />
                             <Dialog open={cityModal} onOpenChange={setCityModal}>
                                 <DialogTrigger>
                                     <Button variant={'outline'}>:</Button>
                                 </DialogTrigger>
                                 <DialogContent>
                                     <div className="mb-2 flex items-center justify-between">
-                                        <h1 className="text-2xl font-bold">Country</h1>
+                                        <h1 className="text-2xl font-bold">City</h1>
                                     </div>
                                     <Table
                                         rowData={citiesData}
@@ -129,25 +125,25 @@ function ModalCreate({ open, save, close, data }: modal) {
                                     />
                                 </DialogContent>
                             </Dialog>
-                            <Input id="continent_name" className="flex-1" disabled />
+                            <Input id="city_name" className="flex-1" disabled value={mutatedData.city?.name} />
                         </div>
                     </div>
                     <div className="grid grid-cols-4 gap-4 items-center">
-                        <Label htmlFor="city" className="text-right">
+                        <Label htmlFor="country" className="text-right">
                             Country
                         </Label>
                         <div className="col-span-3 flex gap-2">
-                            <Input id="continent_code" className="w-16" disabled />
-                            <Input id="continent_name" className="flex-1" disabled />
+                            <Input id="continent_code" className="w-16" disabled value={mutatedData.city?.country.internationalCode} />
+                            <Input id="continent_name" className="flex-1" disabled value={mutatedData.city?.country.name} />
                         </div>
                     </div>
                     <div className="grid grid-cols-4 gap-4 items-center">
-                        <Label htmlFor="city" className="text-right">
+                        <Label htmlFor="continent" className="text-right">
                             Continent
                         </Label>
                         <div className="col-span-3 flex gap-2">
-                            <Input id="continent_code" className="w-16" disabled />
-                            <Input id="continent_name" className="flex-1" disabled />
+                            <Input id="continent_code" className="w-16" disabled value={mutatedData.city?.country.continent?.code} />
+                            <Input id="continent_name" className="flex-1" disabled value={mutatedData.city?.country.continent?.name} />
                         </div>
                     </div>
                 </div>
@@ -175,11 +171,11 @@ export default function AirlinePage() {
             headerName: 'del', width: 100,
         },
         { field: "code", headerName: 'Code', cellStyle: { textAlign: 'center' } },
-        { field: "airportName", headerName: 'Port Name' },
-        { field: "airportCode", headerName: 'Int. Code' },
-        { field: "city", headerName: 'City' },
-        { field: "country", headerName: 'Country' },
-        { field: "continent", headerName: 'Continent' },
+        { field: "portName", headerName: 'Port Name' },
+        { field: "code", headerName: 'Int. Code' },
+        { field: "city.name", headerName: 'City' },
+        { field: "city.country.name", headerName: 'Country' },
+        { field: "city.country.continent.name", headerName: 'Continent' },
         { field: "createdAt", headerName: 'Entry Date', valueFormatter: p => dateFormat(p.value) },
     ])
 
@@ -226,15 +222,16 @@ export default function AirlinePage() {
                     setRowSelection={setSelectedData}
                 />
             </div>
+
             <ModalCreate
-                open={modalType === 'create' || (modalType === 'edit' && selectedData?.airlineName != null && 'airlineName' in selectedData)}
+                open={modalType === 'create' || (modalType === 'edit' && selectedData?.portName != null && 'portName' in selectedData)}
                 close={closeModal}
                 save={handleSaveModal}
                 data={selectedData}
             />
-            <ModalConfirmation open={modalType === 'delete' && selectedData?.airlineName != null && 'id' in selectedData} close={closeModal} save={handleDelete} />
+            <ModalConfirmation open={modalType === 'delete' && selectedData?.portName != null && 'id' in selectedData} close={closeModal} save={handleDelete} />
             <ModalNotification
-                open={(modalType === 'delete' || modalType === 'edit') && selectedData?.airlineName == null}
+                open={(modalType === 'delete' || modalType === 'edit') && selectedData?.portName == null}
                 close={closeModal} save={handleDelete}
             />
         </div>

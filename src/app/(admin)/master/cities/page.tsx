@@ -23,8 +23,8 @@ import { Label } from "@/components/ui/label"
 import { Input } from "@/components/ui/input"
 import { Cross2Icon, FilePlusIcon } from '@radix-ui/react-icons';
 
-import ModalConfirmation from '@/components/widget/modalConfirmation';
-import ModalNotification from '@/components/widget/modalNotification';
+import ModalConfirmation from '@/components/widget/modal/modalConfirmation';
+import ModalNotification from '@/components/widget/modal/modalNotification';
 
 interface modal {
     open: boolean
@@ -33,12 +33,12 @@ interface modal {
     data?: any
 }
 function ModalCreate({ open, save, close, data }: modal) {
-    const continentStore = useStoreCountries()
-    const { data: continentData } = continentStore
+    const countryStore = useStoreCountries()
+    const { data: countryData } = countryStore
 
     const [mutatedData, setMutatedData] = useState(new Data())
     useEffect(() => {
-        continentStore.getList({ page: 1, limit: 10 })
+        countryStore.getList({ page: 1, limit: 10 })
     }, [])
     useEffect(() => {
         setMutatedData({ ...data })
@@ -49,10 +49,10 @@ function ModalCreate({ open, save, close, data }: modal) {
         { field: "name", headerName: 'Country Name' },
     ])
 
-    const [continentModal, setContinentModal] = useState(false)
+    const [countryModal, setCountryModal] = useState(false)
     const setCountrySelected = (country: DataCountries) => {
         if (country && country.id !== undefined) {
-            setContinentModal(false)
+            setCountryModal(false)
             setMutatedData({
                 ...mutatedData, country
             })
@@ -79,7 +79,7 @@ function ModalCreate({ open, save, close, data }: modal) {
                         <Label htmlFor="code" className="text-right">
                             Code
                         </Label>
-                        <Input id="code" className="col-span-3" disabled value={mutatedData.id} />
+                        <Input id="code" className="col-span-3" disabled value={mutatedData.id?.toString().padStart(6, '0')} />
                     </div>
                     <div className="grid grid-cols-4 gap-4 items-center">
                         <Label htmlFor="int-name" className="text-right">
@@ -109,7 +109,7 @@ function ModalCreate({ open, save, close, data }: modal) {
                         </Label>
                         <div className="col-span-3 flex gap-2">
                             <Input id="continent_code" className="w-16" disabled value={mutatedData.country?.internationalCode} />
-                            <Dialog open={continentModal} onOpenChange={setContinentModal}>
+                            <Dialog open={countryModal} onOpenChange={setCountryModal}>
                                 <DialogTrigger>
                                     <Button variant={'outline'}>:</Button>
                                 </DialogTrigger>
@@ -118,7 +118,7 @@ function ModalCreate({ open, save, close, data }: modal) {
                                         <h1 className="text-2xl font-bold">Country</h1>
                                     </div>
                                     <Table
-                                        rowData={continentData}
+                                        rowData={countryData}
                                         columnDefs={columnDefs}
                                         dataOnly
                                         setRowSelection={setCountrySelected}

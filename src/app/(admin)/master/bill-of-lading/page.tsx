@@ -15,15 +15,14 @@ import {
     DialogHeader,
     DialogTitle,
     DialogDescription,
-    DialogTrigger
 } from "@/components/ui/dialog"
 import { Label } from "@/components/ui/label"
 import { Input } from "@/components/ui/input"
 import { Cross2Icon, FilePlusIcon } from '@radix-ui/react-icons';
 import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group"
 
-import ModalConfirmation from '@/components/widget/modalConfirmation';
-import ModalNotification from '@/components/widget/modalNotification';
+import ModalConfirmation from '@/components/widget/modal/modalConfirmation';
+import ModalNotification from '@/components/widget/modal/modalNotification';
 
 interface modal {
     open: boolean
@@ -61,9 +60,9 @@ function ModalCreate({ open, save, close, data }: modal) {
                     </div>
                     <div className="grid grid-cols-4 gap-4 items-center">
                         <Label htmlFor="int-name" className="text-right">
-                            International Code
+                            Shipment By
                         </Label>
-                        <RadioGroup defaultValue="comfortable" className='flex'>
+                        <RadioGroup className='flex' value={mutatedData.shipmentBy} onValueChange={(e) => setMutatedData({ ...mutatedData, shipmentBy: e })}>
                             <div className="flex items-center space-x-2">
                                 <RadioGroupItem value="sea" id="r2" />
                                 <Label htmlFor="r2">Sea</Label>
@@ -75,25 +74,25 @@ function ModalCreate({ open, save, close, data }: modal) {
                         </RadioGroup>
                     </div>
                     <div className="grid grid-cols-4 gap-4 items-center">
-                        <Label htmlFor="initial-company" className="text-right">
+                        <Label htmlFor="from_code" className="text-right">
                             From Code
                         </Label>
                         <Input
-                            id="initial-company"
+                            id="from_code"
                             className="col-span-3"
-                            value={mutatedData.airlineName}
-                            onChange={(e) => setMutatedData({ ...mutatedData, airlineName: e.target.value })}
+                            value={mutatedData.fromCode}
+                            onChange={(e) => setMutatedData({ ...mutatedData, fromCode: e.target.value })}
                         />
                     </div>
                     <div className="grid grid-cols-4 gap-4 items-center">
-                        <Label htmlFor="initial-company" className="text-right">
+                        <Label htmlFor="from_name" className="text-right">
                             From Name
                         </Label>
                         <Input
-                            id="initial-company"
+                            id="from_name"
                             className="col-span-3"
-                            value={mutatedData.airlineName}
-                            onChange={(e) => setMutatedData({ ...mutatedData, airlineName: e.target.value })}
+                            value={mutatedData.fromName}
+                            onChange={(e) => setMutatedData({ ...mutatedData, fromName: e.target.value })}
                         />
                     </div>
                 </div>
@@ -102,7 +101,7 @@ function ModalCreate({ open, save, close, data }: modal) {
     )
 }
 
-export default function AirlinePage() {
+export default function BillOfLadingPage() {
     const store = useStore()
     const { data: dataStore, loading } = store
 
@@ -117,12 +116,13 @@ export default function AirlinePage() {
 
     const [columnDefs, setColumnDefs] = useState<ColDef[]>([
         {
-            field: "isDeleted",
-            headerName: 'billNo'
+            field: "id",
+            headerName: 'billNo',
+            valueFormatter: p => p.value.toString().padStart(6, '0'),
         },
-        { field: "code", headerName: 'Shipment By' },
-        { field: "airlineCode", headerName: 'From' },
-        { field: "airlineName", headerName: 'BL Name' },
+        { field: "shipmentBy", headerName: 'Shipment By' },
+        { field: "fromCode", headerName: 'From' },
+        { field: "fromName", headerName: 'BL Name' },
         { field: "createdAt", headerName: 'Entry Date', valueFormatter: p => dateFormat(p.value) },
     ])
 
@@ -132,7 +132,7 @@ export default function AirlinePage() {
         setModalType('')
     }
 
-    const handleSaveModal = (data: any) => {
+    const handleSaveModal = (data: Data) => {
         if (modalType === 'edit') {
             store.update(data)
         } else {
@@ -170,14 +170,14 @@ export default function AirlinePage() {
                 />
             </div>
             <ModalCreate
-                open={modalType === 'create' || (modalType === 'edit' && selectedData?.airlineName != null && 'airlineName' in selectedData)}
+                open={modalType === 'create' || (modalType === 'edit' && selectedData?.fromName != null && 'fromName' in selectedData)}
                 close={closeModal}
                 save={handleSaveModal}
                 data={selectedData}
             />
-            <ModalConfirmation open={modalType === 'delete' && selectedData?.airlineName != null && 'id' in selectedData} close={closeModal} save={handleDelete} />
+            <ModalConfirmation open={modalType === 'delete' && selectedData?.fromName != null && 'id' in selectedData} close={closeModal} save={handleDelete} />
             <ModalNotification
-                open={(modalType === 'delete' || modalType === 'edit') && selectedData?.airlineName == null}
+                open={(modalType === 'delete' || modalType === 'edit') && selectedData?.fromName == null}
                 close={closeModal} save={handleDelete}
             />
         </div>

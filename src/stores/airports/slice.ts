@@ -33,8 +33,9 @@ export const createSlice: StateCreator<Slice, [], [], Slice> = (set, get) => ({
   },
   create: async (obj: Data) => {
     const body = {
-      airlineCode: obj.airlineCode,
-      airlineName: obj.airlineName,
+      portName: obj.portName,
+      code: obj.code,
+      cityId: obj.city?.id,
     };
     return await postData<any>(
       `${process.env.NEXT_PUBLIC_BACKEND_API_URL}/${endpoint}`,
@@ -45,8 +46,9 @@ export const createSlice: StateCreator<Slice, [], [], Slice> = (set, get) => ({
   },
   update: async (obj: Data) => {
     const body = {
-      airlineCode: obj.airlineCode,
-      airlineName: obj.airlineName,
+      portName: obj.portName,
+      code: obj.code,
+      cityId: obj.city?.id,
     };
     return await putData<any>(
       `${process.env.NEXT_PUBLIC_BACKEND_API_URL}/${endpoint}/${obj.id}`,

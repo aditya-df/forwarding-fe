@@ -1,9 +1,8 @@
-export class Data {
-  id?: string;
-  airlineName!: string;
-  airlineCode!: string;
+import { BaseData } from "../basemodel";
+import { Data as DataCity } from "../cities/model";
+
+export class Data extends BaseData {
+  portName!: string;
   code!: string;
-  isDeleted?: string;
-  createdAt?: string;
-  updatedAt?: string;
+  city!: DataCity;
 }

@@ -23,8 +23,8 @@ import { Label } from "@/components/ui/label"
 import { Input } from "@/components/ui/input"
 import { Cross2Icon, FilePlusIcon } from '@radix-ui/react-icons';
 
-import ModalConfirmation from '@/components/widget/modalConfirmation';
-import ModalNotification from '@/components/widget/modalNotification';
+import ModalConfirmation from '@/components/widget/modal/modalConfirmation';
+import ModalNotification from '@/components/widget/modal/modalNotification';
 
 interface modal {
     open: boolean
@@ -77,7 +77,7 @@ function ModalCreate({ open, save, close, data }: modal) {
                         <Label htmlFor="code" className="text-right">
                             Code
                         </Label>
-                        <Input id="code" className="col-span-3" disabled value={mutatedData.id} />
+                        <Input id="code" className="col-span-3" disabled value={mutatedData.id?.toString()?.padStart(6, '0')} />
                     </div>
                     <div className="grid grid-cols-4 gap-4 items-center">
                         <Label htmlFor="int-name" className="text-right">

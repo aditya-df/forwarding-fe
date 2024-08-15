@@ -8,7 +8,7 @@ import {
 } from "@/components/ui/dropdown-menu";
 import { Avatar, AvatarImage, AvatarFallback } from "@/components/ui/avatar";
 import { Button } from "@/components/ui/button";
-import { FaFlag, FaCity, FaShip, FaPlaneDeparture, FaPlane, FaUsers, FaUser, FaFileAlt, FaAnchor, FaUserCircle, FaGavel, FaWarehouse } from "react-icons/fa";
+import { FaFlag, FaCity, FaShip, FaPlaneDeparture, FaPlane, FaUsers, FaUser, FaFileAlt, FaAnchor, FaUserCircle, FaGavel, FaWarehouse, FaBuilding } from "react-icons/fa";
 import { cn } from "@/lib/utils";
 
 
@@ -53,6 +53,11 @@ export default function Component() {
           icon: <FaUser />
         },
         {
+          name: 'Company',
+          route: '/master/companies',
+          icon: <FaBuilding />
+        },
+        {
           name: 'Bill of Lading',
           route: '/master/bill-of-lading',
           icon: <FaFileAlt />
@@ -90,7 +95,7 @@ export default function Component() {
         {
           name: 'Shipment Orders',
           // route: '/purchase-orders'
-          route: '/master'
+          route: '/transactions/shipment-order'
         },
         {
           name: 'Estimate Profit & Loss (EPL)',
@@ -104,21 +109,10 @@ export default function Component() {
         },
         {
           name: 'Payment Request',
-          // route: '/receipts'
-          route: '/master'
+          route: '/transactions/payment-request'
         },
         {
           name: 'Faktur Pajak',
-          // route: '/receipts'
-          route: '/master'
-        },
-        {
-          name: 'Customer Service',
-          // route: '/receipts'
-          route: '/master'
-        },
-        {
-          name: 'Tracking',
           // route: '/receipts'
           route: '/master'
         },

@@ -1,9 +1,5 @@
-export class Data {
-  id?: string;
+import { BaseData } from "../basemodel";
+export class Data extends BaseData {
   airlineName!: string;
   airlineCode!: string;
-  code!: string;
-  isDeleted?: string;
-  createdAt?: string;
-  updatedAt?: string;
 }
