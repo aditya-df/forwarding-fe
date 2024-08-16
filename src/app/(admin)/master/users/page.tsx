@@ -3,15 +3,15 @@
 import { useEffect, useState } from "react";
 import { ColDef } from "ag-grid-community";
 
-import { useStore } from "@/stores/users/useStore";
-import { Data } from "@/stores/users/model";
+import { useStore } from "@/stores/master/users/useStore";
+import { Data } from "@/stores/master/users/model";
 import { dateFormat } from "@/lib/utils";
-import { useStore as useStoreCompany } from "@/stores/companies/useStore";
-import { Data as DataCompany } from "@/stores/companies/model";
-import { useStore as useStoreDepartment } from "@/stores/departments/useStore";
-import { Data as DataDepartment } from "@/stores/departments/model";
-import { useStore as useStoreJob } from "@/stores/jobs/useStore";
-import { Data as DataJob } from "@/stores/jobs/model";
+import { useStore as useStoreCompany } from "@/stores/master/companies/useStore";
+import { Data as DataCompany } from "@/stores/master/companies/model";
+import { useStore as useStoreDepartment } from "@/stores/master/departments/useStore";
+import { Data as DataDepartment } from "@/stores/master/departments/model";
+import { useStore as useStoreJob } from "@/stores/master/jobs/useStore";
+import { Data as DataJob } from "@/stores/master/jobs/model";
 
 import Table from "@/components/layouts/table";
 import { Button } from "@/components/ui/button";

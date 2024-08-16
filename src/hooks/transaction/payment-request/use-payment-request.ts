@@ -2,8 +2,8 @@
 import { useState, useEffect } from "react";
 import { useRouter } from "next/navigation";
 
-import { useStore } from "@/stores/airlines/useStore";
-import { Data } from "@/stores/airlines/model";
+import { useStore } from "@/stores/master/airlines/useStore";
+import { Data } from "@/stores/master/airlines/model";
 import { ColDef } from "ag-grid-community";
 import { dateFormat } from "@/lib/utils";
 

@@ -8,7 +8,7 @@ import Modal from '@/components/widget/modal/modal'
 import ModalTable from '@/components/widget/modal/modalTable';
 import { Input } from '@/components/ui/input'
 
-import { Data } from '@/stores/airlines/model';
+import { Data } from '@/stores/master/airlines/model';
 
 import { dateFormat } from '@/lib/utils';
 

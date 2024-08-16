@@ -3,11 +3,11 @@
 import { useEffect, useState } from 'react'
 import { ColDef } from "ag-grid-community";
 
-import { useStore } from '@/stores/airports/useStore'
-import { Data } from '@/stores/airports/model';
+import { useStore } from '@/stores/master/airports/useStore'
+import { Data } from '@/stores/master/airports/model';
 import { dateFormat } from '@/lib/utils'
-import { useStore as useStoreCities } from '@/stores/cities/useStore'
-import { Data as DataCities } from '@/stores/cities/model'
+import { useStore as useStoreCities } from '@/stores/master/cities/useStore'
+import { Data as DataCities } from '@/stores/master/cities/model'
 
 import Table from '@/components/layouts/table'
 import { Button } from '@/components/ui/button';

@@ -3,8 +3,8 @@
 import { useEffect, useState } from 'react'
 import { ColDef } from "ag-grid-community";
 
-import { useStore } from '@/stores/principles/useStore'
-import { Data } from '@/stores/principles/model';
+import { useStore } from '@/stores/master/principles/useStore'
+import { Data } from '@/stores/master/principles/model';
 import { dateFormat } from '@/lib/utils'
 
 import Table from '@/components/layouts/table'

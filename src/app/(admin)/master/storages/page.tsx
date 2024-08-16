@@ -3,8 +3,8 @@
 import { useEffect, useState } from "react";
 import { ColDef } from "ag-grid-community";
 
-import { useStore } from "@/stores/storages/useStore";
-import { Data } from "@/stores/storages/model";
+import { useStore } from "@/stores/master/storages/useStore";
+import { Data } from "@/stores/master/storages/model";
 
 import Table from "@/components/layouts/table";
 import { Button } from "@/components/ui/button";

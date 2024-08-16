@@ -7,7 +7,7 @@ import { Input } from "@/components/ui/input"
 import TitleContainer from "@/components/layouts/TitledContainer"
 import ModalSubHeader from "@/components/widget/modal/subHeader"
 
-import { Data } from "@/stores/airlines/model"
+import { Data } from "@/stores/master/airlines/model"
 import { Button } from "@/components/ui/button"
 import { IoMdPrint } from "react-icons/io"
 import { MdCancel, MdClose, MdExpandCircleDown } from "react-icons/md"

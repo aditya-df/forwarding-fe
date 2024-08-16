@@ -3,17 +3,17 @@
 import { useEffect, useState } from "react";
 import { ColDef } from "ag-grid-community";
 
-import { useStore } from "@/stores/contacts/useStore";
-import { Data } from "@/stores/contacts/model";
+import { useStore } from "@/stores/master/contacts/useStore";
+import { Data } from "@/stores/master/contacts/model";
 import { dateFormat } from "@/lib/utils";
-import { useStore as useStoreCities } from "@/stores/cities/useStore";
-import { Data as DataCities } from "@/stores/cities/model";
-import { useStore as useStoreUsers } from "@/stores/users/useStore";
-import { Data as DataUsers } from "@/stores/users/model";
-import { useStore as useStoreGroups } from "@/stores/groups/useStore";
-import { Data as DataGroups } from "@/stores/groups/model";
-import { useStore as useStorePrinciples } from "@/stores/principles/useStore";
-import { Data as DataPrinciples } from "@/stores/principles/model";
+import { useStore as useStoreCities } from "@/stores/master/cities/useStore";
+import { Data as DataCities } from "@/stores/master/cities/model";
+import { useStore as useStoreUsers } from "@/stores/master/users/useStore";
+import { Data as DataUsers } from "@/stores/master/users/model";
+import { useStore as useStoreGroups } from "@/stores/master/groups/useStore";
+import { Data as DataGroups } from "@/stores/master/groups/model";
+import { useStore as useStorePrinciples } from "@/stores/master/principles/useStore";
+import { Data as DataPrinciples } from "@/stores/master/principles/model";
 
 import Table from "@/components/layouts/table";
 import { Button } from "@/components/ui/button";
@@ -65,6 +65,7 @@ function ModalCreate({ open, save, close, data }: modal) {
     usersStore.getList({ page: 1, limit: 100 });
     groupsStore.getList({ page: 1, limit: 100 });
     principlesStore.getList({ page: 1, limit: 100 });
+    setfilteredContactBank([]);
   }, []);
   useEffect(() => {
     setMutatedData({ ...data });
@@ -175,33 +176,50 @@ function ModalCreate({ open, save, close, data }: modal) {
   ]);
 
   const [selectedContactBank, setSelectedContactBank] = useState<any>("");
-  const [filteredContactBank, setfilteredContactBank] = useState<any>([]);
+  const [filteredContactBank, setfilteredContactBank] = useState<{
+    accountNo: string
+    accountName: string
+    bankName: string
+    isDeleted: boolean
+  }[]>([]);
   const addContactBank = () => {
+    const bankObject =
+    {
+      accountNo,
+      accountName,
+      bankName,
+      isDeleted: false
+    }
     if (Array.isArray(mutatedData.contactBanks)) {
       setMutatedData({
         ...mutatedData,
         contactBanks: [
           ...mutatedData.contactBanks,
-          {
-            accountNo,
-            accountName,
-            bankName,
-          },
+          bankObject
         ],
       });
+
+      setfilteredContactBank(
+        [
+          ...filteredContactBank,
+          bankObject
+        ]
+      );
     } else {
       setMutatedData({
         ...mutatedData,
-        contactBanks: [
-          {
-            accountNo,
-            accountName,
-            bankName,
-          },
-        ],
+        contactBanks: [bankObject],
       });
+
+      setfilteredContactBank(
+        [bankObject]
+      );
     }
+    setBankName("");
+    setAccountNo("");
+    setAccountName("");
   };
+
   const deleteContactBank = () => {
     if (Array.isArray(mutatedData.contactBanks)) {
       setMutatedData({
@@ -570,7 +588,7 @@ function ModalCreate({ open, save, close, data }: modal) {
               Marketing
             </Label>
             <div className="col-span-3 flex gap-2">
-              <Input id="continent_code" className="w-16" disabled />
+              <Input id="marketing_code" className="w-16" disabled value={mutatedData.marketingUser?.code} />
               <ModalTable
                 title="Marketing"
                 loading={false}
@@ -582,7 +600,7 @@ function ModalCreate({ open, save, close, data }: modal) {
                 dataOnly
                 setRowSelection={setMarketingSelected}
               />
-              <Input id="continent_name" className="flex-1" disabled />
+              <Input id="marketing_name" className="flex-1" disabled value={mutatedData.marketingUser?.name} />
             </div>
           </div>
           <div className="grid grid-cols-4 gap-4 items-center">

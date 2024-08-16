@@ -17,7 +17,12 @@ export function dateFormat(date: string) {
 
 export interface Action<T> {
   setSelectedData: (obj: State<T>["selectedData"]) => void;
-  getList: (obj: { page: number; limit: number }) => void;
+  getList: (obj: {
+    page: number;
+    limit: number;
+    departmentName?: string;
+    searchByContactType?: string;
+  }) => void;
   getDetail: (id: string) => void;
   create: (obj: T) => void;
   update: (obj: T) => void;
@@ -119,8 +124,8 @@ export async function deleteData<T>(
     },
   })
     .then((_) => {
-      const updatedData = get().data.map(
-        (data: any) => data.id === id ? {...data, isDeleted: true } : data
+      const updatedData = get().data.map((data: any) =>
+        data.id === id ? { ...data, isDeleted: true } : data
       );
       set({ success: true, data: updatedData });
       return updatedData;
