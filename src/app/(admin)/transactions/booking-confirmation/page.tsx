@@ -1643,11 +1643,11 @@ function ModalCreate({ open, save, close, data }: modal) {
                                             <Input
                                                 id="int-name"
                                                 className="col-span-3"
-                                                value={mutatedData.code}
+                                                value={mutatedData.id}
                                                 onChange={(e) =>
                                                     setMutatedData({
                                                         ...mutatedData,
-                                                        code: e.target.value,
+                                                        id: e.target.value,
                                                     })
                                                 }
                                             />
@@ -1661,11 +1661,11 @@ function ModalCreate({ open, save, close, data }: modal) {
                                             <Input
                                                 id="int-name"
                                                 className="col-span-3"
-                                                value={mutatedData.code}
+                                                value={mutatedData.id}
                                                 onChange={(e) =>
                                                     setMutatedData({
                                                         ...mutatedData,
-                                                        code: e.target.value,
+                                                        id: e.target.value,
                                                     })
                                                 }
                                             />
@@ -1679,11 +1679,11 @@ function ModalCreate({ open, save, close, data }: modal) {
                                             <Input
                                                 id="int-name"
                                                 className="col-span-3"
-                                                value={mutatedData.code}
+                                                value={mutatedData.id}
                                                 onChange={(e) =>
                                                     setMutatedData({
                                                         ...mutatedData,
-                                                        code: e.target.value,
+                                                        id: e.target.value,
                                                     })
                                                 }
                                             />
@@ -1701,11 +1701,11 @@ function ModalCreate({ open, save, close, data }: modal) {
                                                 <Input
                                                     id="int-name"
                                                     className="col-span-3"
-                                                    value={mutatedData.code}
+                                                    value={mutatedData.id}
                                                     onChange={(e) =>
                                                         setMutatedData({
                                                             ...mutatedData,
-                                                            code: e.target.value,
+                                                            id: e.target.value,
                                                         })
                                                     }
                                                 />
@@ -1717,11 +1717,11 @@ function ModalCreate({ open, save, close, data }: modal) {
                                                 <Input
                                                     id="int-name"
                                                     className="col-span-3"
-                                                    value={mutatedData.code}
+                                                    value={mutatedData.id}
                                                     onChange={(e) =>
                                                         setMutatedData({
                                                             ...mutatedData,
-                                                            code: e.target.value,
+                                                            id: e.target.value,
                                                         })
                                                     }
                                                 />
@@ -1740,11 +1740,11 @@ function ModalCreate({ open, save, close, data }: modal) {
                                                 <Input
                                                     id="int-name"
                                                     className="col-span-3"
-                                                    value={mutatedData.code}
+                                                    value={mutatedData.id}
                                                     onChange={(e) =>
                                                         setMutatedData({
                                                             ...mutatedData,
-                                                            code: e.target.value,
+                                                            id: e.target.value,
                                                         })
                                                     }
                                                 />
@@ -1756,11 +1756,11 @@ function ModalCreate({ open, save, close, data }: modal) {
                                                 <Input
                                                     id="int-name"
                                                     className="col-span-3"
-                                                    value={mutatedData.code}
+                                                    value={mutatedData.id}
                                                     onChange={(e) =>
                                                         setMutatedData({
                                                             ...mutatedData,
-                                                            code: e.target.value,
+                                                            id: e.target.value,
                                                         })
                                                     }
                                                 />
@@ -1959,11 +1959,11 @@ function ModalCreate({ open, save, close, data }: modal) {
                                                                             <Input
                                                                                 id="int-name"
                                                                                 className="col-span-3"
-                                                                                value={mutatedData.code}
+                                                                                value={mutatedData.id}
                                                                                 onChange={(e) =>
                                                                                     setMutatedData({
                                                                                         ...mutatedData,
-                                                                                        code: e.target.value,
+                                                                                        id: e.target.value,
                                                                                     })
                                                                                 }
                                                                             />
@@ -1980,11 +1980,11 @@ function ModalCreate({ open, save, close, data }: modal) {
                                                                             <Input
                                                                                 id="int-name"
                                                                                 className="col-span-3"
-                                                                                value={mutatedData.code}
+                                                                                value={mutatedData.id}
                                                                                 onChange={(e) =>
                                                                                     setMutatedData({
                                                                                         ...mutatedData,
-                                                                                        code: e.target.value,
+                                                                                        id: e.target.value,
                                                                                     })
                                                                                 }
                                                                             />
@@ -2000,11 +2000,11 @@ function ModalCreate({ open, save, close, data }: modal) {
                                                                     <Input
                                                                         id="int-name"
                                                                         className="w-64"
-                                                                        value={mutatedData.code}
+                                                                        value={mutatedData.id}
                                                                         onChange={(e) =>
                                                                             setMutatedData({
                                                                                 ...mutatedData,
-                                                                                code: e.target.value,
+                                                                                id: e.target.value,
                                                                             })
                                                                         }
                                                                     />
@@ -2039,11 +2039,11 @@ function ModalCreate({ open, save, close, data }: modal) {
                                                                     <Input
                                                                         id="int-name"
                                                                         className="w-64"
-                                                                        value={mutatedData.code}
+                                                                        value={mutatedData.id}
                                                                         onChange={(e) =>
                                                                             setMutatedData({
                                                                                 ...mutatedData,
-                                                                                code: e.target.value,
+                                                                                id: e.target.value,
                                                                             })
                                                                         }
                                                                     />
@@ -2058,11 +2058,11 @@ function ModalCreate({ open, save, close, data }: modal) {
                                                                     <Input
                                                                         id="int-name"
                                                                         className="w-64"
-                                                                        value={mutatedData.code}
+                                                                        value={mutatedData.id}
                                                                         onChange={(e) =>
                                                                             setMutatedData({
                                                                                 ...mutatedData,
-                                                                                code: e.target.value,
+                                                                                id: e.target.value,
                                                                             })
                                                                         }
                                                                     />
@@ -2252,11 +2252,11 @@ function ModalCreate({ open, save, close, data }: modal) {
                                                                             <Input
                                                                                 id="int-name"
                                                                                 className="col-span-3"
-                                                                                value={mutatedData.code}
+                                                                                value={mutatedData.id}
                                                                                 onChange={(e) =>
                                                                                     setMutatedData({
                                                                                         ...mutatedData,
-                                                                                        code: e.target.value,
+                                                                                        id: e.target.value,
                                                                                     })
                                                                                 }
                                                                             />
@@ -2273,11 +2273,11 @@ function ModalCreate({ open, save, close, data }: modal) {
                                                                             <Input
                                                                                 id="int-name"
                                                                                 className="col-span-3"
-                                                                                value={mutatedData.code}
+                                                                                value={mutatedData.id}
                                                                                 onChange={(e) =>
                                                                                     setMutatedData({
                                                                                         ...mutatedData,
-                                                                                        code: e.target.value,
+                                                                                        id: e.target.value,
                                                                                     })
                                                                                 }
                                                                             />
@@ -2293,11 +2293,11 @@ function ModalCreate({ open, save, close, data }: modal) {
                                                                     <Input
                                                                         id="int-name"
                                                                         className="w-64"
-                                                                        value={mutatedData.code}
+                                                                        value={mutatedData.id}
                                                                         onChange={(e) =>
                                                                             setMutatedData({
                                                                                 ...mutatedData,
-                                                                                code: e.target.value,
+                                                                                id: e.target.value,
                                                                             })
                                                                         }
                                                                     />
@@ -2332,11 +2332,11 @@ function ModalCreate({ open, save, close, data }: modal) {
                                                                     <Input
                                                                         id="int-name"
                                                                         className="w-64"
-                                                                        value={mutatedData.code}
+                                                                        value={mutatedData.id}
                                                                         onChange={(e) =>
                                                                             setMutatedData({
                                                                                 ...mutatedData,
-                                                                                code: e.target.value,
+                                                                                id: e.target.value,
                                                                             })
                                                                         }
                                                                     />
@@ -2351,11 +2351,11 @@ function ModalCreate({ open, save, close, data }: modal) {
                                                                     <Input
                                                                         id="int-name"
                                                                         className="w-64"
-                                                                        value={mutatedData.code}
+                                                                        value={mutatedData.id}
                                                                         onChange={(e) =>
                                                                             setMutatedData({
                                                                                 ...mutatedData,
-                                                                                code: e.target.value,
+                                                                                id: e.target.value,
                                                                             })
                                                                         }
                                                                     />
@@ -2545,11 +2545,11 @@ function ModalCreate({ open, save, close, data }: modal) {
                                                                             <Input
                                                                                 id="int-name"
                                                                                 className="col-span-3"
-                                                                                value={mutatedData.code}
+                                                                                value={mutatedData.id}
                                                                                 onChange={(e) =>
                                                                                     setMutatedData({
                                                                                         ...mutatedData,
-                                                                                        code: e.target.value,
+                                                                                        id: e.target.value,
                                                                                     })
                                                                                 }
                                                                             />
@@ -2566,11 +2566,11 @@ function ModalCreate({ open, save, close, data }: modal) {
                                                                             <Input
                                                                                 id="int-name"
                                                                                 className="col-span-3"
-                                                                                value={mutatedData.code}
+                                                                                value={mutatedData.id}
                                                                                 onChange={(e) =>
                                                                                     setMutatedData({
                                                                                         ...mutatedData,
-                                                                                        code: e.target.value,
+                                                                                        id: e.target.value,
                                                                                     })
                                                                                 }
                                                                             />
@@ -2586,11 +2586,11 @@ function ModalCreate({ open, save, close, data }: modal) {
                                                                     <Input
                                                                         id="int-name"
                                                                         className="w-64"
-                                                                        value={mutatedData.code}
+                                                                        value={mutatedData.id}
                                                                         onChange={(e) =>
                                                                             setMutatedData({
                                                                                 ...mutatedData,
-                                                                                code: e.target.value,
+                                                                                id: e.target.value,
                                                                             })
                                                                         }
                                                                     />
@@ -2625,11 +2625,11 @@ function ModalCreate({ open, save, close, data }: modal) {
                                                                     <Input
                                                                         id="int-name"
                                                                         className="w-64"
-                                                                        value={mutatedData.code}
+                                                                        value={mutatedData.id}
                                                                         onChange={(e) =>
                                                                             setMutatedData({
                                                                                 ...mutatedData,
-                                                                                code: e.target.value,
+                                                                                id: e.target.value,
                                                                             })
                                                                         }
                                                                     />
@@ -2644,11 +2644,11 @@ function ModalCreate({ open, save, close, data }: modal) {
                                                                     <Input
                                                                         id="int-name"
                                                                         className="w-64"
-                                                                        value={mutatedData.code}
+                                                                        value={mutatedData.id}
                                                                         onChange={(e) =>
                                                                             setMutatedData({
                                                                                 ...mutatedData,
-                                                                                code: e.target.value,
+                                                                                id: e.target.value,
                                                                             })
                                                                         }
                                                                     />
@@ -2669,11 +2669,11 @@ function ModalCreate({ open, save, close, data }: modal) {
                                                     <Input
                                                         id="int-name"
                                                         className="col-span-3"
-                                                        value={mutatedData.code}
+                                                        value={mutatedData.id}
                                                         onChange={(e) =>
                                                             setMutatedData({
                                                                 ...mutatedData,
-                                                                code: e.target.value,
+                                                                id: e.target.value,
                                                             })
                                                         }
                                                     />
@@ -2687,11 +2687,11 @@ function ModalCreate({ open, save, close, data }: modal) {
                                                     <Input
                                                         id="int-name"
                                                         className="col-span-3"
-                                                        value={mutatedData.code}
+                                                        value={mutatedData.id}
                                                         onChange={(e) =>
                                                             setMutatedData({
                                                                 ...mutatedData,
-                                                                code: e.target.value,
+                                                                id: e.target.value,
                                                             })
                                                         }
                                                     />
@@ -2891,11 +2891,11 @@ function ModalCreate({ open, save, close, data }: modal) {
                                                                             <Input
                                                                                 id="int-name"
                                                                                 className="col-span-3"
-                                                                                value={mutatedData.code}
+                                                                                value={mutatedData.id}
                                                                                 onChange={(e) =>
                                                                                     setMutatedData({
                                                                                         ...mutatedData,
-                                                                                        code: e.target.value,
+                                                                                        id: e.target.value,
                                                                                     })
                                                                                 }
                                                                             />
@@ -2912,11 +2912,11 @@ function ModalCreate({ open, save, close, data }: modal) {
                                                                             <Input
                                                                                 id="int-name"
                                                                                 className="col-span-3"
-                                                                                value={mutatedData.code}
+                                                                                value={mutatedData.id}
                                                                                 onChange={(e) =>
                                                                                     setMutatedData({
                                                                                         ...mutatedData,
-                                                                                        code: e.target.value,
+                                                                                        id: e.target.value,
                                                                                     })
                                                                                 }
                                                                             />
@@ -2932,11 +2932,11 @@ function ModalCreate({ open, save, close, data }: modal) {
                                                                     <Input
                                                                         id="int-name"
                                                                         className="w-64"
-                                                                        value={mutatedData.code}
+                                                                        value={mutatedData.id}
                                                                         onChange={(e) =>
                                                                             setMutatedData({
                                                                                 ...mutatedData,
-                                                                                code: e.target.value,
+                                                                                id: e.target.value,
                                                                             })
                                                                         }
                                                                     />
@@ -2971,11 +2971,11 @@ function ModalCreate({ open, save, close, data }: modal) {
                                                                     <Input
                                                                         id="int-name"
                                                                         className="w-64"
-                                                                        value={mutatedData.code}
+                                                                        value={mutatedData.id}
                                                                         onChange={(e) =>
                                                                             setMutatedData({
                                                                                 ...mutatedData,
-                                                                                code: e.target.value,
+                                                                                id: e.target.value,
                                                                             })
                                                                         }
                                                                     />
@@ -2990,11 +2990,11 @@ function ModalCreate({ open, save, close, data }: modal) {
                                                                     <Input
                                                                         id="int-name"
                                                                         className="w-64"
-                                                                        value={mutatedData.code}
+                                                                        value={mutatedData.id}
                                                                         onChange={(e) =>
                                                                             setMutatedData({
                                                                                 ...mutatedData,
-                                                                                code: e.target.value,
+                                                                                id: e.target.value,
                                                                             })
                                                                         }
                                                                     />
@@ -3184,11 +3184,11 @@ function ModalCreate({ open, save, close, data }: modal) {
                                                                             <Input
                                                                                 id="int-name"
                                                                                 className="col-span-3"
-                                                                                value={mutatedData.code}
+                                                                                value={mutatedData.id}
                                                                                 onChange={(e) =>
                                                                                     setMutatedData({
                                                                                         ...mutatedData,
-                                                                                        code: e.target.value,
+                                                                                        id: e.target.value,
                                                                                     })
                                                                                 }
                                                                             />
@@ -3205,11 +3205,11 @@ function ModalCreate({ open, save, close, data }: modal) {
                                                                             <Input
                                                                                 id="int-name"
                                                                                 className="col-span-3"
-                                                                                value={mutatedData.code}
+                                                                                value={mutatedData.id}
                                                                                 onChange={(e) =>
                                                                                     setMutatedData({
                                                                                         ...mutatedData,
-                                                                                        code: e.target.value,
+                                                                                        id: e.target.value,
                                                                                     })
                                                                                 }
                                                                             />
@@ -3225,11 +3225,11 @@ function ModalCreate({ open, save, close, data }: modal) {
                                                                     <Input
                                                                         id="int-name"
                                                                         className="w-64"
-                                                                        value={mutatedData.code}
+                                                                        value={mutatedData.id}
                                                                         onChange={(e) =>
                                                                             setMutatedData({
                                                                                 ...mutatedData,
-                                                                                code: e.target.value,
+                                                                                id: e.target.value,
                                                                             })
                                                                         }
                                                                     />
@@ -3264,11 +3264,11 @@ function ModalCreate({ open, save, close, data }: modal) {
                                                                     <Input
                                                                         id="int-name"
                                                                         className="w-64"
-                                                                        value={mutatedData.code}
+                                                                        value={mutatedData.id}
                                                                         onChange={(e) =>
                                                                             setMutatedData({
                                                                                 ...mutatedData,
-                                                                                code: e.target.value,
+                                                                                id: e.target.value,
                                                                             })
                                                                         }
                                                                     />
@@ -3283,11 +3283,11 @@ function ModalCreate({ open, save, close, data }: modal) {
                                                                     <Input
                                                                         id="int-name"
                                                                         className="w-64"
-                                                                        value={mutatedData.code}
+                                                                        value={mutatedData.id}
                                                                         onChange={(e) =>
                                                                             setMutatedData({
                                                                                 ...mutatedData,
-                                                                                code: e.target.value,
+                                                                                id: e.target.value,
                                                                             })
                                                                         }
                                                                     />
@@ -3477,11 +3477,11 @@ function ModalCreate({ open, save, close, data }: modal) {
                                                                             <Input
                                                                                 id="int-name"
                                                                                 className="col-span-3"
-                                                                                value={mutatedData.code}
+                                                                                value={mutatedData.id}
                                                                                 onChange={(e) =>
                                                                                     setMutatedData({
                                                                                         ...mutatedData,
-                                                                                        code: e.target.value,
+                                                                                        id: e.target.value,
                                                                                     })
                                                                                 }
                                                                             />
@@ -3498,11 +3498,11 @@ function ModalCreate({ open, save, close, data }: modal) {
                                                                             <Input
                                                                                 id="int-name"
                                                                                 className="col-span-3"
-                                                                                value={mutatedData.code}
+                                                                                value={mutatedData.id}
                                                                                 onChange={(e) =>
                                                                                     setMutatedData({
                                                                                         ...mutatedData,
-                                                                                        code: e.target.value,
+                                                                                        id: e.target.value,
                                                                                     })
                                                                                 }
                                                                             />
@@ -3518,11 +3518,11 @@ function ModalCreate({ open, save, close, data }: modal) {
                                                                     <Input
                                                                         id="int-name"
                                                                         className="w-64"
-                                                                        value={mutatedData.code}
+                                                                        value={mutatedData.id}
                                                                         onChange={(e) =>
                                                                             setMutatedData({
                                                                                 ...mutatedData,
-                                                                                code: e.target.value,
+                                                                                id: e.target.value,
                                                                             })
                                                                         }
                                                                     />
@@ -3557,11 +3557,11 @@ function ModalCreate({ open, save, close, data }: modal) {
                                                                     <Input
                                                                         id="int-name"
                                                                         className="w-64"
-                                                                        value={mutatedData.code}
+                                                                        value={mutatedData.id}
                                                                         onChange={(e) =>
                                                                             setMutatedData({
                                                                                 ...mutatedData,
-                                                                                code: e.target.value,
+                                                                                id: e.target.value,
                                                                             })
                                                                         }
                                                                     />
@@ -3576,11 +3576,11 @@ function ModalCreate({ open, save, close, data }: modal) {
                                                                     <Input
                                                                         id="int-name"
                                                                         className="w-64"
-                                                                        value={mutatedData.code}
+                                                                        value={mutatedData.id}
                                                                         onChange={(e) =>
                                                                             setMutatedData({
                                                                                 ...mutatedData,
-                                                                                code: e.target.value,
+                                                                                id: e.target.value,
                                                                             })
                                                                         }
                                                                     />
@@ -3601,11 +3601,11 @@ function ModalCreate({ open, save, close, data }: modal) {
                                                     <Input
                                                         id="int-name"
                                                         className="col-span-3"
-                                                        value={mutatedData.code}
+                                                        value={mutatedData.id}
                                                         onChange={(e) =>
                                                             setMutatedData({
                                                                 ...mutatedData,
-                                                                code: e.target.value,
+                                                                id: e.target.value,
                                                             })
                                                         }
                                                     />
@@ -3619,11 +3619,11 @@ function ModalCreate({ open, save, close, data }: modal) {
                                                     <Input
                                                         id="int-name"
                                                         className="col-span-3"
-                                                        value={mutatedData.code}
+                                                        value={mutatedData.id}
                                                         onChange={(e) =>
                                                             setMutatedData({
                                                                 ...mutatedData,
-                                                                code: e.target.value,
+                                                                id: e.target.value,
                                                             })
                                                         }
                                                     />
@@ -3919,8 +3919,8 @@ export default function BookingConfirmationPage() {
                 open={
                     modalType === "create" ||
                     (modalType === "edit" &&
-                        selectedData?.code != null &&
-                        "code" in selectedData)
+                        selectedData?.id != null &&
+                        "id" in selectedData)
                 }
                 close={closeModal}
                 save={handleSaveModal}
@@ -3929,7 +3929,7 @@ export default function BookingConfirmationPage() {
             <ModalConfirmation
                 open={
                     modalType === "delete" &&
-                    selectedData?.code != null &&
+                    selectedData?.id != null &&
                     "id" in selectedData
                 }
                 close={closeModal}
@@ -3938,7 +3938,7 @@ export default function BookingConfirmationPage() {
             <ModalNotification
                 open={
                     (modalType === "delete" || modalType === "edit") &&
-                    selectedData?.code == null
+                    selectedData?.id == null
                 }
                 close={closeModal}
                 save={handleDelete}
