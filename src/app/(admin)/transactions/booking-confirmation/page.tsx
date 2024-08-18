@@ -2,6 +2,7 @@
 
 import { use, useEffect, useMemo, useState } from "react";
 import { ColDef } from "ag-grid-community";
+import { format } from "date-fns"
 
 import { useStore } from "@/stores/transactions/booking-confirmation/useStore";
 import { Data, PackageType, CustomerType, EstimatedProfitLossItem, KursType, TransactionType } from "@/stores/transactions/booking-confirmation/model";
@@ -35,7 +36,7 @@ import { Data as DataKurs } from '@/stores/master/kurs/model';
 import { useStore as useStoreAccounts } from '@/stores/master/accounts/useStore';
 import { Data as DataAccounts } from '@/stores/master/accounts/model';
 
-import { dateFormat, formatCurrencyIDR, formatCurrencyUSD, postData, putData } from "@/lib/utils";
+import { cn, dateFormat, formatCurrencyIDR, formatCurrencyUSD, postData, putData } from "@/lib/utils";
 
 import Table from "@/components/layouts/table";
 import { Button } from "@/components/ui/button";
@@ -58,7 +59,7 @@ import {
 } from "@/components/ui/select";
 import { Checkbox } from "@/components/ui/checkbox";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import { Cross2Icon, FilePlusIcon } from "@radix-ui/react-icons";
+import { CalendarIcon, Cross2Icon, FilePlusIcon } from "@radix-ui/react-icons";
 import { Textarea } from "@/components/ui/textarea";
 import {
     Tooltip,
@@ -77,6 +78,8 @@ import ModalConfirmation from "@/components/widget/modal/modalConfirmation";
 import ModalNotification from "@/components/widget/modal/modalNotification";
 import ModalTable from "@/components/widget/modal/modalTable";
 import SubHeader from "@/components/widget/modal/subHeader";
+import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
+import { Calendar } from "@/components/ui/calendar";
 
 interface modal {
     open: boolean;
@@ -672,6 +675,7 @@ function ModalCreate({ open, save, close, data }: modal) {
         setMutatedData(updatedData);
         save(updatedData);
     }
+    const [date, setDate] = useState<Date>()
     return (
         <Dialog open={open} onOpenChange={close}>
             <DialogContent className="min-w-[100vw] max-h-[95vh] overflow-y-auto pt-0">
@@ -737,7 +741,7 @@ function ModalCreate({ open, save, close, data }: modal) {
                                 id="code"
                                 className="col-span-3"
                                 disabled
-                                value={mutatedData.id}
+                                value={mutatedData.bookingNumber}
                             />
                         </div>
                         <div className="grid grid-cols-4 gap-4 items-center">
@@ -755,14 +759,30 @@ function ModalCreate({ open, save, close, data }: modal) {
                             <Label htmlFor="initial-company" className="text-right">
                                 Booking Date
                             </Label>
-                            <Input
-                                id="initial-company"
-                                className="col-span-3"
-                                value={mutatedData.bookingDate}
-                                onChange={(e) =>
-                                    setMutatedData({ ...mutatedData, bookingDate: e.target.value })
-                                }
-                            />
+                            <Popover>
+                                <PopoverTrigger asChild>
+                                    <Button
+                                        variant={"outline"}
+                                        className={cn(
+                                            "justify-start text-left font-normal col-span-3",
+                                            !mutatedData.bookingDate && "text-muted-foreground"
+                                        )}
+                                    >
+                                        <CalendarIcon className="mr-2 h-4 w-4" />
+                                        {mutatedData.bookingDate ? format(mutatedData.bookingDate, "yyyy-MM-dd") : <span>Pick a date</span>}
+                                    </Button>
+                                </PopoverTrigger>
+                                <PopoverContent className="w-auto p-0" align="start">
+                                    <Calendar
+                                        mode="single"
+                                        selected={mutatedData.bookingDate}
+                                        onSelect={(date: Date) => {
+                                            setMutatedData({ ...mutatedData, bookingDate: format(date, 'yyyy-MM-dd') });
+                                        }}
+                                        initialFocus
+                                    />
+                                </PopoverContent>
+                            </Popover>
                         </div>
                         <div className="grid grid-cols-4 gap-4 items-center">
                             <Label htmlFor="initial-company" className="text-right">
@@ -1422,43 +1442,72 @@ function ModalCreate({ open, save, close, data }: modal) {
                                             <Label htmlFor="code" className="text-right">
                                                 ETD
                                             </Label>
-                                            <Input
-                                                id="code"
-                                                className="col-span-3"
-                                                value={mutatedData.bookingConfirmationDetail?.estimateTimeDelivery}
-                                                onChange={
-                                                    (e) => {
-                                                        setMutatedData({
-                                                            ...mutatedData,
-                                                            bookingConfirmationDetail: {
-                                                                ...mutatedData.bookingConfirmationDetail,
-                                                                estimateTimeDelivery: e.target.value,
-                                                            }
-                                                        })
-                                                    }
-                                                }
-                                            />
+                                            <Popover>
+                                                <PopoverTrigger asChild>
+                                                    <Button
+                                                        variant={"outline"}
+                                                        className={cn(
+                                                            "justify-start text-left font-normal col-span-3",
+                                                            !mutatedData.bookingConfirmationDetail?.estimateTimeDelivery && "text-muted-foreground"
+                                                        )}
+                                                    >
+                                                        <CalendarIcon className="mr-2 h-4 w-4" />
+                                                        {mutatedData.bookingConfirmationDetail?.estimateTimeDelivery ? format(mutatedData.bookingConfirmationDetail?.estimateTimeDelivery, "yyyy-MM-dd") : <span>Pick a date</span>}
+                                                    </Button>
+                                                </PopoverTrigger>
+                                                <PopoverContent className="w-auto p-0" align="start">
+                                                    <Calendar
+                                                        mode="single"
+                                                        selected={mutatedData.bookingConfirmationDetail?.estimateTimeDelivery}
+                                                        onSelect={(date: Date) => {
+                                                            setMutatedData({
+                                                                ...mutatedData,
+                                                                bookingConfirmationDetail: {
+                                                                    ...mutatedData.bookingConfirmationDetail,
+                                                                    estimateTimeDelivery: format(date, 'yyyy-MM-dd'),
+                                                                }
+                                                            });
+                                                        }}
+                                                        initialFocus
+                                                    />
+                                                </PopoverContent>
+                                            </Popover>
                                         </div>
 
                                         <div className="grid grid-cols-4 gap-4 items-center">
                                             <Label htmlFor="code" className="text-right">
                                                 ETA
                                             </Label>
-                                            <Input
-                                                id="code"
-                                                className="col-span-3"
-                                                value={mutatedData.bookingConfirmationDetail?.estimateTimeArrival}
-                                                onChange={
-                                                    (e) => {
-                                                        setMutatedData({
-                                                            ...mutatedData,
-                                                            bookingConfirmationDetail: {
-                                                                ...mutatedData.bookingConfirmationDetail,
-                                                                estimateTimeArrival: e.target.value,
-                                                            }
-                                                        })
-                                                    }}
-                                            />
+                                            <Popover>
+                                                <PopoverTrigger asChild>
+                                                    <Button
+                                                        variant={"outline"}
+                                                        className={cn(
+                                                            "justify-start text-left font-normal col-span-3",
+                                                            !mutatedData.bookingConfirmationDetail?.estimateTimeArrival && "text-muted-foreground"
+                                                        )}
+                                                    >
+                                                        <CalendarIcon className="mr-2 h-4 w-4" />
+                                                        {mutatedData.bookingConfirmationDetail?.estimateTimeArrival ? format(mutatedData.bookingConfirmationDetail?.estimateTimeArrival, "yyyy-MM-dd") : <span>Pick a date</span>}
+                                                    </Button>
+                                                </PopoverTrigger>
+                                                <PopoverContent className="w-auto p-0" align="start">
+                                                    <Calendar
+                                                        mode="single"
+                                                        selected={mutatedData.bookingConfirmationDetail?.estimateTimeArrival}
+                                                        onSelect={(date: Date) => {
+                                                            setMutatedData({
+                                                                ...mutatedData,
+                                                                bookingConfirmationDetail: {
+                                                                    ...mutatedData.bookingConfirmationDetail,
+                                                                    estimateTimeArrival: format(date, 'yyyy-MM-dd'),
+                                                                }
+                                                            });
+                                                        }}
+                                                        initialFocus
+                                                    />
+                                                </PopoverContent>
+                                            </Popover>
                                         </div>
 
                                         <div className="grid grid-cols-4 gap-4 items-center">
@@ -1910,20 +1959,36 @@ function ModalCreate({ open, save, close, data }: modal) {
                                             <Label htmlFor="code" className="text-right">
                                                 Stuffing Date
                                             </Label>
-                                            <Input
-                                                id="code"
-                                                className="col-span-3"
-                                                value={mutatedData.bookingConfirmationDetail?.stuffingDate}
-                                                onChange={(e) => {
-                                                    setMutatedData({
-                                                        ...mutatedData,
-                                                        bookingConfirmationDetail: {
-                                                            ...mutatedData.bookingConfirmationDetail,
-                                                            stuffingDate: e.target.value
-                                                        }
-                                                    })
-                                                }}
-                                            />
+                                            <Popover>
+                                                <PopoverTrigger asChild>
+                                                    <Button
+                                                        variant={"outline"}
+                                                        className={cn(
+                                                            "justify-start text-left font-normal col-span-3",
+                                                            !mutatedData.bookingConfirmationDetail?.stuffingDate && "text-muted-foreground"
+                                                        )}
+                                                    >
+                                                        <CalendarIcon className="mr-2 h-4 w-4" />
+                                                        {mutatedData.bookingConfirmationDetail?.stuffingDate ? format(mutatedData.bookingConfirmationDetail?.stuffingDate, "yyyy-MM-dd") : <span>Pick a date</span>}
+                                                    </Button>
+                                                </PopoverTrigger>
+                                                <PopoverContent className="w-auto p-0" align="start">
+                                                    <Calendar
+                                                        mode="single"
+                                                        selected={mutatedData.bookingConfirmationDetail?.stuffingDate}
+                                                        onSelect={(date: Date) => {
+                                                            setMutatedData({
+                                                                ...mutatedData,
+                                                                bookingConfirmationDetail: {
+                                                                    ...mutatedData.bookingConfirmationDetail,
+                                                                    stuffingDate: format(date, 'yyyy-MM-dd'),
+                                                                }
+                                                            });
+                                                        }}
+                                                        initialFocus
+                                                    />
+                                                </PopoverContent>
+                                            </Popover>
                                         </div>
                                         <div className="grid grid-cols-4 gap-4 items-center">
                                             <Label htmlFor="stuffing_place" className="text-right">
@@ -2798,6 +2863,7 @@ export default function BookingConfirmationPage() {
         }
     }, [modalType]);
     const [approveModal, setApproveModal] = useState(false)
+    const [PostponedModal, setPostponedModal] = useState(false)
     const [remark, setRemark] = useState("")
     const aproveBookingConfirmation = async (approvalStatus: string) => {
         const payload = {
@@ -2860,13 +2926,13 @@ export default function BookingConfirmationPage() {
                                     </div>
                                 </DialogContent>
                             </Dialog>
-                            <Dialog open={approveModal} onOpenChange={setApproveModal}>
+                            <Dialog open={PostponedModal} onOpenChange={setPostponedModal}>
                                 <DialogTrigger asChild>
                                     <Button
                                         variant={"ghost"}
                                         size={"sm"}
                                         className="hover:bg-gray-200"
-                                        onClick={() => setApproveModal(true)}
+                                        onClick={() => setPostponedModal(true)}
                                     >
                                         <MdBlock className="mr-2 h-4 w-4" /> Postponed
                                     </Button>

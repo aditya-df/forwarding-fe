@@ -156,4 +156,5 @@ export class Data extends BaseData {
   approvalData?: string;
   reference?: string;
   refShipper?: string;
+  bookingNumber?: string;
 }

@@ -48,21 +48,23 @@ export const createSlice: StateCreator<Slice, [], [], Slice> = (set, get) => ({
       shipperAddress:
         obj.shipper?.contactAddress?.[0].address || obj.shipperAddress,
       marketingUserId: obj.marketing?.id || obj.marketingUser?.id,
+
       bookingConfirmationDetail: {
         ...obj.bookingConfirmationDetail,
-        agentId: obj.bookingConfirmationDetail.agent?.id,
-        airlineId: obj.bookingConfirmationDetail.airline?.id,
-        carrierId: obj.bookingConfirmationDetail.carrier?.id,
-        deliveryId: obj.bookingConfirmationDetail.delivery?.id,
-        depoId: obj.bookingConfirmationDetail.depo?.id,
-        emklId: obj.bookingConfirmationDetail.emkl?.id,
-        portDischargeId: obj.bookingConfirmationDetail.portDischarge?.id,
-        portLoadingId: obj.bookingConfirmationDetail.portLoading?.id,
-        receiptId: obj.bookingConfirmationDetail.receipt?.id,
-        vesselId: obj.bookingConfirmationDetail.vessel?.id,
-        creditTerm: obj.customer.creditTermDays ? true : false,
+        agentId: obj.bookingConfirmationDetail?.agent?.id,
+        airlineId: obj.bookingConfirmationDetail?.airline?.id,
+        carrierId: obj.bookingConfirmationDetail?.carrier?.id,
+        deliveryId: obj.bookingConfirmationDetail?.delivery?.id,
+        depoId: obj.bookingConfirmationDetail?.depo?.id,
+        emklId: obj.bookingConfirmationDetail?.emkl?.id,
+        portDischargeId: obj.bookingConfirmationDetail?.portDischarge?.id,
+        portLoadingId: obj.bookingConfirmationDetail?.portLoading?.id,
+        receiptId: obj.bookingConfirmationDetail?.receipt?.id,
+        vesselId: obj.bookingConfirmationDetail?.vessel?.id,
+        creditTerm: obj.customer?.creditTermDays ? true : false,
       },
     };
+    
     delete (body as any).customer;
     delete (body as any).job;
     delete (body as any).principle;
@@ -79,6 +81,7 @@ export const createSlice: StateCreator<Slice, [], [], Slice> = (set, get) => ({
     delete (body as any).bookingConfirmationDetail.portLoading;
     delete (body as any).bookingConfirmationDetail.receipt;
     delete (body as any).bookingConfirmationDetail.vessel;
+
     return await postData<any>(
       `${process.env.NEXT_PUBLIC_BACKEND_API_URL}/${endpoint}`,
       body,
@@ -103,19 +106,20 @@ export const createSlice: StateCreator<Slice, [], [], Slice> = (set, get) => ({
       shipperAddress:
         obj.shipper?.contactAddress?.[0].address || obj.shipperAddress,
       marketingUserId: obj.marketing?.id || obj.marketingUser?.id,
+
       bookingConfirmationDetail: {
         ...obj.bookingConfirmationDetail,
-        agentId: obj.bookingConfirmationDetail.agent?.id,
-        airlineId: obj.bookingConfirmationDetail.airline?.id,
-        carrierId: obj.bookingConfirmationDetail.carrier?.id,
-        deliveryId: obj.bookingConfirmationDetail.delivery?.id,
-        depoId: obj.bookingConfirmationDetail.depo?.id,
-        emklId: obj.bookingConfirmationDetail.emkl?.id,
-        portDischargeId: obj.bookingConfirmationDetail.portDischarge?.id,
-        portLoadingId: obj.bookingConfirmationDetail.portLoading?.id,
-        receiptId: obj.bookingConfirmationDetail.receipt?.id,
-        vesselId: obj.bookingConfirmationDetail.vessel?.id,
-        creditTerm: obj.customer.creditTermDays ? true : false,
+        agentId: obj.bookingConfirmationDetail?.agent?.id,
+        airlineId: obj.bookingConfirmationDetail?.airline?.id,
+        carrierId: obj.bookingConfirmationDetail?.carrier?.id,
+        deliveryId: obj.bookingConfirmationDetail?.delivery?.id,
+        depoId: obj.bookingConfirmationDetail?.depo?.id,
+        emklId: obj.bookingConfirmationDetail?.emkl?.id,
+        portDischargeId: obj.bookingConfirmationDetail?.portDischarge?.id,
+        portLoadingId: obj.bookingConfirmationDetail?.portLoading?.id,
+        receiptId: obj.bookingConfirmationDetail?.receipt?.id,
+        vesselId: obj.bookingConfirmationDetail?.vessel?.id,
+        creditTerm: obj.customer?.creditTermDays ? true : false,
       },
     };
     delete (body as any).customer;
