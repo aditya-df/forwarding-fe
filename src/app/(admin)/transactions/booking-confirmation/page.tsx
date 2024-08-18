@@ -997,7 +997,7 @@ function ModalCreate({ open, save, close, data }: modal) {
                                     <Input
                                         id="initial-company"
                                         className="col-span-3"
-                                        value={mutatedData.bookingParty?.contactAddress?.[0].address || mutatedData.bookingPartyAddress}
+                                        value={mutatedData.bookingParty?.contactAddress?.[0]?.address || mutatedData?.bookingPartyAddress}
                                         disabled
                                     />
                                 </div>
@@ -1186,7 +1186,7 @@ function ModalCreate({ open, save, close, data }: modal) {
                                     id="shipper_address"
                                     className="col-span-3"
                                     disabled
-                                    value={mutatedData.shipper?.contactAddress?.[0].address || mutatedData.shipperAddress}
+                                    value={mutatedData.shipper?.contactAddress?.[0]?.address || mutatedData?.shipperAddress}
                                 />
                             </div>
                         </div>
@@ -1224,7 +1224,7 @@ function ModalCreate({ open, save, close, data }: modal) {
                                 <Input
                                     id="initial-company"
                                     className="col-span-3"
-                                    value={mutatedData.consignee?.contactAddress?.[0].address || mutatedData.consigneeAddress}
+                                    value={mutatedData.consignee?.contactAddress?.[0]?.address || mutatedData?.consigneeAddress}
                                     disabled
                                 />
                             </div>
