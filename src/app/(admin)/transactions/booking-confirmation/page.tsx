@@ -35,7 +35,7 @@ import { Data as DataKurs } from '@/stores/master/kurs/model';
 import { useStore as useStoreAccounts } from '@/stores/master/accounts/useStore';
 import { Data as DataAccounts } from '@/stores/master/accounts/model';
 
-import { dateFormat, formatCurrencyIDR, formatCurrencyUSD } from "@/lib/utils";
+import { dateFormat, formatCurrencyIDR, formatCurrencyUSD, postData, putData } from "@/lib/utils";
 
 import Table from "@/components/layouts/table";
 import { Button } from "@/components/ui/button";
@@ -297,13 +297,11 @@ function ModalCreate({ open, save, close, data }: modal) {
 
     const [airportColumn, setAirportColumn] = useState<ColDef[]>([
         {
-            field: "internationalCode",
+            field: "airportCode",
             headerName: "Code",
             cellStyle: { textAlign: "center" },
         },
-        { field: "name", headerName: "Name" },
-        { field: "name", headerName: "Int" },
-        { field: "name", headerName: "CityName" },
+        { field: "airportName", headerName: "Name" },
     ]);
     const [airportDepartureModal, setAirportDepartureModal] = useState(false);
     const setAirportDepartureSelected = (airportDeparture: DataAirport) => {
@@ -2799,6 +2797,20 @@ export default function BookingConfirmationPage() {
             setSelectedData(new Data());
         }
     }, [modalType]);
+    const [approveModal, setApproveModal] = useState(false)
+    const [remark, setRemark] = useState("")
+    const aproveBookingConfirmation = async (approvalStatus: string) => {
+        const payload = {
+            approvalStatus,
+            approvalRemark: remark
+        }
+
+        await putData<any>(
+            `${process.env.NEXT_PUBLIC_BACKEND_API_URL}/booking-confirmations/approval/${selectedData?.id}`,
+            payload,
+        );
+        setApproveModal(false)
+    }
 
     return (
         <div className="p-4 sm:p-6 md:p-8">
@@ -2815,20 +2827,72 @@ export default function BookingConfirmationPage() {
                     setRowSelection={setSelectedData}
                     additionalButton={
                         <>
-                            <Button
-                                variant={"ghost"}
-                                size={"sm"}
-                                className="hover:bg-gray-200"
-                            >
-                                <FaCheck className="mr-2 h-4 w-4" /> Approval
-                            </Button>
-                            <Button
-                                variant={"ghost"}
-                                size={"sm"}
-                                className="hover:bg-gray-200"
-                            >
-                                <MdBlock className="mr-2 h-4 w-4" /> Un-Approval
-                            </Button>
+                            <Dialog open={approveModal} onOpenChange={setApproveModal}>
+                                <DialogTrigger asChild>
+                                    <Button
+                                        variant={"ghost"}
+                                        size={"sm"}
+                                        className="hover:bg-gray-200"
+                                        onClick={() => setApproveModal(true)}
+                                    >
+                                        <FaCheck className="mr-2 h-4 w-4" /> Approval
+                                    </Button>
+                                </DialogTrigger>
+                                <DialogContent className="min-w-[70vw]">
+                                    <div className="flex items-center justify-between">
+                                        <h1 className="text-2xl font-bold">
+                                            Approve Booking Confirmation
+                                        </h1>
+                                    </div>
+                                    <div className="w-fit">
+                                        <SubHeader save={() => aproveBookingConfirmation('APPROVED')} close={() => setApproveModal(false)} />
+                                    </div>
+                                    <div className="grid grid-cols-4 gap-4 items-center">
+                                        <Label htmlFor="code" className="text-right">
+                                            Aproval Remark
+                                        </Label>
+                                        <Input
+                                            id="code"
+                                            className="col-span-3"
+                                            value={remark}
+                                            onChange={(e) => setRemark(e.target.value)}
+                                        />
+                                    </div>
+                                </DialogContent>
+                            </Dialog>
+                            <Dialog open={approveModal} onOpenChange={setApproveModal}>
+                                <DialogTrigger asChild>
+                                    <Button
+                                        variant={"ghost"}
+                                        size={"sm"}
+                                        className="hover:bg-gray-200"
+                                        onClick={() => setApproveModal(true)}
+                                    >
+                                        <MdBlock className="mr-2 h-4 w-4" /> Postponed
+                                    </Button>
+                                </DialogTrigger>
+                                <DialogContent className="min-w-[70vw]">
+                                    <div className="flex items-center justify-between">
+                                        <h1 className="text-2xl font-bold">
+                                            Postponed Booking Confirmation
+                                        </h1>
+                                    </div>
+                                    <div className="w-fit">
+                                        <SubHeader save={() => aproveBookingConfirmation('POSTPONED')} close={() => setApproveModal(false)} />
+                                    </div>
+                                    <div className="grid grid-cols-4 gap-4 items-center">
+                                        <Label htmlFor="code" className="text-right">
+                                            Aproval Remark
+                                        </Label>
+                                        <Input
+                                            id="code"
+                                            className="col-span-3"
+                                            value={remark}
+                                            onChange={(e) => setRemark(e.target.value)}
+                                        />
+                                    </div>
+                                </DialogContent>
+                            </Dialog>
                             <Dialog>
                                 <DialogTrigger>
                                     <Button

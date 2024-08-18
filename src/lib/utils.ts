@@ -75,10 +75,10 @@ export async function getData<T>(
 export async function postData<T>(
   url: string,
   obj: T,
-  set: (state: Partial<State<T>>) => void,
-  get: () => State<T>
+  set?: (state: Partial<State<T>>) => void,
+  get?: () => State<T>
 ): Promise<T> {
-  set({ loading: true });
+  set && set({ loading: true });
 
   try {
     const response = await fetch(url, {
@@ -90,10 +90,10 @@ export async function postData<T>(
     });
 
     const data = await response.json();
-    set({ loading: false, data: [...get().data, data] });
+    set && get && set({ loading: false, data: [...get().data, data] });
     return data;
   } catch (err) {
-    set({ loading: false, error: true, errorData: err });
+    set && set({ loading: false, error: true, errorData: err });
     throw err;
   }
 }
@@ -101,10 +101,10 @@ export async function postData<T>(
 export async function putData<T>(
   url: string,
   obj: T,
-  set: (state: Partial<State<T>>) => void,
-  get: () => State<T>
+  set?: (state: Partial<State<T>>) => void,
+  get?: () => State<T>
 ): Promise<T> {
-  set({ loading: true });
+  set && set({ loading: true });
 
   try {
     const response = await fetch(url, {
@@ -116,16 +116,18 @@ export async function putData<T>(
     });
 
     const data = await response.json();
-    const updatedData = get().data.map((currData: any) =>
-      currData.id === data.id ? { ...currData, ...data } : currData
-    );
-    set({ loading: false, data: updatedData });
+    const updatedData =
+      get &&
+      get().data.map((currData: any) =>
+        currData.id === data.id ? { ...currData, ...data } : currData
+      );
+    set && set({ loading: false, data: updatedData });
     return data;
   } catch (err) {
-    set({ error: true, errorData: err });
+    set && set({ error: true, errorData: err });
     throw err;
   } finally {
-    set({ loading: false });
+    set && set({ loading: false });
   }
 }
 
