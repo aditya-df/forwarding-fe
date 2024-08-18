@@ -492,33 +492,33 @@ function ModalCreate({ open, save, close, data }: modal) {
         setIncomeModal(false)
     }
 
-    const setQuantity = (quantity: number) => {
+    const setQuantity = (quantity: string) => {
         setSelectedIncomeCost(
             {
                 ...selectedIncomeCost,
-                quantity: quantity,
-                totalAmount: selectedIncomeCost?.perUnitCost ? selectedIncomeCost?.perUnitCost * quantity : 0,
+                quantity: parseInt(quantity.toString()),
+                totalAmount: selectedIncomeCost?.perUnitCost ? selectedIncomeCost?.perUnitCost * parseInt(quantity.toString()) : 0,
                 convertedIDR: selectedIncomeCost?.kursType === KursType.USD ?
-                    selectedIncomeCost?.perUnitCost * quantity * mutatedData.bookingConfirmationProfitloss?.kursRate :
-                    selectedIncomeCost?.perUnitCost * quantity,
+                    selectedIncomeCost?.perUnitCost * parseInt(quantity.toString()) * mutatedData.bookingConfirmationProfitloss?.kursRate :
+                    selectedIncomeCost?.perUnitCost * parseInt(quantity.toString()),
                 convertedUSD: selectedIncomeCost?.kursType === KursType.IDR ?
-                    selectedIncomeCost?.perUnitCost * quantity / mutatedData.bookingConfirmationProfitloss?.kursRate :
-                    selectedIncomeCost?.perUnitCost * quantity,
+                    selectedIncomeCost?.perUnitCost * parseInt(quantity.toString()) / mutatedData.bookingConfirmationProfitloss?.kursRate :
+                    selectedIncomeCost?.perUnitCost * parseInt(quantity.toString()),
             }
         )
     }
-    const setUnitCost = (quantityCost: number) => {
+    const setUnitCost = (quantityCost: string) => {
         setSelectedIncomeCost(
             {
                 ...selectedIncomeCost,
-                perUnitCost: quantityCost,
-                totalAmount: selectedIncomeCost?.quantity ? selectedIncomeCost?.quantity * quantityCost : 0,
+                perUnitCost: parseInt(quantityCost.toString()),
+                totalAmount: selectedIncomeCost?.quantity ? selectedIncomeCost?.quantity * parseInt(quantityCost.toString()) : 0,
                 convertedIDR: selectedIncomeCost?.kursType === KursType.USD ?
-                    selectedIncomeCost?.quantity * quantityCost * mutatedData.bookingConfirmationProfitloss?.kursRate :
-                    selectedIncomeCost?.quantity * quantityCost,
+                    selectedIncomeCost?.quantity * parseInt(quantityCost.toString()) * mutatedData.bookingConfirmationProfitloss?.kursRate :
+                    selectedIncomeCost?.quantity * parseInt(quantityCost.toString()),
                 convertedUSD: selectedIncomeCost?.kursType === KursType.IDR ?
-                    selectedIncomeCost?.quantity * quantityCost / mutatedData.bookingConfirmationProfitloss?.kursRate :
-                    selectedIncomeCost?.quantity * quantityCost,
+                    selectedIncomeCost?.quantity * parseInt(quantityCost.toString()) / mutatedData.bookingConfirmationProfitloss?.kursRate :
+                    selectedIncomeCost?.quantity * parseInt(quantityCost.toString()),
             }
         )
     }
@@ -815,7 +815,7 @@ function ModalCreate({ open, save, close, data }: modal) {
                                     {principlesData.map(
                                         (principle: DataPrinciples, index: number) => {
                                             return (
-                                                <SelectItem key={index} value={principle.id}>
+                                                <SelectItem key={index} value={principle?.id || ''}>
                                                     {principle.name}
                                                 </SelectItem>
                                             );

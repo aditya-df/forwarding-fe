@@ -33,8 +33,8 @@ export const createSlice: StateCreator<Slice, [], [], Slice> = (set, get) => ({
   },
   create: async (obj: Data) => {
     const body = {
-      portName: obj.portName,
-      code: obj.code,
+      airportName: obj.airportName,
+      airportCode: obj.airportCode,
       cityId: obj.city?.id,
     };
     return await postData<any>(
@@ -46,8 +46,8 @@ export const createSlice: StateCreator<Slice, [], [], Slice> = (set, get) => ({
   },
   update: async (obj: Data) => {
     const body = {
-      portName: obj.portName,
-      code: obj.code,
+      airportName: obj.airportName,
+      airportCode: obj.airportCode,
       cityId: obj.city?.id,
     };
     return await putData<any>(
