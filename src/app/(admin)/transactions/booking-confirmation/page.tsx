@@ -775,9 +775,11 @@ function ModalCreate({ open, save, close, data }: modal) {
                                 <PopoverContent className="w-auto p-0" align="start">
                                     <Calendar
                                         mode="single"
-                                        selected={mutatedData.bookingDate}
-                                        onSelect={(date: Date) => {
-                                            setMutatedData({ ...mutatedData, bookingDate: format(date, 'yyyy-MM-dd') });
+                                        selected={new Date(mutatedData.bookingDate)}
+                                        onSelect={(date: Date | undefined) => {
+                                            if (date) {
+                                                setMutatedData({ ...mutatedData, bookingDate: format(date, 'yyyy-MM-dd') });
+                                            }
                                         }}
                                         initialFocus
                                     />
@@ -1458,15 +1460,19 @@ function ModalCreate({ open, save, close, data }: modal) {
                                                 <PopoverContent className="w-auto p-0" align="start">
                                                     <Calendar
                                                         mode="single"
-                                                        selected={mutatedData.bookingConfirmationDetail?.estimateTimeDelivery}
-                                                        onSelect={(date: Date) => {
-                                                            setMutatedData({
-                                                                ...mutatedData,
-                                                                bookingConfirmationDetail: {
-                                                                    ...mutatedData.bookingConfirmationDetail,
-                                                                    estimateTimeDelivery: format(date, 'yyyy-MM-dd'),
+                                                        selected={new Date(mutatedData.bookingConfirmationDetail?.estimateTimeDelivery)}
+                                                        onSelect={(date: Date | undefined) => {
+                                                            if (date) {
+                                                                {
+                                                                    setMutatedData({
+                                                                        ...mutatedData,
+                                                                        bookingConfirmationDetail: {
+                                                                            ...mutatedData.bookingConfirmationDetail,
+                                                                            estimateTimeDelivery: format(date, 'yyyy-MM-dd'),
+                                                                        }
+                                                                    });
                                                                 }
-                                                            });
+                                                            }
                                                         }}
                                                         initialFocus
                                                     />
@@ -1494,15 +1500,17 @@ function ModalCreate({ open, save, close, data }: modal) {
                                                 <PopoverContent className="w-auto p-0" align="start">
                                                     <Calendar
                                                         mode="single"
-                                                        selected={mutatedData.bookingConfirmationDetail?.estimateTimeArrival}
-                                                        onSelect={(date: Date) => {
-                                                            setMutatedData({
-                                                                ...mutatedData,
-                                                                bookingConfirmationDetail: {
-                                                                    ...mutatedData.bookingConfirmationDetail,
-                                                                    estimateTimeArrival: format(date, 'yyyy-MM-dd'),
-                                                                }
-                                                            });
+                                                        selected={new Date(mutatedData.bookingConfirmationDetail?.estimateTimeArrival)}
+                                                        onSelect={(date: Date | undefined) => {
+                                                            if (date) {
+                                                                setMutatedData({
+                                                                    ...mutatedData,
+                                                                    bookingConfirmationDetail: {
+                                                                        ...mutatedData.bookingConfirmationDetail,
+                                                                        estimateTimeArrival: format(date, 'yyyy-MM-dd'),
+                                                                    }
+                                                                });
+                                                            }
                                                         }}
                                                         initialFocus
                                                     />
@@ -1975,15 +1983,17 @@ function ModalCreate({ open, save, close, data }: modal) {
                                                 <PopoverContent className="w-auto p-0" align="start">
                                                     <Calendar
                                                         mode="single"
-                                                        selected={mutatedData.bookingConfirmationDetail?.stuffingDate}
-                                                        onSelect={(date: Date) => {
-                                                            setMutatedData({
-                                                                ...mutatedData,
-                                                                bookingConfirmationDetail: {
-                                                                    ...mutatedData.bookingConfirmationDetail,
-                                                                    stuffingDate: format(date, 'yyyy-MM-dd'),
-                                                                }
-                                                            });
+                                                        selected={new Date(mutatedData.bookingConfirmationDetail?.stuffingDate)}
+                                                        onSelect={(date: Date | undefined) => {
+                                                            if (date) {
+                                                                setMutatedData({
+                                                                    ...mutatedData,
+                                                                    bookingConfirmationDetail: {
+                                                                        ...mutatedData.bookingConfirmationDetail,
+                                                                        stuffingDate: format(date, 'yyyy-MM-dd'),
+                                                                    }
+                                                                });
+                                                            }
                                                         }}
                                                         initialFocus
                                                     />
@@ -2170,7 +2180,7 @@ function ModalCreate({ open, save, close, data }: modal) {
 
                                         <div className="grid grid-cols-4 gap-4 items-center">
                                             <Label htmlFor="grossWeight" className="text-right">
-                                                Gross Weight
+                                                Gross Weight (KG)
                                             </Label>
                                             <Input
                                                 id="grossWeight"
@@ -2190,7 +2200,7 @@ function ModalCreate({ open, save, close, data }: modal) {
 
                                         <div className="grid grid-cols-4 gap-4 items-center">
                                             <Label htmlFor="volume" className="text-right">
-                                                Volume
+                                                Volume (CBM)
                                             </Label>
                                             <Input
                                                 id="volume"
