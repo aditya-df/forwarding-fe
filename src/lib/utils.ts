@@ -15,6 +15,24 @@ export function dateFormat(date: string) {
   });
 }
 
+export function formatCurrencyIDR(amount: number): string {
+  return new Intl.NumberFormat("id-ID", {
+    style: "currency",
+    currency: "IDR",
+    minimumFractionDigits: 0, // Adjust this if you need decimal places
+    maximumFractionDigits: 0,
+  }).format(amount);
+}
+
+export function formatCurrencyUSD(amount: number): string {
+  return new Intl.NumberFormat("en-US", {
+    style: "currency",
+    currency: "USD",
+    minimumFractionDigits: 2, // Typically USD is displayed with 2 decimal places
+    maximumFractionDigits: 2,
+  }).format(amount);
+}
+
 export interface Action<T> {
   setSelectedData: (obj: State<T>["selectedData"]) => void;
   getList: (obj: {

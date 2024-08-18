@@ -1,10 +1,10 @@
 "use client";
 
-import { use, useEffect, useState } from "react";
+import { use, useEffect, useMemo, useState } from "react";
 import { ColDef } from "ag-grid-community";
 
 import { useStore } from "@/stores/transactions/booking-confirmation/useStore";
-import { Data } from "@/stores/transactions/booking-confirmation/model";
+import { Data, PackageType, CustomerType, EstimatedProfitLossItem, KursType, TransactionType } from "@/stores/transactions/booking-confirmation/model";
 import { useStore as useStoreJobs } from "@/stores/master/jobs/useStore";
 import { Data as DataJob } from "@/stores/master/jobs/model";
 import { useStore as useStorePrinciples } from "@/stores/master/principles/useStore";
@@ -32,8 +32,10 @@ import { useStore as useStoreAirlines } from '@/stores/master/airlines/useStore'
 import { Data as DataAirline } from '@/stores/master/airlines/model';
 import { useStore as useStoreKurs } from '@/stores/master/kurs/useStore';
 import { Data as DataKurs } from '@/stores/master/kurs/model';
+import { useStore as useStoreAccounts } from '@/stores/master/accounts/useStore';
+import { Data as DataAccounts } from '@/stores/master/accounts/model';
 
-import { dateFormat } from "@/lib/utils";
+import { dateFormat, formatCurrencyIDR, formatCurrencyUSD } from "@/lib/utils";
 
 import Table from "@/components/layouts/table";
 import { Button } from "@/components/ui/button";
@@ -74,6 +76,7 @@ import { IoMdPrint } from "react-icons/io";
 import ModalConfirmation from "@/components/widget/modal/modalConfirmation";
 import ModalNotification from "@/components/widget/modal/modalNotification";
 import ModalTable from "@/components/widget/modal/modalTable";
+import SubHeader from "@/components/widget/modal/subHeader";
 
 interface modal {
     open: boolean;
@@ -115,28 +118,35 @@ function ModalCreate({ open, save, close, data }: modal) {
     const airlinesStore = useStoreAirlines();
     const { data: airlinesData } = airlinesStore;
     const kursStore = useStoreKurs();
-    const { data: kursData } = kursStore;
+    const { selectedData: kursData } = kursStore;
+    const accountStore = useStoreAccounts();
+    const { data: accountData } = accountStore;
 
     const [mutatedData, setMutatedData] = useState(new Data());
 
     useEffect(() => {
-        jobsStore.getList({ limit: 100, page: 1 });
-        principlesStore.getList({ limit: 100, page: 1 });
-        usersStore.getList({ limit: 100, page: 1, departmentName: 'Marketing' });
-        shippersStore.getList({ limit: 100, page: 1, searchByContactType: 'Shipper' });
-        consigneesStore.getList({ limit: 100, page: 1, searchByContactType: 'Consignee' });
-        customersStore.getList({ limit: 100, page: 1 });
-        bookingPartiesStore.getList({ limit: 100, page: 1, searchByContactType: 'BookingParty' });
-        agentsStore.getList({ limit: 100, page: 1, searchByContactType: 'Agent' });
-        emklsStore.getList({ limit: 100, page: 1, searchByContactType: 'EMKL' });
-        depoStore.getList({ limit: 100, page: 1, searchByContactType: 'Depo' });
-        carriersStore.getList({ limit: 100, page: 1, searchByContactType: 'Carrier' });
-        citiesStore.getList({ limit: 100, page: 1 });
-        portsStore.getList({ limit: 100, page: 1 });
-        airportsStore.getList({ limit: 100, page: 1 });
-        vesselsStore.getList({ limit: 100, page: 1 });
-        airlinesStore.getList({ limit: 100, page: 1 });
-        kursStore.getList({ limit: 100, page: 1 });
+        const fetchData = async () => {
+            jobsStore.getList({ limit: 100, page: 1 });
+            principlesStore.getList({ limit: 100, page: 1 });
+            usersStore.getList({ limit: 100, page: 1, departmentName: 'Marketing' });
+            shippersStore.getList({ limit: 100, page: 1, searchByContactType: 'Shipper' });
+            consigneesStore.getList({ limit: 100, page: 1, searchByContactType: 'Consignee' });
+            customersStore.getList({ limit: 100, page: 1 });
+            bookingPartiesStore.getList({ limit: 100, page: 1 });
+            agentsStore.getList({ limit: 100, page: 1, searchByContactType: 'Agent' });
+            emklsStore.getList({ limit: 100, page: 1, searchByContactType: 'EMKL' });
+            depoStore.getList({ limit: 100, page: 1, searchByContactType: 'Depo' });
+            carriersStore.getList({ limit: 100, page: 1 });
+            citiesStore.getList({ limit: 100, page: 1 });
+            portsStore.getList({ limit: 100, page: 1 });
+            airportsStore.getList({ limit: 100, page: 1 });
+            vesselsStore.getList({ limit: 100, page: 1 });
+            airlinesStore.getList({ limit: 100, page: 1 });
+            kursStore.getList({ limit: 100, page: 1 });
+            accountStore.getList({ limit: 100, page: 1 });
+        };
+
+        fetchData();
     }, []);
 
     useEffect(() => {
@@ -155,18 +165,6 @@ function ModalCreate({ open, save, close, data }: modal) {
         },
         { field: "name", headerName: "City Name" },
     ]);
-    const setCityReceiptSelected = (city: any) => {
-        if (city && city.id !== undefined) {
-            setCityModal(false);
-            setMutatedData({
-                ...mutatedData,
-                bookingConfirmationDetail: {
-                    ...mutatedData.bookingConfirmationDetail,
-                    receipt: city
-                }
-            });
-        }
-    };
 
     const [contactColumn, setContactColumn] = useState<ColDef[]>([
         {
@@ -262,6 +260,14 @@ function ModalCreate({ open, save, close, data }: modal) {
             });
         }
     };
+    const [portColumn, setPortColumn] = useState<ColDef[]>([
+        {
+            field: "code",
+            headerName: "Code",
+            cellStyle: { textAlign: "center" },
+        },
+        { field: "portName", headerName: "Name" },
+    ]);
     const [portLoadingModal, setPortLoadingModal] = useState(false);
     const setPortLoadingSelected = (portLoading: DataPort) => {
         if (portLoading && portLoading.id !== undefined) {
@@ -271,6 +277,19 @@ function ModalCreate({ open, save, close, data }: modal) {
                 bookingConfirmationDetail: {
                     ...mutatedData.bookingConfirmationDetail,
                     portLoading
+                }
+            });
+        }
+    };
+    const [portDischargeModal, setPortDischargeModal] = useState(false);
+    const setPortDischargeSelected = (portDischarge: DataPort) => {
+        if (portDischarge && portDischarge.id !== undefined) {
+            setPortDischargeModal(false);
+            setMutatedData({
+                ...mutatedData,
+                bookingConfirmationDetail: {
+                    ...mutatedData.bookingConfirmationDetail,
+                    portDischarge
                 }
             });
         }
@@ -286,6 +305,128 @@ function ModalCreate({ open, save, close, data }: modal) {
         { field: "name", headerName: "Int" },
         { field: "name", headerName: "CityName" },
     ]);
+    const [airportDepartureModal, setAirportDepartureModal] = useState(false);
+    const setAirportDepartureSelected = (airportDeparture: DataAirport) => {
+        if (airportDeparture && airportDeparture.id !== undefined) {
+            setAirportDepartureModal(false);
+            setMutatedData({
+                ...mutatedData,
+                bookingConfirmationDetail: {
+                    ...mutatedData.bookingConfirmationDetail,
+                    airportDeparture
+                }
+            });
+        }
+    };
+    const [airportDestinationModal, setAirportDestinationModal] = useState(false);
+    const setAirportDestinationSelected = (airportDestination: DataAirport) => {
+        if (airportDestination && airportDestination.id !== undefined) {
+            setAirportDestinationModal(false);
+            setMutatedData({
+                ...mutatedData,
+                bookingConfirmationDetail: {
+                    ...mutatedData.bookingConfirmationDetail,
+                    airportDestination
+                }
+            });
+        }
+    };
+
+    const [agentModal, setAgentModal] = useState(false);
+    const setAgentSelected = (agent: DataContact) => {
+        if (agent && agent.id !== undefined) {
+            setAgentModal(false);
+            setMutatedData({
+                ...mutatedData,
+                bookingConfirmationDetail: {
+                    ...mutatedData.bookingConfirmationDetail,
+                    agent
+                }
+            });
+        }
+    };
+    const [emklModal, setEmklModal] = useState(false);
+    const setEmklSelected = (emkl: DataContact) => {
+        if (emkl && emkl.id !== undefined) {
+            setEmklModal(false);
+            setMutatedData({
+                ...mutatedData,
+                bookingConfirmationDetail: {
+                    ...mutatedData.bookingConfirmationDetail,
+                    emkl
+                }
+            });
+        }
+    };
+    const [depoModal, setDepoModal] = useState(false);
+    const setDepoSelected = (depo: DataContact) => {
+        if (depo && depo.id !== undefined) {
+            setDepoModal(false);
+            setMutatedData({
+                ...mutatedData,
+                bookingConfirmationDetail: {
+                    ...mutatedData.bookingConfirmationDetail,
+                    depo
+                }
+            });
+        }
+    };
+    const [carrierModal, setCarrierModal] = useState(false);
+    const setCarrierSelected = (carrier: DataContact) => {
+        if (carrier && carrier.id !== undefined) {
+            setCarrierModal(false);
+            setMutatedData({
+                ...mutatedData,
+                bookingConfirmationDetail: {
+                    ...mutatedData.bookingConfirmationDetail,
+                    carrier
+                }
+            });
+        }
+    };
+
+    const [vesselColumn, setVesselColumn] = useState<ColDef[]>([
+        {
+            field: "code",
+            headerName: "Code",
+            cellStyle: { textAlign: "center" },
+        },
+        { field: "vesselName", headerName: "Name" },
+    ]);
+    const [vesselModal, setVesselModal] = useState(false);
+    const setVesselSelected = (vessel: DataVessel) => {
+        if (vessel && vessel.id !== undefined) {
+            setVesselModal(false);
+            setMutatedData({
+                ...mutatedData,
+                bookingConfirmationDetail: {
+                    ...mutatedData.bookingConfirmationDetail,
+                    vessel
+                }
+            });
+        }
+    };
+    const [airlineColumn, setAirlineColumn] = useState<ColDef[]>([
+        {
+            field: "airlineCode",
+            headerName: "Code",
+            cellStyle: { textAlign: "center" },
+        },
+        { field: "airlineName", headerName: "Name" },
+    ]);
+    const [airlineModal, setAirlineModal] = useState(false);
+    const setAirlineSelected = (airline: DataAirline) => {
+        if (airline && airline.id !== undefined) {
+            setAirlineModal(false);
+            setMutatedData({
+                ...mutatedData,
+                bookingConfirmationDetail: {
+                    ...mutatedData.bookingConfirmationDetail,
+                    airline
+                }
+            });
+        }
+    };
     const [customer1Column, setCustomer1Column] = useState<ColDef[]>([
         {
             field: "internationalCode",
@@ -294,20 +435,245 @@ function ModalCreate({ open, save, close, data }: modal) {
         },
         { field: "name", headerName: "Name" },
     ]);
+
+    const [selectedIncomeCost, setSelectedIncomeCost] = useState(new EstimatedProfitLossItem())
+    const [customerIncomeModal, setCustomerIncomeModal] = useState(false);
+    const setCustomerIncomeSelected = (customer: DataContact) => {
+        if (customer && customer.id !== undefined) {
+            setCustomerIncomeModal(false);
+            setSelectedIncomeCost({
+                ...selectedIncomeCost,
+                id: mutatedData.bookingConfirmationProfitloss?.incomeCost ? mutatedData.bookingConfirmationProfitloss?.incomeCost.length + 1 : 1,
+                customer: customer,
+                costToCost: false
+            });
+        }
+    };
+
+    const [accountModal, setAccountModal] = useState(false);
+    const setAccountSelected = (account: DataAccounts) => {
+        if (account && account.id !== undefined) {
+            setAccountModal(false);
+            setSelectedIncomeCost({
+                ...selectedIncomeCost,
+                account,
+            });
+        }
+    };
+
+    const [accountColumn, setAccountColumn] = useState<ColDef[]>([
+        {
+            field: "code",
+            headerName: "Code",
+            cellStyle: { textAlign: "center" },
+        },
+        { field: "accountName", headerName: "Name" },
+    ]);
     const [incomeColumn, setIncomeColumn] = useState<ColDef[]>([
         {
-            field: "internationalCode",
+            field: "transactionType",
             headerName: "Type",
             cellStyle: { textAlign: "center" },
         },
-        { field: "name", headerName: "Customer" },
-        { field: "name", headerName: "Description" },
-        { field: "name", headerName: "Amount USD" },
-        { field: "name", headerName: "Amount IDR" },
-        { field: "name", headerName: "CTC" },
-        { field: "name", headerName: "Sign" },
+        { field: "customer.name", headerName: "Customer" },
+        { field: "description", headerName: "Description" },
+        { field: "convertedUSD", headerName: "Amount USD", valueFormatter: (p) => formatCurrencyUSD(p.value), },
+        { field: "convertedIDR", headerName: "Amount IDR", valueFormatter: (p) => formatCurrencyIDR(p.value) },
+        { field: "costToCost", headerName: "CTC", valueFormatter: (p) => p.value === true ? "Yes" : "No" },
+        { field: "", headerName: "Sign" },
     ]);
+    const [incomeModal, setIncomeModal] = useState(false)
+    const openAddIncomeModal = (transactionType: TransactionType) => {
+        setSelectedIncomeCost({ ...selectedIncomeCost, transactionType })
+        setIncomeModal(true)
+    }
+    const closeIncomeModal = () => {
+        setSelectedIncomeCost(new EstimatedProfitLossItem())
+        setIncomeModal(false)
+    }
 
+    const setQuantity = (quantity: number) => {
+        setSelectedIncomeCost(
+            {
+                ...selectedIncomeCost,
+                quantity: quantity,
+                totalAmount: selectedIncomeCost?.perUnitCost ? selectedIncomeCost?.perUnitCost * quantity : 0,
+                convertedIDR: selectedIncomeCost?.kursType === KursType.USD ?
+                    selectedIncomeCost?.perUnitCost * quantity * mutatedData.bookingConfirmationProfitloss?.kursRate :
+                    selectedIncomeCost?.perUnitCost * quantity,
+                convertedUSD: selectedIncomeCost?.kursType === KursType.IDR ?
+                    selectedIncomeCost?.perUnitCost * quantity / mutatedData.bookingConfirmationProfitloss?.kursRate :
+                    selectedIncomeCost?.perUnitCost * quantity,
+            }
+        )
+    }
+    const setUnitCost = (quantityCost: number) => {
+        setSelectedIncomeCost(
+            {
+                ...selectedIncomeCost,
+                perUnitCost: quantityCost,
+                totalAmount: selectedIncomeCost?.quantity ? selectedIncomeCost?.quantity * quantityCost : 0,
+                convertedIDR: selectedIncomeCost?.kursType === KursType.USD ?
+                    selectedIncomeCost?.quantity * quantityCost * mutatedData.bookingConfirmationProfitloss?.kursRate :
+                    selectedIncomeCost?.quantity * quantityCost,
+                convertedUSD: selectedIncomeCost?.kursType === KursType.IDR ?
+                    selectedIncomeCost?.quantity * quantityCost / mutatedData.bookingConfirmationProfitloss?.kursRate :
+                    selectedIncomeCost?.quantity * quantityCost,
+            }
+        )
+    }
+    const addItemIncome = () => {
+        if (mutatedData.bookingConfirmationProfitloss?.incomeCost) {
+            setMutatedData({
+                ...mutatedData,
+                bookingConfirmationProfitloss: {
+                    ...mutatedData.bookingConfirmationProfitloss,
+                    incomeCost: mutatedData.bookingConfirmationProfitloss?.incomeCost.some(item => item.id === selectedIncomeCost.id)
+                        ? mutatedData.bookingConfirmationProfitloss?.incomeCost.map(item =>
+                            item.id === selectedIncomeCost.id ? selectedIncomeCost : item
+                        )
+                        : [...mutatedData.bookingConfirmationProfitloss?.incomeCost, selectedIncomeCost]
+                }
+            })
+        } else {
+            setMutatedData({
+                ...mutatedData,
+                bookingConfirmationProfitloss: {
+                    ...mutatedData.bookingConfirmationProfitloss,
+                    incomeCost: [
+                        selectedIncomeCost
+                    ]
+                }
+            })
+        }
+        closeIncomeModal()
+    }
+    const setIncomeRowSelection = (incomeCost: EstimatedProfitLossItem) => {
+        if (incomeCost) {
+            setSelectedIncomeCost({ ...incomeCost })
+        }
+    };
+    const removeIncomeData = () => {
+        setMutatedData({
+            ...mutatedData,
+            bookingConfirmationProfitloss: {
+                ...mutatedData.bookingConfirmationProfitloss,
+                incomeCost: mutatedData.bookingConfirmationProfitloss?.incomeCost.filter(item => item.id !== selectedIncomeCost.id)
+            }
+        })
+        closeIncomeModal()
+    }
+    const margin = useMemo(() => {
+        if (mutatedData.bookingConfirmationProfitloss?.incomeCost && mutatedData.bookingConfirmationProfitloss?.incomeCost.length > 0) {
+            return mutatedData.bookingConfirmationProfitloss?.incomeCost?.reduce(
+                (prev: number, curr: EstimatedProfitLossItem) => {
+                    return curr.transactionType === TransactionType.INCOME && !curr.costToCost ? prev + (curr.convertedUSD || 0) : prev;
+                }, 0
+            );
+        }
+        return 0;
+    }, [mutatedData]);
+    const cost = useMemo(() => {
+        if (mutatedData.bookingConfirmationProfitloss?.incomeCost && mutatedData.bookingConfirmationProfitloss?.incomeCost.length > 0) {
+            return mutatedData.bookingConfirmationProfitloss?.incomeCost?.reduce(
+                (prev: number, curr: EstimatedProfitLossItem) => {
+                    return curr.transactionType === TransactionType.COST && !curr.costToCost ? prev + (curr.convertedUSD || 0) : prev;
+                }, 0
+            );
+        }
+        return 0;
+    }, [mutatedData])
+    const profit = useMemo(() => {
+        return margin - cost
+    }, [margin, cost])
+
+    const setBuyingRate = (value: string) => {
+        let buyingRate: number | string = value
+        let kursRate: number | string = mutatedData.bookingConfirmationProfitloss?.kursRate
+        if (value === '') {
+            kursRate = parseFloat(kursData?.value)
+        }
+        if (value !== "") {
+            buyingRate = parseInt(value)
+
+            if (mutatedData.bookingConfirmationProfitloss?.sellingRate) {
+                kursRate = (buyingRate + parseInt(mutatedData.bookingConfirmationProfitloss?.sellingRate.toString())) / 2
+            }
+        }
+
+        setMutatedData({
+            ...mutatedData,
+            bookingConfirmationProfitloss: {
+                ...mutatedData.bookingConfirmationProfitloss,
+                buyingRate,
+                kursRate
+            }
+        })
+    }
+    const setSellingRate = (value: string) => {
+        let sellingRate: number | string = value
+        let kursRate: number | string = mutatedData.bookingConfirmationProfitloss?.kursRate
+        if (value === '') {
+            kursRate = parseFloat(kursData?.value)
+        }
+        if (value !== "") {
+            sellingRate = parseInt(value)
+
+            if (mutatedData.bookingConfirmationProfitloss?.buyingRate) {
+                kursRate = (sellingRate + parseInt(mutatedData.bookingConfirmationProfitloss?.buyingRate.toString())) / 2
+            }
+        }
+
+        setMutatedData({
+            ...mutatedData,
+            bookingConfirmationProfitloss: {
+                ...mutatedData.bookingConfirmationProfitloss,
+                sellingRate,
+                kursRate
+            }
+        })
+    }
+
+    const handleSaveClicked = () => {
+        const updatedData = {
+            ...mutatedData,
+            bookingConfirmationProfitloss: {
+                ...mutatedData.bookingConfirmationProfitloss,
+                marginRatioProfit: (profit / margin) * 100 || 0,
+                marginRatioCost: (cost / margin) * 100 || 0,
+
+                totalIncomeIDR: mutatedData.bookingConfirmationProfitloss?.incomeCost?.reduce((prev: number, curr: EstimatedProfitLossItem) => {
+                    return curr.transactionType === TransactionType.INCOME && !curr.costToCost ? prev + (curr.convertedIDR || 0) : prev;
+                }, 0) || 0,
+
+                totalCostIDR: mutatedData.bookingConfirmationProfitloss?.incomeCost?.reduce((prev: number, curr: EstimatedProfitLossItem) => {
+                    return curr.transactionType === TransactionType.COST && !curr.costToCost ? prev + (curr.convertedIDR || 0) : prev;
+                }, 0) || 0,
+
+                totalIncomeUSD: mutatedData.bookingConfirmationProfitloss?.incomeCost?.reduce((prev: number, curr: EstimatedProfitLossItem) => {
+                    return curr.transactionType === TransactionType.INCOME && !curr.costToCost ? prev + (curr.convertedUSD || 0) : prev;
+                }, 0) || 0,
+
+                totalCostUSD: mutatedData.bookingConfirmationProfitloss?.incomeCost?.reduce((prev: number, curr: EstimatedProfitLossItem) => {
+                    return curr.transactionType === TransactionType.COST && !curr.costToCost ? prev + (curr.convertedUSD || 0) : prev;
+                }, 0) || 0,
+
+                totalIDR: mutatedData.bookingConfirmationProfitloss?.incomeCost?.reduce((prev: number, curr: EstimatedProfitLossItem) => {
+                    return curr.transactionType === TransactionType.INCOME && !curr.costToCost ? prev + (curr.convertedIDR || 0) : prev;
+                }, 0) || 0 - mutatedData.bookingConfirmationProfitloss?.incomeCost?.reduce((prev: number, curr: EstimatedProfitLossItem) => {
+                    return curr.transactionType === TransactionType.COST && !curr.costToCost ? prev + (curr.convertedIDR || 0) : prev;
+                }, 0),
+
+                totalUSD: mutatedData.bookingConfirmationProfitloss?.incomeCost?.reduce((prev: number, curr: EstimatedProfitLossItem) => {
+                    return curr.transactionType === TransactionType.INCOME && !curr.costToCost ? prev + (curr.convertedUSD || 0) : prev;
+                }, 0) || 0 - mutatedData.bookingConfirmationProfitloss?.incomeCost?.reduce((prev: number, curr: EstimatedProfitLossItem) => {
+                    return curr.transactionType === TransactionType.COST && !curr.costToCost ? prev + (curr.convertedUSD || 0) : prev;
+                }, 0)
+            }
+        };
+        setMutatedData(updatedData);
+        save(updatedData);
+    }
     return (
         <Dialog open={open} onOpenChange={close}>
             <DialogContent className="min-w-[100vw] max-h-[95vh] overflow-y-auto pt-0">
@@ -315,7 +681,7 @@ function ModalCreate({ open, save, close, data }: modal) {
                     <DialogTitle>Booking Confirmation - Detail</DialogTitle>
                     <DialogDescription className="mt-2">
                         <Button
-                            onClick={() => save(mutatedData)}
+                            onClick={handleSaveClicked}
                             variant={"ghost"}
                             size={"sm"}
                             type="submit"
@@ -384,7 +750,7 @@ function ModalCreate({ open, save, close, data }: modal) {
                                 id="int-name"
                                 className="col-span-3"
                                 disabled
-                                value={mutatedData.id}
+                                value={mutatedData.reference}
                             />
                         </div>
                         <div className="grid grid-cols-4 gap-4 items-center">
@@ -405,11 +771,12 @@ function ModalCreate({ open, save, close, data }: modal) {
                                 Job Type
                             </Label>
                             <Select
-                                value={selectedJob?.jobCode}
+                                value={mutatedData?.job?.jobCode}
                                 onValueChange={(value) =>
-                                    setSelectedJob(
-                                        jobsData.find((item) => item.jobCode === value)
-                                    )
+                                    setMutatedData({
+                                        ...mutatedData,
+                                        job: jobsData.find((job: DataJob) => job.jobCode === value),
+                                    })
                                 }
                             >
                                 <SelectTrigger className="w-[180px]">
@@ -433,11 +800,12 @@ function ModalCreate({ open, save, close, data }: modal) {
                                 Principle By
                             </Label>
                             <Select
-                                value={selectedPrinciple?.code}
+                                value={mutatedData?.principle?.id}
                                 onValueChange={(value) =>
-                                    setSelectedPrinciple(
-                                        principlesData.find((item) => item.code === value)
-                                    )
+                                    setMutatedData({
+                                        ...mutatedData,
+                                        principle: principlesData.find((principle: DataPrinciples) => principle.id === value),
+                                    })
                                 }
                             >
                                 <SelectTrigger className="w-[180px]">
@@ -447,7 +815,7 @@ function ModalCreate({ open, save, close, data }: modal) {
                                     {principlesData.map(
                                         (principle: DataPrinciples, index: number) => {
                                             return (
-                                                <SelectItem key={index} value={principle.code}>
+                                                <SelectItem key={index} value={principle.id}>
                                                     {principle.name}
                                                 </SelectItem>
                                             );
@@ -463,7 +831,7 @@ function ModalCreate({ open, save, close, data }: modal) {
                             <Input
                                 id="initial-company"
                                 className="col-span-3"
-                                value={mutatedData.id}
+                                value={mutatedData.refShipper}
                                 disabled
                             />
                         </div>
@@ -611,7 +979,7 @@ function ModalCreate({ open, save, close, data }: modal) {
                                     <Input
                                         id="initial-company"
                                         className="col-span-3"
-                                        value={mutatedData.bookingParty?.contactAddress?.[0].address}
+                                        value={mutatedData.bookingParty?.contactAddress?.[0].address || mutatedData.bookingPartyAddress}
                                         disabled
                                     />
                                 </div>
@@ -749,7 +1117,7 @@ function ModalCreate({ open, save, close, data }: modal) {
                                     <Input
                                         id="marketing_name"
                                         className="col-span-3"
-                                        value={mutatedData.marketing?.name}
+                                        value={mutatedData.marketing?.name || mutatedData.marketingUser?.name}
                                     />
                                     <ModalTable
                                         title="List Marketing"
@@ -800,7 +1168,7 @@ function ModalCreate({ open, save, close, data }: modal) {
                                     id="shipper_address"
                                     className="col-span-3"
                                     disabled
-                                    value={mutatedData.shipper?.contactAddress?.[0].address}
+                                    value={mutatedData.shipper?.contactAddress?.[0].address || mutatedData.shipperAddress}
                                 />
                             </div>
                         </div>
@@ -838,7 +1206,7 @@ function ModalCreate({ open, save, close, data }: modal) {
                                 <Input
                                     id="initial-company"
                                     className="col-span-3"
-                                    value={mutatedData.consignee?.contactAddress?.[0].address}
+                                    value={mutatedData.consignee?.contactAddress?.[0].address || mutatedData.consigneeAddress}
                                     disabled
                                 />
                             </div>
@@ -851,7 +1219,19 @@ function ModalCreate({ open, save, close, data }: modal) {
                             <TabsList>
                                 <TabsTrigger value="details">Details</TabsTrigger>
                                 <TabsTrigger value="cargo">Cargo</TabsTrigger>
-                                <TabsTrigger value="estimated">
+                                <TabsTrigger value="estimated"
+                                    onClick={
+                                        () => {
+                                            setMutatedData(prevData => ({
+                                                ...prevData,
+                                                bookingConfirmationProfitloss: {
+                                                    ...prevData.bookingConfirmationProfitloss,
+                                                    kursRate: parseFloat(kursData?.value)
+                                                }
+                                            }));
+                                        }
+                                    }
+                                >
                                     Estimated Profit Loss
                                 </TabsTrigger>
                             </TabsList>
@@ -869,12 +1249,12 @@ function ModalCreate({ open, save, close, data }: modal) {
                                                 value={mutatedData.bookingConfirmationDetail?.receipt?.internationalCode}
                                             />
                                             <ModalTable
-                                                title="List Consignee"
+                                                title="List City"
                                                 loading={false}
                                                 trigger={":"}
                                                 open={placeReceiptModal}
                                                 onOpenChange={setPlaceReceiptModal}
-                                                columnDefs={contactColumn}
+                                                columnDefs={cityColumn}
                                                 rowData={citiesData}
                                                 dataOnly
                                                 setRowSelection={setPlaceReceiptSelected}
@@ -900,12 +1280,12 @@ function ModalCreate({ open, save, close, data }: modal) {
                                                 value={mutatedData.bookingConfirmationDetail?.delivery?.internationalCode}
                                             />
                                             <ModalTable
-                                                title="List Consignee"
+                                                title="List City"
                                                 loading={false}
                                                 trigger={":"}
                                                 open={placeDeliveryModal}
                                                 onOpenChange={setPlaceDeliveryModal}
-                                                columnDefs={contactColumn}
+                                                columnDefs={cityColumn}
                                                 rowData={citiesData}
                                                 dataOnly
                                                 setRowSelection={setPlaceDeliverySelected}
@@ -928,14 +1308,15 @@ function ModalCreate({ open, save, close, data }: modal) {
                                                 id="port_loading_code"
                                                 className="w-16"
                                                 disabled
+                                                value={mutatedData.bookingConfirmationDetail?.portLoading?.code}
                                             />
                                             <ModalTable
-                                                title="List Consignee"
+                                                title="List Port"
                                                 loading={false}
                                                 trigger={":"}
                                                 open={portLoadingModal}
                                                 onOpenChange={setPortLoadingModal}
-                                                columnDefs={contactColumn}
+                                                columnDefs={portColumn}
                                                 rowData={portsData}
                                                 dataOnly
                                                 setRowSelection={setPortLoadingSelected}
@@ -944,6 +1325,7 @@ function ModalCreate({ open, save, close, data }: modal) {
                                                 id="port_loading_name"
                                                 className="flex-1"
                                                 disabled
+                                                value={mutatedData.bookingConfirmationDetail?.portLoading?.portName}
                                             />
                                         </div>
                                     </div>
@@ -953,24 +1335,19 @@ function ModalCreate({ open, save, close, data }: modal) {
                                             Port of Discharge
                                         </Label>
                                         <div className="col-span-3 flex gap-2">
-                                            <Input id="continent_code" className="w-16" disabled />
-                                            <Dialog>
-                                                <DialogTrigger>
-                                                    <Button variant={"outline"}>:</Button>
-                                                </DialogTrigger>
-                                                <DialogContent>
-                                                    <div className="mb-2 flex items-center justify-between">
-                                                        <h1 className="text-2xl font-bold">Country</h1>
-                                                    </div>
-                                                    {/* <Table
-                                                    rowData={citiesData}
-                                                    columnDefs={columnDefs}
-                                                    dataOnly
-                                                    setRowSelection={setCitySelected}
-                                                /> */}
-                                                </DialogContent>
-                                            </Dialog>
-                                            <Input id="continent_name" className="flex-1" disabled />
+                                            <Input id="continent_code" className="w-16" disabled value={mutatedData.bookingConfirmationDetail?.portDischarge?.code} />
+                                            <ModalTable
+                                                title="List Port"
+                                                loading={false}
+                                                trigger={":"}
+                                                open={portDischargeModal}
+                                                onOpenChange={setPortDischargeModal}
+                                                columnDefs={portColumn}
+                                                rowData={portsData}
+                                                dataOnly
+                                                setRowSelection={setPortDischargeSelected}
+                                            />
+                                            <Input id="continent_name" className="flex-1" disabled value={mutatedData.bookingConfirmationDetail?.portDischarge?.portName} />
                                         </div>
                                     </div>
 
@@ -979,23 +1356,19 @@ function ModalCreate({ open, save, close, data }: modal) {
                                             Airport Departure
                                         </Label>
                                         <div className="col-span-3 flex gap-2">
-                                            <Input id="continent_code" className="w-16" disabled />
-                                            <Dialog>
-                                                <DialogTrigger>
-                                                    <Button variant={"outline"}>:</Button>
-                                                </DialogTrigger>
-                                                <DialogContent>
-                                                    <div className="mb-2 flex items-center justify-between">
-                                                        <h1 className="text-2xl font-bold">List Airport</h1>
-                                                    </div>
-                                                    <Table
-                                                        columnDefs={airportColumn}
-                                                        dataOnly
-                                                        loading={false}
-                                                    />
-                                                </DialogContent>
-                                            </Dialog>
-                                            <Input id="continent_name" className="flex-1" disabled />
+                                            <Input id="airport_departure_code" className="w-16" disabled value={mutatedData.bookingConfirmationDetail?.airportDeparture?.airportCode} />
+                                            <ModalTable
+                                                title="List Airport"
+                                                loading={false}
+                                                trigger={":"}
+                                                open={airportDepartureModal}
+                                                onOpenChange={setAirportDepartureModal}
+                                                columnDefs={airportColumn}
+                                                rowData={airportsData}
+                                                dataOnly
+                                                setRowSelection={setAirportDepartureSelected}
+                                            />
+                                            <Input id="airport_departure_name" className="flex-1" disabled value={mutatedData.bookingConfirmationDetail?.airportDeparture?.airportName} />
                                         </div>
                                     </div>
 
@@ -1004,24 +1377,19 @@ function ModalCreate({ open, save, close, data }: modal) {
                                             Airport Destination
                                         </Label>
                                         <div className="col-span-3 flex gap-2">
-                                            <Input id="continent_code" className="w-16" disabled />
-                                            <Dialog>
-                                                <DialogTrigger>
-                                                    <Button variant={"outline"}>:</Button>
-                                                </DialogTrigger>
-                                                <DialogContent>
-                                                    <div className="mb-2 flex items-center justify-between">
-                                                        <h1 className="text-2xl font-bold">Country</h1>
-                                                    </div>
-                                                    {/* <Table
-                                                    rowData={citiesData}
-                                                    columnDefs={columnDefs}
-                                                    dataOnly
-                                                    setRowSelection={setCitySelected}
-                                                /> */}
-                                                </DialogContent>
-                                            </Dialog>
-                                            <Input id="continent_name" className="flex-1" disabled />
+                                            <Input id="airport_destination_code" className="w-16" disabled value={mutatedData.bookingConfirmationDetail?.airportDestination?.airportCode} />
+                                            <ModalTable
+                                                title="List Airport"
+                                                loading={false}
+                                                trigger={":"}
+                                                open={airportDestinationModal}
+                                                onOpenChange={setAirportDestinationModal}
+                                                columnDefs={airportColumn}
+                                                rowData={airportsData}
+                                                dataOnly
+                                                setRowSelection={setAirportDestinationSelected}
+                                            />
+                                            <Input id="airport_destination_name" className="flex-1" disabled value={mutatedData.bookingConfirmationDetail?.airportDestination?.airportName} />
                                         </div>
                                     </div>
 
@@ -1032,8 +1400,18 @@ function ModalCreate({ open, save, close, data }: modal) {
                                         <Input
                                             id="code"
                                             className="col-span-3"
-                                            disabled
-                                            value={mutatedData.id}
+                                            value={mutatedData.bookingConfirmationDetail?.finalDestination}
+                                            onChange={
+                                                (e) => {
+                                                    setMutatedData({
+                                                        ...mutatedData,
+                                                        bookingConfirmationDetail: {
+                                                            ...mutatedData.bookingConfirmationDetail,
+                                                            finalDestination: e.target.value,
+                                                        }
+                                                    })
+                                                }
+                                            }
                                         />
                                     </div>
                                 </div>
@@ -1049,8 +1427,18 @@ function ModalCreate({ open, save, close, data }: modal) {
                                             <Input
                                                 id="code"
                                                 className="col-span-3"
-                                                disabled
-                                                value={mutatedData.id}
+                                                value={mutatedData.bookingConfirmationDetail?.estimateTimeDelivery}
+                                                onChange={
+                                                    (e) => {
+                                                        setMutatedData({
+                                                            ...mutatedData,
+                                                            bookingConfirmationDetail: {
+                                                                ...mutatedData.bookingConfirmationDetail,
+                                                                estimateTimeDelivery: e.target.value,
+                                                            }
+                                                        })
+                                                    }
+                                                }
                                             />
                                         </div>
 
@@ -1061,37 +1449,43 @@ function ModalCreate({ open, save, close, data }: modal) {
                                             <Input
                                                 id="code"
                                                 className="col-span-3"
-                                                disabled
-                                                value={mutatedData.id}
+                                                value={mutatedData.bookingConfirmationDetail?.estimateTimeArrival}
+                                                onChange={
+                                                    (e) => {
+                                                        setMutatedData({
+                                                            ...mutatedData,
+                                                            bookingConfirmationDetail: {
+                                                                ...mutatedData.bookingConfirmationDetail,
+                                                                estimateTimeArrival: e.target.value,
+                                                            }
+                                                        })
+                                                    }}
                                             />
                                         </div>
 
                                         <div className="grid grid-cols-4 gap-4 items-center">
-                                            <Label htmlFor="city" className="text-right">
+                                            <Label htmlFor="agent" className="text-right">
                                                 Agent Name
                                             </Label>
                                             <div className="col-span-3 flex gap-2">
-                                                <Input id="continent_code" className="w-16" disabled />
-                                                <Dialog>
-                                                    <DialogTrigger>
-                                                        <Button variant={"outline"}>:</Button>
-                                                    </DialogTrigger>
-                                                    <DialogContent>
-                                                        <div className="mb-2 flex items-center justify-between">
-                                                            <h1 className="text-2xl font-bold">Country</h1>
-                                                        </div>
-                                                        {/* <Table
-                                                    rowData={citiesData}
-                                                    columnDefs={columnDefs}
+                                                <Input id="agent_code" className="w-16" disabled
+                                                    value={mutatedData.bookingConfirmationDetail?.agent?.id} />
+                                                <ModalTable
+                                                    title="List Agent"
+                                                    loading={false}
+                                                    trigger={":"}
+                                                    open={agentModal}
+                                                    onOpenChange={setAgentModal}
+                                                    columnDefs={contactColumn}
+                                                    rowData={agentsData}
                                                     dataOnly
-                                                    setRowSelection={setCitySelected}
-                                                /> */}
-                                                    </DialogContent>
-                                                </Dialog>
+                                                    setRowSelection={setAgentSelected}
+                                                />
                                                 <Input
-                                                    id="continent_name"
+                                                    id="agent_name"
                                                     className="flex-1"
                                                     disabled
+                                                    value={mutatedData.bookingConfirmationDetail?.agent?.name}
                                                 />
                                             </div>
                                         </div>
@@ -1101,27 +1495,24 @@ function ModalCreate({ open, save, close, data }: modal) {
                                                 EMKL Name
                                             </Label>
                                             <div className="col-span-3 flex gap-2">
-                                                <Input id="continent_code" className="w-16" disabled />
-                                                <Dialog>
-                                                    <DialogTrigger>
-                                                        <Button variant={"outline"}>:</Button>
-                                                    </DialogTrigger>
-                                                    <DialogContent>
-                                                        <div className="mb-2 flex items-center justify-between">
-                                                            <h1 className="text-2xl font-bold">Country</h1>
-                                                        </div>
-                                                        {/* <Table
-                                                    rowData={citiesData}
-                                                    columnDefs={columnDefs}
+                                                <Input id="emkl_code" className="w-16" disabled
+                                                    value={mutatedData.bookingConfirmationDetail?.emkl?.id} />
+                                                <ModalTable
+                                                    title="List EMKL"
+                                                    loading={false}
+                                                    trigger={":"}
+                                                    open={emklModal}
+                                                    onOpenChange={setEmklModal}
+                                                    columnDefs={contactColumn}
+                                                    rowData={emklsData}
                                                     dataOnly
-                                                    setRowSelection={setCitySelected}
-                                                /> */}
-                                                    </DialogContent>
-                                                </Dialog>
+                                                    setRowSelection={setEmklSelected}
+                                                />
                                                 <Input
-                                                    id="continent_name"
+                                                    id="emkl_name"
                                                     className="flex-1"
                                                     disabled
+                                                    value={mutatedData.bookingConfirmationDetail?.emkl?.name}
                                                 />
                                             </div>
                                         </div>
@@ -1131,27 +1522,24 @@ function ModalCreate({ open, save, close, data }: modal) {
                                                 Depo Name
                                             </Label>
                                             <div className="col-span-3 flex gap-2">
-                                                <Input id="continent_code" className="w-16" disabled />
-                                                <Dialog>
-                                                    <DialogTrigger>
-                                                        <Button variant={"outline"}>:</Button>
-                                                    </DialogTrigger>
-                                                    <DialogContent>
-                                                        <div className="mb-2 flex items-center justify-between">
-                                                            <h1 className="text-2xl font-bold">Country</h1>
-                                                        </div>
-                                                        {/* <Table
-                                                    rowData={citiesData}
-                                                    columnDefs={columnDefs}
+                                                <Input id="depo_code" className="w-16" disabled
+                                                    value={mutatedData.bookingConfirmationDetail?.depo?.id} />
+                                                <ModalTable
+                                                    title="List Depo"
+                                                    loading={false}
+                                                    trigger={":"}
+                                                    open={depoModal}
+                                                    onOpenChange={setDepoModal}
+                                                    columnDefs={contactColumn}
+                                                    rowData={depoData}
                                                     dataOnly
-                                                    setRowSelection={setCitySelected}
-                                                /> */}
-                                                    </DialogContent>
-                                                </Dialog>
+                                                    setRowSelection={setDepoSelected}
+                                                />
                                                 <Input
-                                                    id="continent_name"
+                                                    id="depo_name"
                                                     className="flex-1"
                                                     disabled
+                                                    value={mutatedData.bookingConfirmationDetail?.depo?.name}
                                                 />
                                             </div>
                                         </div>
@@ -1161,27 +1549,24 @@ function ModalCreate({ open, save, close, data }: modal) {
                                                 Carrier Name
                                             </Label>
                                             <div className="col-span-3 flex gap-2">
-                                                <Input id="continent_code" className="w-16" disabled />
-                                                <Dialog>
-                                                    <DialogTrigger>
-                                                        <Button variant={"outline"}>:</Button>
-                                                    </DialogTrigger>
-                                                    <DialogContent>
-                                                        <div className="mb-2 flex items-center justify-between">
-                                                            <h1 className="text-2xl font-bold">Country</h1>
-                                                        </div>
-                                                        {/* <Table
-                                                    rowData={citiesData}
-                                                    columnDefs={columnDefs}
+                                                <Input id="carrier_code" className="w-16" disabled
+                                                    value={mutatedData.bookingConfirmationDetail?.carrier?.id} />
+                                                <ModalTable
+                                                    title="List Carrier"
+                                                    loading={false}
+                                                    trigger={":"}
+                                                    open={carrierModal}
+                                                    onOpenChange={setCarrierModal}
+                                                    columnDefs={contactColumn}
+                                                    rowData={carriersData}
                                                     dataOnly
-                                                    setRowSelection={setCitySelected}
-                                                /> */}
-                                                    </DialogContent>
-                                                </Dialog>
+                                                    setRowSelection={setCarrierSelected}
+                                                />
                                                 <Input
-                                                    id="continent_name"
+                                                    id="carrier_name"
                                                     className="flex-1"
                                                     disabled
+                                                    value={mutatedData.bookingConfirmationDetail?.carrier?.name}
                                                 />
                                             </div>
                                         </div>
@@ -1193,32 +1578,39 @@ function ModalCreate({ open, save, close, data }: modal) {
                                             <RadioGroup
                                                 defaultValue="option-one"
                                                 className="col-span-3 grid grid-cols-3 gap-x-4 gap-y-3 p-2 border"
+                                                value={mutatedData.bookingConfirmationDetail?.serviceType}
+                                                onValueChange={(e) => setMutatedData({
+                                                    ...mutatedData, bookingConfirmationDetail: {
+                                                        ...mutatedData.bookingConfirmationDetail,
+                                                        serviceType: e
+                                                    }
+                                                })}
                                             >
                                                 <div className="flex items-center space-x-2">
-                                                    <RadioGroupItem value="option-one" id="option-one" />
+                                                    <RadioGroupItem value="CY-CY" id="option-one" />
                                                     <Label htmlFor="option-one">CY-CY</Label>
                                                 </div>
                                                 <div className="flex items-center space-x-2">
-                                                    <RadioGroupItem value="option-two" id="option-two" />
+                                                    <RadioGroupItem value="CY-DOOR" id="option-two" />
                                                     <Label htmlFor="option-two">CY-DOOR</Label>
                                                 </div>
                                                 <div className="flex items-center space-x-2">
                                                     <RadioGroupItem
-                                                        value="option-three"
+                                                        value="DOOR-CY"
                                                         id="option-three"
                                                     />
                                                     <Label htmlFor="option-three">DOOR-CY</Label>
                                                 </div>
                                                 <div className="flex items-center space-x-2">
                                                     <RadioGroupItem
-                                                        value="option-four"
+                                                        value="DOOR-DOOR"
                                                         id="option-four"
                                                     />
                                                     <Label htmlFor="option-four">DOOR-DOOR</Label>
                                                 </div>
                                                 <div className="flex items-center space-x-2">
                                                     <RadioGroupItem
-                                                        value="option-five"
+                                                        value="None"
                                                         id="option-five"
                                                     />
                                                     <Label htmlFor="option-five">None</Label>
@@ -1233,13 +1625,20 @@ function ModalCreate({ open, save, close, data }: modal) {
                                             <RadioGroup
                                                 defaultValue="option-one"
                                                 className="col-span-3 flex gap-x-4 gap-y-3"
+                                                value={mutatedData.bookingConfirmationDetail?.freight}
+                                                onValueChange={(e) => setMutatedData({
+                                                    ...mutatedData, bookingConfirmationDetail: {
+                                                        ...mutatedData.bookingConfirmationDetail,
+                                                        freight: e
+                                                    }
+                                                })}
                                             >
                                                 <div className="flex items-center space-x-2">
-                                                    <RadioGroupItem value="option-one" id="option-one" />
+                                                    <RadioGroupItem value="Collect" id="option-one" />
                                                     <Label htmlFor="option-one">Collect</Label>
                                                 </div>
                                                 <div className="flex items-center space-x-2">
-                                                    <RadioGroupItem value="option-two" id="option-two" />
+                                                    <RadioGroupItem value="Prepaid" id="option-two" />
                                                     <Label htmlFor="option-two">Prepaid</Label>
                                                 </div>
                                             </RadioGroup>
@@ -1252,18 +1651,27 @@ function ModalCreate({ open, save, close, data }: modal) {
                                             <RadioGroup
                                                 defaultValue="option-one"
                                                 className="col-span-3 flex gap-x-4 gap-y-3"
+                                                value={mutatedData.bookingConfirmationDetail?.volumeType}
+                                                onValueChange={
+                                                    (e) => setMutatedData({
+                                                        ...mutatedData, bookingConfirmationDetail: {
+                                                            ...mutatedData.bookingConfirmationDetail,
+                                                            volumeType: e
+                                                        }
+                                                    })
+                                                }
                                             >
                                                 <div className="flex items-center space-x-2">
-                                                    <RadioGroupItem value="option-one" id="option-one" />
+                                                    <RadioGroupItem value="FCL" id="option-one" />
                                                     <Label htmlFor="option-one">FCL</Label>
                                                 </div>
                                                 <div className="flex items-center space-x-2">
-                                                    <RadioGroupItem value="option-two" id="option-two" />
+                                                    <RadioGroupItem value="LCL" id="option-two" />
                                                     <Label htmlFor="option-two">LCL</Label>
                                                 </div>
                                                 <div className="flex items-center space-x-2">
                                                     <RadioGroupItem
-                                                        value="option-three"
+                                                        value="OTHER"
                                                         id="option-three"
                                                     />
                                                     <Label htmlFor="option-three">OTHER</Label>
@@ -1272,67 +1680,97 @@ function ModalCreate({ open, save, close, data }: modal) {
                                             <div className="col-start-2 col-span-3 flex gap-2 flex-wrap p-2 border">
                                                 <div className="flex gap-x-2 items-center">
                                                     <Input
-                                                        id="code"
+                                                        id="lengthValue"
                                                         className="w-16"
-                                                        disabled
-                                                        value={mutatedData.id}
+                                                        value={mutatedData.bookingConfirmationDetail?.lengthValue}
+                                                        onChange={(e) => setMutatedData({
+                                                            ...mutatedData, bookingConfirmationDetail: {
+                                                                ...mutatedData.bookingConfirmationDetail,
+                                                                lengthValue: parseInt(e.target.value)
+                                                            }
+                                                        })}
                                                     />
-                                                    <Label htmlFor="code" className="text-right">
+                                                    <Label htmlFor="lengthValue" className="text-right">
                                                         x 20
                                                     </Label>
                                                 </div>
                                                 <div className="flex gap-x-2 items-center">
                                                     <Input
-                                                        id="code"
+                                                        id="widthValue"
                                                         className="w-16"
-                                                        disabled
-                                                        value={mutatedData.id}
+                                                        value={mutatedData.bookingConfirmationDetail?.widthValue}
+                                                        onChange={(e) => setMutatedData({
+                                                            ...mutatedData, bookingConfirmationDetail: {
+                                                                ...mutatedData.bookingConfirmationDetail,
+                                                                widthValue: parseInt(e.target.value)
+                                                            }
+                                                        })}
                                                     />
-                                                    <Label htmlFor="code" className="text-right">
+                                                    <Label htmlFor="widthValue" className="text-right">
                                                         x 40
                                                     </Label>
                                                 </div>
                                                 <div className="flex gap-x-2 items-center">
                                                     <Input
-                                                        id="code"
+                                                        id="heightValue"
                                                         className="w-16"
-                                                        disabled
-                                                        value={mutatedData.id}
+                                                        value={mutatedData.bookingConfirmationDetail?.heightValue}
+                                                        onChange={(e) => setMutatedData({
+                                                            ...mutatedData, bookingConfirmationDetail: {
+                                                                ...mutatedData.bookingConfirmationDetail,
+                                                                heightValue: parseInt(e.target.value)
+                                                            }
+                                                        })}
                                                     />
-                                                    <Label htmlFor="code" className="text-right">
+                                                    <Label htmlFor="heightValue" className="text-right">
                                                         x HC
                                                     </Label>
                                                 </div>
                                                 <div className="flex gap-x-2 items-center">
                                                     <Input
-                                                        id="code"
+                                                        id="cbmValue"
                                                         className="w-20"
-                                                        disabled
-                                                        value={mutatedData.id}
+                                                        value={mutatedData.bookingConfirmationDetail?.cbmValue}
+                                                        onChange={(e) => setMutatedData({
+                                                            ...mutatedData, bookingConfirmationDetail: {
+                                                                ...mutatedData.bookingConfirmationDetail,
+                                                                cbmValue: parseInt(e.target.value)
+                                                            }
+                                                        })}
                                                     />
-                                                    <Label htmlFor="code" className="text-right">
+                                                    <Label htmlFor="cbmValue" className="text-right">
                                                         x CBM
                                                     </Label>
                                                 </div>
                                                 <div className="flex gap-x-2 items-center">
                                                     <Input
-                                                        id="code"
+                                                        id="kgsValue"
                                                         className="w-20"
-                                                        disabled
-                                                        value={mutatedData.id}
+                                                        value={mutatedData.bookingConfirmationDetail?.kgsValue}
+                                                        onChange={(e) => setMutatedData({
+                                                            ...mutatedData, bookingConfirmationDetail: {
+                                                                ...mutatedData.bookingConfirmationDetail,
+                                                                kgsValue: parseInt(e.target.value)
+                                                            }
+                                                        })}
                                                     />
-                                                    <Label htmlFor="code" className="text-right">
+                                                    <Label htmlFor="kgsValue" className="text-right">
                                                         x KGS
                                                     </Label>
                                                 </div>
                                                 <div className="flex gap-x-2 items-center">
                                                     <Input
-                                                        id="code"
+                                                        id="collieValue"
                                                         className="w-20"
-                                                        disabled
-                                                        value={mutatedData.id}
+                                                        value={mutatedData.bookingConfirmationDetail?.collieValue}
+                                                        onChange={(e) => setMutatedData({
+                                                            ...mutatedData, bookingConfirmationDetail: {
+                                                                ...mutatedData.bookingConfirmationDetail,
+                                                                collieValue: parseInt(e.target.value)
+                                                            }
+                                                        })}
                                                     />
-                                                    <Label htmlFor="code" className="text-right">
+                                                    <Label htmlFor="collieValue" className="text-right">
                                                         x Collie
                                                     </Label>
                                                 </div>
@@ -1342,22 +1780,33 @@ function ModalCreate({ open, save, close, data }: modal) {
                                             <Label htmlFor="initial-company" className="text-right">
                                                 Container Type
                                             </Label>
-                                            <Select>
+                                            <Select
+                                                value={mutatedData?.bookingConfirmationDetail?.containerType}
+                                                onValueChange={(value) =>
+                                                    setMutatedData({
+                                                        ...mutatedData, bookingConfirmationDetail: {
+                                                            ...mutatedData.bookingConfirmationDetail,
+                                                            containerType: value
+                                                        }
+                                                    })
+                                                }
+                                            >
                                                 <SelectTrigger className="w-[180px]">
                                                     <SelectValue placeholder="Container Type" />
                                                 </SelectTrigger>
                                                 <SelectContent>
-                                                    <SelectItem value="light">
+                                                    <SelectItem value="GP - GENERAL PURPOSE">
                                                         GP (GENERAL PURPOSE)
                                                     </SelectItem>
-                                                    <SelectItem value="light">HC (HIGH CUBE)</SelectItem>
-                                                    <SelectItem value="light">FR (FLAT RACK)</SelectItem>
-                                                    <SelectItem value="light">OT (OPEN TOP)</SelectItem>
-                                                    <SelectItem value="light">
+                                                    <SelectItem value="HC - HIGH CUBE">HC (HIGH CUBE)</SelectItem>
+                                                    <SelectItem value="RF - REFER">RF (REFER)</SelectItem>
+                                                    <SelectItem value="FR - FLAT RACK">FR (FLAT RACK)</SelectItem>
+                                                    <SelectItem value="OT - OPEN TOP">OT (OPEN TOP)</SelectItem>
+                                                    <SelectItem value="GOH - GARMENT OF HANGER">
                                                         GOH (GARMENT ON HANGER)
                                                     </SelectItem>
-                                                    <SelectItem value="light">ISO (ISOTANK)</SelectItem>
-                                                    <SelectItem value="light">
+                                                    <SelectItem value="ISO - ISOTANK">ISO (ISOTANK)</SelectItem>
+                                                    <SelectItem value="NOR - NON OPERATING REFERER">
                                                         NOR (NON OPERATING REEFER)
                                                     </SelectItem>
                                                 </SelectContent>
@@ -1373,26 +1822,22 @@ function ModalCreate({ open, save, close, data }: modal) {
                                                 </Label>
                                                 <div className="col-span-3 flex gap-2">
                                                     <Input
-                                                        id="continent_name"
+                                                        id="vessel_name"
                                                         className="flex-1"
                                                         disabled
+                                                        value={mutatedData?.bookingConfirmationDetail?.vessel?.vesselName}
                                                     />
-                                                    <Dialog>
-                                                        <DialogTrigger>
-                                                            <Button variant={"outline"}>:</Button>
-                                                        </DialogTrigger>
-                                                        <DialogContent>
-                                                            <div className="mb-2 flex items-center justify-between">
-                                                                <h1 className="text-2xl font-bold">Country</h1>
-                                                            </div>
-                                                            {/* <Table
-                                                    rowData={citiesData}
-                                                    columnDefs={columnDefs}
-                                                    dataOnly
-                                                    setRowSelection={setCitySelected}
-                                                /> */}
-                                                        </DialogContent>
-                                                    </Dialog>
+                                                    <ModalTable
+                                                        title="List Vessel"
+                                                        loading={false}
+                                                        trigger={":"}
+                                                        open={vesselModal}
+                                                        onOpenChange={setVesselModal}
+                                                        columnDefs={vesselColumn}
+                                                        rowData={vesselsData}
+                                                        dataOnly
+                                                        setRowSelection={setVesselSelected}
+                                                    />
                                                 </div>
                                             </div>
                                             <div className="grid grid-cols-4 gap-4 items-center">
@@ -1401,50 +1846,62 @@ function ModalCreate({ open, save, close, data }: modal) {
                                                 </Label>
                                                 <div className="col-span-3 flex gap-2">
                                                     <Input
-                                                        id="continent_name"
+                                                        id="airline_name"
                                                         className="flex-1"
                                                         disabled
+                                                        value={mutatedData?.bookingConfirmationDetail?.airline?.airlineName}
                                                     />
-                                                    <Dialog>
-                                                        <DialogTrigger>
-                                                            <Button variant={"outline"}>:</Button>
-                                                        </DialogTrigger>
-                                                        <DialogContent>
-                                                            <div className="mb-2 flex items-center justify-between">
-                                                                <h1 className="text-2xl font-bold">Country</h1>
-                                                            </div>
-                                                            {/* <Table
-                                                    rowData={citiesData}
-                                                    columnDefs={columnDefs}
-                                                    dataOnly
-                                                    setRowSelection={setCitySelected}
-                                                /> */}
-                                                        </DialogContent>
-                                                    </Dialog>
+                                                    <ModalTable
+                                                        title="List Airline"
+                                                        loading={false}
+                                                        trigger={":"}
+                                                        open={airlineModal}
+                                                        onOpenChange={setAirlineModal}
+                                                        columnDefs={airlineColumn}
+                                                        rowData={airlinesData}
+                                                        dataOnly
+                                                        setRowSelection={setAirlineSelected}
+                                                    />
                                                 </div>
                                             </div>
                                         </div>
                                         <div className="grid gap-y-2">
                                             <div className="grid grid-cols-4 gap-4 items-center">
-                                                <Label htmlFor="code" className="text-right">
+                                                <Label htmlFor="voyage_no" className="text-right">
                                                     Voyage No
                                                 </Label>
                                                 <Input
-                                                    id="code"
+                                                    id="voyage_no"
                                                     className="col-span-3"
-                                                    disabled
-                                                    value={mutatedData.id}
+                                                    value={mutatedData.bookingConfirmationDetail?.voyageNo}
+                                                    onChange={(e) => {
+                                                        setMutatedData({
+                                                            ...mutatedData,
+                                                            bookingConfirmationDetail: {
+                                                                ...mutatedData.bookingConfirmationDetail,
+                                                                voyageNo: e.target.value
+                                                            }
+                                                        })
+                                                    }}
                                                 />
                                             </div>
                                             <div className="grid grid-cols-4 gap-4 items-center">
-                                                <Label htmlFor="code" className="text-right">
+                                                <Label htmlFor="flight_no" className="text-right">
                                                     Flight No
                                                 </Label>
                                                 <Input
-                                                    id="code"
+                                                    id="flight_no"
                                                     className="col-span-3"
-                                                    disabled
-                                                    value={mutatedData.id}
+                                                    value={mutatedData.bookingConfirmationDetail?.flightNo}
+                                                    onChange={(e) => {
+                                                        setMutatedData({
+                                                            ...mutatedData,
+                                                            bookingConfirmationDetail: {
+                                                                ...mutatedData.bookingConfirmationDetail,
+                                                                flightNo: e.target.value
+                                                            }
+                                                        })
+                                                    }}
                                                 />
                                             </div>
                                         </div>
@@ -1458,26 +1915,52 @@ function ModalCreate({ open, save, close, data }: modal) {
                                             <Input
                                                 id="code"
                                                 className="col-span-3"
-                                                disabled
-                                                value={mutatedData.id}
+                                                value={mutatedData.bookingConfirmationDetail?.stuffingDate}
+                                                onChange={(e) => {
+                                                    setMutatedData({
+                                                        ...mutatedData,
+                                                        bookingConfirmationDetail: {
+                                                            ...mutatedData.bookingConfirmationDetail,
+                                                            stuffingDate: e.target.value
+                                                        }
+                                                    })
+                                                }}
                                             />
                                         </div>
                                         <div className="grid grid-cols-4 gap-4 items-center">
-                                            <Label htmlFor="code" className="text-right">
+                                            <Label htmlFor="stuffing_place" className="text-right">
                                                 Place of Stuffing
                                             </Label>
                                             <Input
-                                                id="code"
+                                                id="stuffing_place"
                                                 className="col-span-3"
-                                                disabled
-                                                value={mutatedData.id}
+                                                value={mutatedData.bookingConfirmationDetail?.stuffingPlace}
+                                                onChange={(e) => {
+                                                    setMutatedData({
+                                                        ...mutatedData,
+                                                        bookingConfirmationDetail: {
+                                                            ...mutatedData.bookingConfirmationDetail,
+                                                            stuffingPlace: e.target.value
+                                                        }
+                                                    })
+                                                }}
                                             />
                                         </div>
                                         <div className="grid grid-cols-4 gap-4 items-center">
-                                            <Label htmlFor="code" className="text-right">
+                                            <Label htmlFor="stuffing_note" className="text-right">
                                                 Stuffing Note
                                             </Label>
-                                            <Textarea className="col-span-3" />
+                                            <Textarea id="stuffing_note" className="col-span-3"
+                                                value={mutatedData.bookingConfirmationDetail?.stuffingNote}
+                                                onChange={(e) => {
+                                                    setMutatedData({
+                                                        ...mutatedData,
+                                                        bookingConfirmationDetail: {
+                                                            ...mutatedData.bookingConfirmationDetail,
+                                                            stuffingNote: e.target.value
+                                                        }
+                                                    })
+                                                }} />
                                         </div>
                                     </div>
                                 </div>
@@ -1491,25 +1974,42 @@ function ModalCreate({ open, save, close, data }: modal) {
                                                 Freight
                                             </Label>
                                             <RadioGroup
-                                                defaultValue="option-one"
                                                 className="col-span-3 flex gap-x-4 gap-y-3"
+                                                value={mutatedData.bookingConfirmationDetail?.freight}
+                                                onValueChange={(e) => setMutatedData({
+                                                    ...mutatedData, bookingConfirmationDetail: {
+                                                        ...mutatedData.bookingConfirmationDetail,
+                                                        freight: e
+                                                    }
+                                                })}
                                             >
                                                 <div className="flex items-center space-x-2">
-                                                    <RadioGroupItem value="option-one" id="option-one" />
+                                                    <RadioGroupItem value="Collect" id="option-one" />
                                                     <Label htmlFor="option-one">Collect</Label>
                                                 </div>
                                                 <div className="flex items-center space-x-2">
-                                                    <RadioGroupItem value="option-two" id="option-two" />
+                                                    <RadioGroupItem value="Prepaid" id="option-two" />
                                                     <Label htmlFor="option-two">Prepaid</Label>
                                                 </div>
                                             </RadioGroup>
                                         </div>
 
                                         <div className="grid grid-cols-4 gap-4 items-center">
-                                            <Label htmlFor="code" className="text-right">
+                                            <Label htmlFor="remark" className="text-right">
                                                 Remark
                                             </Label>
-                                            <Textarea className="col-span-3" />
+                                            <Textarea id="remark" className="col-span-3"
+                                                value={mutatedData.bookingConfirmationDetail?.detailRemark}
+                                                onChange={(e) => {
+                                                    setMutatedData({
+                                                        ...mutatedData,
+                                                        bookingConfirmationDetail: {
+                                                            ...mutatedData.bookingConfirmationDetail,
+                                                            detailRemark: e.target.value
+                                                        }
+                                                    })
+                                                }}
+                                            />
                                         </div>
                                     </div>
                                 </div>
@@ -1518,33 +2018,62 @@ function ModalCreate({ open, save, close, data }: modal) {
                                 <div className="grid grid-cols-3">
                                     <div className="col-span-2 grid gap-y-2">
                                         <div className="grid grid-cols-4 gap-4 items-center">
-                                            <Label htmlFor="code" className="text-right">
+                                            <Label htmlFor="markNumber" className="text-right">
                                                 Marks Number
                                             </Label>
                                             <Input
-                                                id="code"
+                                                id="markNumber"
                                                 className="col-span-3"
-                                                disabled
-                                                value={mutatedData.id}
+                                                value={mutatedData.bookingConfirmationCargo?.marksNumber}
+                                                onChange={(e) => {
+                                                    setMutatedData({
+                                                        ...mutatedData,
+                                                        bookingConfirmationCargo: {
+                                                            ...mutatedData.bookingConfirmationCargo,
+                                                            marksNumber: e.target.value
+                                                        }
+                                                    })
+                                                }}
                                             />
                                         </div>
 
                                         <div className="grid grid-cols-4 gap-4 items-center">
-                                            <Label htmlFor="code" className="text-right">
+                                            <Label htmlFor="cargoDescription" className="text-right">
                                                 Cargo Description
                                             </Label>
-                                            <Textarea className="col-span-3" />
+                                            <Textarea
+                                                id="cargoDescription"
+                                                className="col-span-3"
+                                                value={mutatedData.bookingConfirmationCargo?.cargoDescription}
+                                                onChange={(e) => {
+                                                    setMutatedData({
+                                                        ...mutatedData,
+                                                        bookingConfirmationCargo: {
+                                                            ...mutatedData.bookingConfirmationCargo,
+                                                            cargoDescription: e.target.value
+                                                        }
+                                                    })
+                                                }}
+                                            />
                                         </div>
 
                                         <div className="grid grid-cols-4 gap-4 items-center">
-                                            <Label htmlFor="code" className="text-right">
+                                            <Label htmlFor="packageNumber" className="text-right">
                                                 Number of Packages
                                             </Label>
                                             <Input
-                                                id="code"
+                                                id="packageNumber"
                                                 className="col-span-3"
-                                                disabled
-                                                value={mutatedData.id}
+                                                value={mutatedData.bookingConfirmationCargo?.numberOfPackage}
+                                                onChange={(e) => {
+                                                    setMutatedData({
+                                                        ...mutatedData,
+                                                        bookingConfirmationCargo: {
+                                                            ...mutatedData.bookingConfirmationCargo,
+                                                            numberOfPackage: e.target.value
+                                                        }
+                                                    })
+                                                }}
                                             />
                                         </div>
 
@@ -1552,83 +2081,106 @@ function ModalCreate({ open, save, close, data }: modal) {
                                             <Label htmlFor="initial-company" className="text-right">
                                                 Packaging Type
                                             </Label>
-                                            <Select>
+                                            <Select
+                                                value={mutatedData?.bookingConfirmationCargo?.packagingType}
+                                                onValueChange={(value) =>
+                                                    setMutatedData({
+                                                        ...mutatedData, bookingConfirmationCargo: {
+                                                            ...mutatedData.bookingConfirmationCargo,
+                                                            packagingType: value
+                                                        }
+                                                    })
+                                                }
+                                            >
                                                 <SelectTrigger className="w-[180px]">
                                                     <SelectValue placeholder="Packaging Type" />
                                                 </SelectTrigger>
                                                 <SelectContent>
-                                                    <SelectItem value="light">
-                                                        GPL - General Packaging
-                                                    </SelectItem>
-                                                    <SelectItem value="light">
-                                                        ALU - ALUMINIUM PLT(S)
-                                                    </SelectItem>
-                                                    <SelectItem value="light">BAG - BAG(S)</SelectItem>
-                                                    <SelectItem value="light">BLE - BALE(S)</SelectItem>
-                                                    <SelectItem value="light">BOX - BOX(ES)</SelectItem>
-                                                    <SelectItem value="light">CS - CASE (S)</SelectItem>
-                                                    <SelectItem value="light">CTN - CARTON(S)</SelectItem>
-                                                    <SelectItem value="light">EA - EACH</SelectItem>
-                                                    <SelectItem value="light">LCL - CBM</SelectItem>
-                                                    <SelectItem value="light">PAL - PAL(S)</SelectItem>
-                                                    <SelectItem value="light">PCS - PIECE(S)</SelectItem>
-                                                    <SelectItem value="light">
-                                                        PKG - PACKAGE(S)
-                                                    </SelectItem>
-                                                    <SelectItem value="light">PLT - PALLET(S)</SelectItem>
-                                                    <SelectItem value="light">
-                                                        PLY - PLYWOOD(S)
-                                                    </SelectItem>
-                                                    <SelectItem value="light">ROL- ROLL(S)</SelectItem>
-                                                    <SelectItem value="light">UNT - UNIT(S)</SelectItem>
-                                                    <SelectItem value="light">
-                                                        WCR - WOODEN CRATE(S)
-                                                    </SelectItem>
+                                                    {Object.entries(PackageType).map(([key, label]) => (
+                                                        <SelectItem key={key} value={key}>
+                                                            {label}
+                                                        </SelectItem>
+                                                    ))}
                                                 </SelectContent>
                                             </Select>
                                         </div>
 
                                         <div className="grid grid-cols-4 gap-4 items-center">
-                                            <Label htmlFor="code" className="text-right">
+                                            <Label htmlFor="grossWeight" className="text-right">
                                                 Gross Weight
                                             </Label>
                                             <Input
-                                                id="code"
+                                                id="grossWeight"
                                                 className="col-span-3"
-                                                disabled
-                                                value={mutatedData.id}
+                                                value={mutatedData.bookingConfirmationCargo?.grossWeight}
+                                                onChange={(e) => {
+                                                    setMutatedData({
+                                                        ...mutatedData,
+                                                        bookingConfirmationCargo: {
+                                                            ...mutatedData.bookingConfirmationCargo,
+                                                            grossWeight: parseInt(e.target.value)
+                                                        }
+                                                    })
+                                                }}
                                             />
                                         </div>
 
                                         <div className="grid grid-cols-4 gap-4 items-center">
-                                            <Label htmlFor="code" className="text-right">
+                                            <Label htmlFor="volume" className="text-right">
                                                 Volume
                                             </Label>
                                             <Input
-                                                id="code"
+                                                id="volume"
                                                 className="col-span-3"
-                                                disabled
-                                                value={mutatedData.id}
+                                                value={mutatedData.bookingConfirmationCargo?.volume}
+                                                onChange={(e) => {
+                                                    setMutatedData({
+                                                        ...mutatedData,
+                                                        bookingConfirmationCargo: {
+                                                            ...mutatedData.bookingConfirmationCargo,
+                                                            volume: parseInt(e.target.value)
+                                                        }
+                                                    })
+                                                }}
                                             />
                                         </div>
 
                                         <div className="grid grid-cols-4 gap-4 items-center">
-                                            <Label htmlFor="code" className="text-right">
+                                            <Label htmlFor="chargable" className="text-right">
                                                 Chargable Weight / Volume
                                             </Label>
                                             <Input
-                                                id="code"
+                                                id="chargable"
                                                 className="col-span-3"
-                                                disabled
-                                                value={mutatedData.id}
+                                                value={mutatedData.bookingConfirmationCargo?.chargable}
+                                                onChange={(e) => {
+                                                    setMutatedData({
+                                                        ...mutatedData,
+                                                        bookingConfirmationCargo: {
+                                                            ...mutatedData.bookingConfirmationCargo,
+                                                            chargable: e.target.value
+                                                        }
+                                                    })
+                                                }}
                                             />
                                         </div>
 
                                         <div className="grid grid-cols-4 gap-4 items-center">
-                                            <Label htmlFor="code" className="text-right">
+                                            <Label htmlFor="specialInstructiom" className="text-right">
                                                 Special Instruction
                                             </Label>
-                                            <Textarea className="col-span-3" />
+                                            <Textarea id='specialInstructiom' className="col-span-3"
+                                                value={mutatedData.bookingConfirmationCargo?.specialInstruction}
+                                                onChange={(e) => {
+                                                    setMutatedData({
+                                                        ...mutatedData,
+                                                        bookingConfirmationCargo: {
+                                                            ...mutatedData.bookingConfirmationCargo,
+                                                            specialInstruction: e.target.value
+                                                        }
+                                                    })
+                                                }}
+                                            />
                                         </div>
                                     </div>
                                 </div>
@@ -1643,13 +2195,8 @@ function ModalCreate({ open, save, close, data }: modal) {
                                             <Input
                                                 id="int-name"
                                                 className="col-span-3"
-                                                value={mutatedData.id}
-                                                onChange={(e) =>
-                                                    setMutatedData({
-                                                        ...mutatedData,
-                                                        id: e.target.value,
-                                                    })
-                                                }
+                                                disabled
+                                                value={mutatedData.bookingConfirmationProfitloss?.kursRate}
                                             />
                                         </div>
                                     </div>
@@ -1661,13 +2208,8 @@ function ModalCreate({ open, save, close, data }: modal) {
                                             <Input
                                                 id="int-name"
                                                 className="col-span-3"
-                                                value={mutatedData.id}
-                                                onChange={(e) =>
-                                                    setMutatedData({
-                                                        ...mutatedData,
-                                                        id: e.target.value,
-                                                    })
-                                                }
+                                                value={(profit / margin) * 100 || 0}
+                                                disabled
                                             />
                                         </div>
                                     </div>
@@ -1679,13 +2221,8 @@ function ModalCreate({ open, save, close, data }: modal) {
                                             <Input
                                                 id="int-name"
                                                 className="col-span-3"
-                                                value={mutatedData.id}
-                                                onChange={(e) =>
-                                                    setMutatedData({
-                                                        ...mutatedData,
-                                                        id: e.target.value,
-                                                    })
-                                                }
+                                                value={(cost / margin) * 100 || 0}
+                                                disabled
                                             />
                                         </div>
                                     </div>
@@ -1700,14 +2237,9 @@ function ModalCreate({ open, save, close, data }: modal) {
                                                 </Label>
                                                 <Input
                                                     id="int-name"
-                                                    className="col-span-3"
-                                                    value={mutatedData.id}
-                                                    onChange={(e) =>
-                                                        setMutatedData({
-                                                            ...mutatedData,
-                                                            id: e.target.value,
-                                                        })
-                                                    }
+                                                    className={["col-span-3 font-semibold", profit >= 0 ? "text-green-500" : "text-red-500"].join(" ")}
+                                                    value={formatCurrencyUSD(profit)}
+                                                    disabled
                                                 />
                                             </div>
                                             <div className="p-2 overflow-y-auto space-y-2 flex items-center gap-x-2">
@@ -1716,14 +2248,9 @@ function ModalCreate({ open, save, close, data }: modal) {
                                                 </Label>
                                                 <Input
                                                     id="int-name"
-                                                    className="col-span-3"
-                                                    value={mutatedData.id}
-                                                    onChange={(e) =>
-                                                        setMutatedData({
-                                                            ...mutatedData,
-                                                            id: e.target.value,
-                                                        })
-                                                    }
+                                                    className={["col-span-3 font-semibold", profit >= 0 ? "text-green-500" : "text-red-500"].join(" ")}
+                                                    value={formatCurrencyIDR(profit * mutatedData.bookingConfirmationProfitloss?.kursRate)}
+                                                    disabled
                                                 />
                                             </div>
                                         </div>
@@ -1740,13 +2267,8 @@ function ModalCreate({ open, save, close, data }: modal) {
                                                 <Input
                                                     id="int-name"
                                                     className="col-span-3"
-                                                    value={mutatedData.id}
-                                                    onChange={(e) =>
-                                                        setMutatedData({
-                                                            ...mutatedData,
-                                                            id: e.target.value,
-                                                        })
-                                                    }
+                                                    value={mutatedData.bookingConfirmationProfitloss?.buyingRate}
+                                                    onChange={(e) => setBuyingRate(e.target.value)}
                                                 />
                                             </div>
                                             <div className="grid grid-cols-4 gap-x-2">
@@ -1756,13 +2278,8 @@ function ModalCreate({ open, save, close, data }: modal) {
                                                 <Input
                                                     id="int-name"
                                                     className="col-span-3"
-                                                    value={mutatedData.id}
-                                                    onChange={(e) =>
-                                                        setMutatedData({
-                                                            ...mutatedData,
-                                                            id: e.target.value,
-                                                        })
-                                                    }
+                                                    value={mutatedData.bookingConfirmationProfitloss?.sellingRate}
+                                                    onChange={(e) => setSellingRate(e.target.value)}
                                                 />
                                             </div>
                                         </div>
@@ -1774,62 +2291,60 @@ function ModalCreate({ open, save, close, data }: modal) {
                                         Income
                                     </h1>
                                     <div className="p-2 space-y-2">
-                                        <Table columnDefs={incomeColumn} dataOnly loading={false} />
+                                        <Table
+                                            columnDefs={incomeColumn}
+                                            dataOnly
+                                            loading={false}
+                                            rowData={mutatedData.bookingConfirmationProfitloss?.incomeCost?.filter(data => data.transactionType === TransactionType.INCOME) || []}
+                                            setRowSelection={setIncomeRowSelection}
+                                        />
                                     </div>
 
                                     <div className="flex justify-between px-4 pb-2">
                                         <div className="flex gap-x-2">
-                                            <Dialog>
-                                                <DialogTrigger>
+                                            <Dialog open={incomeModal} onOpenChange={setIncomeModal}>
+                                                <DialogTrigger asChild>
                                                     <Button
                                                         size={"sm"}
                                                         className="bg-green-500 hover:bg-green-600"
+                                                        onClick={() => openAddIncomeModal(TransactionType.INCOME)}
                                                     >
                                                         Add
                                                     </Button>
                                                 </DialogTrigger>
                                                 <DialogContent className="min-w-[70vw]">
-                                                    <div className="mb-2 flex items-center justify-between">
+                                                    <div className="flex items-center justify-between">
                                                         <h1 className="text-2xl font-bold">
-                                                            Profit Loss Detail - Income
+                                                            Profit Loss Detail - <span className="lowercase">{selectedIncomeCost.transactionType}</span>
                                                         </h1>
+                                                    </div>
+                                                    <div className="w-fit">
+                                                        <SubHeader save={addItemIncome} close={closeIncomeModal} />
                                                     </div>
                                                     <table>
                                                         <tr>
                                                             <td className="border p-2">Type</td>
                                                             <td className="border p-2">
-                                                                <Select>
+                                                                <Select
+                                                                    value={selectedIncomeCost?.customerType}
+                                                                    onValueChange={(value) =>
+                                                                        setSelectedIncomeCost(
+                                                                            {
+                                                                                ...selectedIncomeCost,
+                                                                                customerType: value,
+                                                                            }
+                                                                        )
+                                                                    }
+                                                                >
                                                                     <SelectTrigger className="w-[180px]">
                                                                         <SelectValue />
                                                                     </SelectTrigger>
                                                                     <SelectContent>
-                                                                        <SelectItem value="light">
-                                                                            Sea Export
-                                                                        </SelectItem>
-                                                                        <SelectItem value="light">
-                                                                            Sea Import
-                                                                        </SelectItem>
-                                                                        <SelectItem value="light">
-                                                                            Air Export
-                                                                        </SelectItem>
-                                                                        <SelectItem value="light">
-                                                                            Air Import
-                                                                        </SelectItem>
-                                                                        <SelectItem value="light">
-                                                                            PPJK Sea Export
-                                                                        </SelectItem>
-                                                                        <SelectItem value="light">
-                                                                            PPJK Sea Import
-                                                                        </SelectItem>
-                                                                        <SelectItem value="light">
-                                                                            PPJK Air Export
-                                                                        </SelectItem>
-                                                                        <SelectItem value="light">
-                                                                            Domestic
-                                                                        </SelectItem>
-                                                                        <SelectItem value="light">
-                                                                            Trucking
-                                                                        </SelectItem>
+                                                                        {Object.entries(CustomerType).map(([key, label]) => (
+                                                                            <SelectItem key={key} value={key}>
+                                                                                {label}
+                                                                            </SelectItem>
+                                                                        ))}
                                                                     </SelectContent>
                                                                 </Select>
                                                             </td>
@@ -1844,28 +2359,24 @@ function ModalCreate({ open, save, close, data }: modal) {
                                                                         id="continent_code"
                                                                         className="w-16"
                                                                         disabled
+                                                                        value={selectedIncomeCost?.customer?.id}
                                                                     />
-                                                                    <Dialog>
-                                                                        <DialogTrigger>
-                                                                            <Button variant={"outline"}>:</Button>
-                                                                        </DialogTrigger>
-                                                                        <DialogContent>
-                                                                            <div className="mb-2 flex items-center justify-between">
-                                                                                <h1 className="text-2xl font-bold">
-                                                                                    List Customer
-                                                                                </h1>
-                                                                            </div>
-                                                                            <Table
-                                                                                columnDefs={customer1Column}
-                                                                                dataOnly
-                                                                                loading={false}
-                                                                            />
-                                                                        </DialogContent>
-                                                                    </Dialog>
+                                                                    <ModalTable
+                                                                        title="List Customer"
+                                                                        loading={false}
+                                                                        trigger={":"}
+                                                                        open={customerIncomeModal}
+                                                                        onOpenChange={setCustomerIncomeModal}
+                                                                        columnDefs={contactColumn}
+                                                                        rowData={customersData}
+                                                                        dataOnly
+                                                                        setRowSelection={setCustomerIncomeSelected}
+                                                                    />
                                                                     <Input
                                                                         id="continent_name"
                                                                         className="flex-1"
                                                                         disabled
+                                                                        value={selectedIncomeCost?.customer?.name}
                                                                     />
                                                                 </div>
                                                             </td>
@@ -1875,31 +2386,27 @@ function ModalCreate({ open, save, close, data }: modal) {
                                                             <td className="border p-2">
                                                                 <div className="flex gap-2">
                                                                     <Input
-                                                                        id="continent_code"
+                                                                        id="account_code"
                                                                         className="w-16"
                                                                         disabled
+                                                                        value={selectedIncomeCost?.account?.code}
                                                                     />
-                                                                    <Dialog>
-                                                                        <DialogTrigger>
-                                                                            <Button variant={"outline"}>:</Button>
-                                                                        </DialogTrigger>
-                                                                        <DialogContent>
-                                                                            <div className="mb-2 flex items-center justify-between">
-                                                                                <h1 className="text-2xl font-bold">
-                                                                                    List Account
-                                                                                </h1>
-                                                                            </div>
-                                                                            <Table
-                                                                                columnDefs={customer1Column}
-                                                                                dataOnly
-                                                                                loading={false}
-                                                                            />
-                                                                        </DialogContent>
-                                                                    </Dialog>
+                                                                    <ModalTable
+                                                                        title="List Account"
+                                                                        loading={false}
+                                                                        trigger={":"}
+                                                                        open={accountModal}
+                                                                        onOpenChange={setAccountModal}
+                                                                        columnDefs={accountColumn}
+                                                                        rowData={accountData}
+                                                                        dataOnly
+                                                                        setRowSelection={setAccountSelected}
+                                                                    />
                                                                     <Input
-                                                                        id="continent_name"
+                                                                        id="account_name"
                                                                         className="flex-1"
                                                                         disabled
+                                                                        value={selectedIncomeCost?.account?.accountName}
                                                                     />
                                                                 </div>
                                                             </td>
@@ -1910,7 +2417,13 @@ function ModalCreate({ open, save, close, data }: modal) {
                                                                 <Textarea
                                                                     id="continent_code"
                                                                     className="w-full"
-                                                                    disabled
+                                                                    value={selectedIncomeCost?.description}
+                                                                    onChange={(e) =>
+                                                                        setSelectedIncomeCost({
+                                                                            ...selectedIncomeCost,
+                                                                            description: e.target.value,
+                                                                        })
+                                                                    }
                                                                 />
                                                             </td>
                                                         </tr>
@@ -1919,29 +2432,39 @@ function ModalCreate({ open, save, close, data }: modal) {
                                                             <td className="border p-2">
                                                                 <div className="flex gap-x-4">
                                                                     <RadioGroup
-                                                                        defaultValue="option-one"
                                                                         className="col-span-3 flex gap-x-4 gap-y-3"
+                                                                        value={selectedIncomeCost?.kursType}
+                                                                        onValueChange={(e) =>
+                                                                            setSelectedIncomeCost({
+                                                                                ...selectedIncomeCost,
+                                                                                kursType: e as KursType,
+                                                                            })
+                                                                        }
                                                                     >
-                                                                        <div className="flex items-center space-x-2">
-                                                                            <RadioGroupItem
-                                                                                value="option-one"
-                                                                                id="option-one"
-                                                                            />
-                                                                            <Label htmlFor="option-one">USD</Label>
-                                                                        </div>
-                                                                        <div className="flex items-center space-x-2">
-                                                                            <RadioGroupItem
-                                                                                value="option-two"
-                                                                                id="option-two"
-                                                                            />
-                                                                            <Label htmlFor="option-two">IDR</Label>
-                                                                        </div>
+                                                                        {Object.entries(KursType).map(([key, label]) => (
+                                                                            <div key={key} className="flex items-center space-x-2">
+                                                                                <RadioGroupItem
+                                                                                    value={key}
+                                                                                    id={key}
+                                                                                />
+                                                                                <Label htmlFor={key}>{label}</Label>
+                                                                            </div>
+                                                                        ))}
                                                                     </RadioGroup>
 
                                                                     <div className="flex items-center space-x-2 border p-2">
-                                                                        <Checkbox id="agent" />
+                                                                        <Checkbox
+                                                                            id="costToCost"
+                                                                            checked={selectedIncomeCost?.costToCost}
+                                                                            onCheckedChange={(e) =>
+                                                                                setSelectedIncomeCost({
+                                                                                    ...selectedIncomeCost,
+                                                                                    costToCost: e === true,
+                                                                                })
+                                                                            }
+                                                                        />
                                                                         <label
-                                                                            htmlFor="agent"
+                                                                            htmlFor="costToCost"
                                                                             className="text-xs font-medium leading-none peer-disabled:cursor-not-allowed peer-disabled:opacity-70"
                                                                         >
                                                                             Cost to Cost
@@ -1959,13 +2482,7 @@ function ModalCreate({ open, save, close, data }: modal) {
                                                                             <Input
                                                                                 id="int-name"
                                                                                 className="col-span-3"
-                                                                                value={mutatedData.id}
-                                                                                onChange={(e) =>
-                                                                                    setMutatedData({
-                                                                                        ...mutatedData,
-                                                                                        id: e.target.value,
-                                                                                    })
-                                                                                }
+                                                                                disabled
                                                                             />
                                                                         </div>
                                                                     </div>
@@ -1980,13 +2497,7 @@ function ModalCreate({ open, save, close, data }: modal) {
                                                                             <Input
                                                                                 id="int-name"
                                                                                 className="col-span-3"
-                                                                                value={mutatedData.id}
-                                                                                onChange={(e) =>
-                                                                                    setMutatedData({
-                                                                                        ...mutatedData,
-                                                                                        id: e.target.value,
-                                                                                    })
-                                                                                }
+                                                                                disabled
                                                                             />
                                                                         </div>
                                                                     </div>
@@ -2000,29 +2511,26 @@ function ModalCreate({ open, save, close, data }: modal) {
                                                                     <Input
                                                                         id="int-name"
                                                                         className="w-64"
-                                                                        value={mutatedData.id}
+                                                                        value={selectedIncomeCost?.quantity}
                                                                         onChange={(e) =>
-                                                                            setMutatedData({
-                                                                                ...mutatedData,
-                                                                                id: e.target.value,
-                                                                            })
+                                                                            setQuantity(e.target.value)
                                                                         }
                                                                     />
 
                                                                     <div className="flex items-center gap-x-2 p-2 border">
                                                                         <div className="flex items-center gap-x-2">
-                                                                            <Checkbox id="agent" />
+                                                                            <Checkbox id="plus" />
                                                                             <label
-                                                                                htmlFor="agent"
+                                                                                htmlFor="plus"
                                                                                 className="text-xs font-medium leading-none peer-disabled:cursor-not-allowed peer-disabled:opacity-70"
                                                                             >
                                                                                 +
                                                                             </label>
                                                                         </div>
                                                                         <div className="flex items-center gap-x-2">
-                                                                            <Checkbox id="agent" />
+                                                                            <Checkbox id="minus" />
                                                                             <label
-                                                                                htmlFor="agent"
+                                                                                htmlFor="minus"
                                                                                 className="text-xs font-medium leading-none peer-disabled:cursor-not-allowed peer-disabled:opacity-70"
                                                                             >
                                                                                 -
@@ -2039,12 +2547,9 @@ function ModalCreate({ open, save, close, data }: modal) {
                                                                     <Input
                                                                         id="int-name"
                                                                         className="w-64"
-                                                                        value={mutatedData.id}
+                                                                        value={selectedIncomeCost?.perUnitCost}
                                                                         onChange={(e) =>
-                                                                            setMutatedData({
-                                                                                ...mutatedData,
-                                                                                id: e.target.value,
-                                                                            })
+                                                                            setUnitCost(e.target.value)
                                                                         }
                                                                     />
                                                                 </div>
@@ -2058,13 +2563,8 @@ function ModalCreate({ open, save, close, data }: modal) {
                                                                     <Input
                                                                         id="int-name"
                                                                         className="w-64"
-                                                                        value={mutatedData.id}
-                                                                        onChange={(e) =>
-                                                                            setMutatedData({
-                                                                                ...mutatedData,
-                                                                                id: e.target.value,
-                                                                            })
-                                                                        }
+                                                                        disabled
+                                                                        value={selectedIncomeCost?.totalAmount}
                                                                     />
                                                                 </div>
                                                             </td>
@@ -2072,592 +2572,22 @@ function ModalCreate({ open, save, close, data }: modal) {
                                                     </table>
                                                 </DialogContent>
                                             </Dialog>
-                                            <Dialog>
-                                                <DialogTrigger>
-                                                    <Button
-                                                        size={"sm"}
-                                                        className="bg-green-500 hover:bg-green-600"
-                                                    >
-                                                        Edit
-                                                    </Button>
-                                                </DialogTrigger>
-                                                <DialogContent className="min-w-[70vw]">
-                                                    <div className="mb-2 flex items-center justify-between">
-                                                        <h1 className="text-2xl font-bold">
-                                                            Profit Loss Detail - Income
-                                                        </h1>
-                                                    </div>
-                                                    <table>
-                                                        <tr>
-                                                            <td className="border p-2">Type</td>
-                                                            <td className="border p-2">
-                                                                <Select>
-                                                                    <SelectTrigger className="w-[180px]">
-                                                                        <SelectValue />
-                                                                    </SelectTrigger>
-                                                                    <SelectContent>
-                                                                        <SelectItem value="light">
-                                                                            Sea Export
-                                                                        </SelectItem>
-                                                                        <SelectItem value="light">
-                                                                            Sea Import
-                                                                        </SelectItem>
-                                                                        <SelectItem value="light">
-                                                                            Air Export
-                                                                        </SelectItem>
-                                                                        <SelectItem value="light">
-                                                                            Air Import
-                                                                        </SelectItem>
-                                                                        <SelectItem value="light">
-                                                                            PPJK Sea Export
-                                                                        </SelectItem>
-                                                                        <SelectItem value="light">
-                                                                            PPJK Sea Import
-                                                                        </SelectItem>
-                                                                        <SelectItem value="light">
-                                                                            PPJK Air Export
-                                                                        </SelectItem>
-                                                                        <SelectItem value="light">
-                                                                            Domestic
-                                                                        </SelectItem>
-                                                                        <SelectItem value="light">
-                                                                            Trucking
-                                                                        </SelectItem>
-                                                                    </SelectContent>
-                                                                </Select>
-                                                            </td>
-                                                        </tr>
-                                                        <tr>
-                                                            <td className="border p-2">
-                                                                Customer / Vendor Name
-                                                            </td>
-                                                            <td className="border p-2">
-                                                                <div className="flex gap-2">
-                                                                    <Input
-                                                                        id="continent_code"
-                                                                        className="w-16"
-                                                                        disabled
-                                                                    />
-                                                                    <Dialog>
-                                                                        <DialogTrigger>
-                                                                            <Button variant={"outline"}>:</Button>
-                                                                        </DialogTrigger>
-                                                                        <DialogContent>
-                                                                            <div className="mb-2 flex items-center justify-between">
-                                                                                <h1 className="text-2xl font-bold">
-                                                                                    List Customer
-                                                                                </h1>
-                                                                            </div>
-                                                                            <Table
-                                                                                columnDefs={customer1Column}
-                                                                                dataOnly
-                                                                                loading={false}
-                                                                            />
-                                                                        </DialogContent>
-                                                                    </Dialog>
-                                                                    <Input
-                                                                        id="continent_name"
-                                                                        className="flex-1"
-                                                                        disabled
-                                                                    />
-                                                                </div>
-                                                            </td>
-                                                        </tr>
-                                                        <tr>
-                                                            <td className="border p-2">Account</td>
-                                                            <td className="border p-2">
-                                                                <div className="flex gap-2">
-                                                                    <Input
-                                                                        id="continent_code"
-                                                                        className="w-16"
-                                                                        disabled
-                                                                    />
-                                                                    <Dialog>
-                                                                        <DialogTrigger>
-                                                                            <Button variant={"outline"}>:</Button>
-                                                                        </DialogTrigger>
-                                                                        <DialogContent>
-                                                                            <div className="mb-2 flex items-center justify-between">
-                                                                                <h1 className="text-2xl font-bold">
-                                                                                    List Account
-                                                                                </h1>
-                                                                            </div>
-                                                                            <Table
-                                                                                columnDefs={customer1Column}
-                                                                                dataOnly
-                                                                                loading={false}
-                                                                            />
-                                                                        </DialogContent>
-                                                                    </Dialog>
-                                                                    <Input
-                                                                        id="continent_name"
-                                                                        className="flex-1"
-                                                                        disabled
-                                                                    />
-                                                                </div>
-                                                            </td>
-                                                        </tr>
-                                                        <tr>
-                                                            <td className="border p-2">Description</td>
-                                                            <td className="border p-2">
-                                                                <Textarea
-                                                                    id="continent_code"
-                                                                    className="w-full"
-                                                                    disabled
-                                                                />
-                                                            </td>
-                                                        </tr>
-                                                        <tr>
-                                                            <td className="border p-2">Currency</td>
-                                                            <td className="border p-2">
-                                                                <div className="flex gap-x-4">
-                                                                    <RadioGroup
-                                                                        defaultValue="option-one"
-                                                                        className="col-span-3 flex gap-x-4 gap-y-3"
-                                                                    >
-                                                                        <div className="flex items-center space-x-2">
-                                                                            <RadioGroupItem
-                                                                                value="option-one"
-                                                                                id="option-one"
-                                                                            />
-                                                                            <Label htmlFor="option-one">USD</Label>
-                                                                        </div>
-                                                                        <div className="flex items-center space-x-2">
-                                                                            <RadioGroupItem
-                                                                                value="option-two"
-                                                                                id="option-two"
-                                                                            />
-                                                                            <Label htmlFor="option-two">IDR</Label>
-                                                                        </div>
-                                                                    </RadioGroup>
-
-                                                                    <div className="flex items-center space-x-2 border p-2">
-                                                                        <Checkbox id="agent" />
-                                                                        <label
-                                                                            htmlFor="agent"
-                                                                            className="text-xs font-medium leading-none peer-disabled:cursor-not-allowed peer-disabled:opacity-70"
-                                                                        >
-                                                                            Cost to Cost
-                                                                        </label>
-                                                                    </div>
-
-                                                                    <div className="col-span-4 border rounded">
-                                                                        <div className="p-2 overflow-y-auto space-y-2">
-                                                                            <Label
-                                                                                htmlFor="initial-company"
-                                                                                className="text-right"
-                                                                            >
-                                                                                Original USD
-                                                                            </Label>
-                                                                            <Input
-                                                                                id="int-name"
-                                                                                className="col-span-3"
-                                                                                value={mutatedData.id}
-                                                                                onChange={(e) =>
-                                                                                    setMutatedData({
-                                                                                        ...mutatedData,
-                                                                                        id: e.target.value,
-                                                                                    })
-                                                                                }
-                                                                            />
-                                                                        </div>
-                                                                    </div>
-                                                                    <div className="col-span-4 border rounded">
-                                                                        <div className="p-2 overflow-y-auto space-y-2">
-                                                                            <Label
-                                                                                htmlFor="initial-company"
-                                                                                className="text-right"
-                                                                            >
-                                                                                Original Rate
-                                                                            </Label>
-                                                                            <Input
-                                                                                id="int-name"
-                                                                                className="col-span-3"
-                                                                                value={mutatedData.id}
-                                                                                onChange={(e) =>
-                                                                                    setMutatedData({
-                                                                                        ...mutatedData,
-                                                                                        id: e.target.value,
-                                                                                    })
-                                                                                }
-                                                                            />
-                                                                        </div>
-                                                                    </div>
-                                                                </div>
-                                                            </td>
-                                                        </tr>
-                                                        <tr>
-                                                            <td className="border p-2">Quantity Unit</td>
-                                                            <td className="border p-2">
-                                                                <div className="flex justify-between">
-                                                                    <Input
-                                                                        id="int-name"
-                                                                        className="w-64"
-                                                                        value={mutatedData.id}
-                                                                        onChange={(e) =>
-                                                                            setMutatedData({
-                                                                                ...mutatedData,
-                                                                                id: e.target.value,
-                                                                            })
-                                                                        }
-                                                                    />
-
-                                                                    <div className="flex items-center gap-x-2 p-2 border">
-                                                                        <div className="flex items-center gap-x-2">
-                                                                            <Checkbox id="agent" />
-                                                                            <label
-                                                                                htmlFor="agent"
-                                                                                className="text-xs font-medium leading-none peer-disabled:cursor-not-allowed peer-disabled:opacity-70"
-                                                                            >
-                                                                                +
-                                                                            </label>
-                                                                        </div>
-                                                                        <div className="flex items-center gap-x-2">
-                                                                            <Checkbox id="agent" />
-                                                                            <label
-                                                                                htmlFor="agent"
-                                                                                className="text-xs font-medium leading-none peer-disabled:cursor-not-allowed peer-disabled:opacity-70"
-                                                                            >
-                                                                                -
-                                                                            </label>
-                                                                        </div>
-                                                                    </div>
-                                                                </div>
-                                                            </td>
-                                                        </tr>
-                                                        <tr>
-                                                            <td className="border p-2">Per Unit Cost</td>
-                                                            <td className="border p-2">
-                                                                <div className="flex justify-between">
-                                                                    <Input
-                                                                        id="int-name"
-                                                                        className="w-64"
-                                                                        value={mutatedData.id}
-                                                                        onChange={(e) =>
-                                                                            setMutatedData({
-                                                                                ...mutatedData,
-                                                                                id: e.target.value,
-                                                                            })
-                                                                        }
-                                                                    />
-                                                                </div>
-                                                            </td>
-                                                        </tr>
-                                                        <tr>
-                                                            <td className="border p-2">Amount</td>
-
-                                                            <td className="border p-2">
-                                                                <div className="flex justify-between">
-                                                                    <Input
-                                                                        id="int-name"
-                                                                        className="w-64"
-                                                                        value={mutatedData.id}
-                                                                        onChange={(e) =>
-                                                                            setMutatedData({
-                                                                                ...mutatedData,
-                                                                                id: e.target.value,
-                                                                            })
-                                                                        }
-                                                                    />
-                                                                </div>
-                                                            </td>
-                                                        </tr>
-                                                    </table>
-                                                </DialogContent>
-                                            </Dialog>
-                                            <Dialog>
-                                                <DialogTrigger>
-                                                    <Button
-                                                        size={"sm"}
-                                                        className="bg-green-500 hover:bg-green-600"
-                                                    >
-                                                        Delete
-                                                    </Button>
-                                                </DialogTrigger>
-                                                <DialogContent className="min-w-[70vw]">
-                                                    <div className="mb-2 flex items-center justify-between">
-                                                        <h1 className="text-2xl font-bold">
-                                                            Profit Loss Detail - Income
-                                                        </h1>
-                                                    </div>
-                                                    <table>
-                                                        <tr>
-                                                            <td className="border p-2">Type</td>
-                                                            <td className="border p-2">
-                                                                <Select>
-                                                                    <SelectTrigger className="w-[180px]">
-                                                                        <SelectValue />
-                                                                    </SelectTrigger>
-                                                                    <SelectContent>
-                                                                        <SelectItem value="light">
-                                                                            Sea Export
-                                                                        </SelectItem>
-                                                                        <SelectItem value="light">
-                                                                            Sea Import
-                                                                        </SelectItem>
-                                                                        <SelectItem value="light">
-                                                                            Air Export
-                                                                        </SelectItem>
-                                                                        <SelectItem value="light">
-                                                                            Air Import
-                                                                        </SelectItem>
-                                                                        <SelectItem value="light">
-                                                                            PPJK Sea Export
-                                                                        </SelectItem>
-                                                                        <SelectItem value="light">
-                                                                            PPJK Sea Import
-                                                                        </SelectItem>
-                                                                        <SelectItem value="light">
-                                                                            PPJK Air Export
-                                                                        </SelectItem>
-                                                                        <SelectItem value="light">
-                                                                            Domestic
-                                                                        </SelectItem>
-                                                                        <SelectItem value="light">
-                                                                            Trucking
-                                                                        </SelectItem>
-                                                                    </SelectContent>
-                                                                </Select>
-                                                            </td>
-                                                        </tr>
-                                                        <tr>
-                                                            <td className="border p-2">
-                                                                Customer / Vendor Name
-                                                            </td>
-                                                            <td className="border p-2">
-                                                                <div className="flex gap-2">
-                                                                    <Input
-                                                                        id="continent_code"
-                                                                        className="w-16"
-                                                                        disabled
-                                                                    />
-                                                                    <Dialog>
-                                                                        <DialogTrigger>
-                                                                            <Button variant={"outline"}>:</Button>
-                                                                        </DialogTrigger>
-                                                                        <DialogContent>
-                                                                            <div className="mb-2 flex items-center justify-between">
-                                                                                <h1 className="text-2xl font-bold">
-                                                                                    List Customer
-                                                                                </h1>
-                                                                            </div>
-                                                                            <Table
-                                                                                columnDefs={customer1Column}
-                                                                                dataOnly
-                                                                                loading={false}
-                                                                            />
-                                                                        </DialogContent>
-                                                                    </Dialog>
-                                                                    <Input
-                                                                        id="continent_name"
-                                                                        className="flex-1"
-                                                                        disabled
-                                                                    />
-                                                                </div>
-                                                            </td>
-                                                        </tr>
-                                                        <tr>
-                                                            <td className="border p-2">Account</td>
-                                                            <td className="border p-2">
-                                                                <div className="flex gap-2">
-                                                                    <Input
-                                                                        id="continent_code"
-                                                                        className="w-16"
-                                                                        disabled
-                                                                    />
-                                                                    <Dialog>
-                                                                        <DialogTrigger>
-                                                                            <Button variant={"outline"}>:</Button>
-                                                                        </DialogTrigger>
-                                                                        <DialogContent>
-                                                                            <div className="mb-2 flex items-center justify-between">
-                                                                                <h1 className="text-2xl font-bold">
-                                                                                    List Account
-                                                                                </h1>
-                                                                            </div>
-                                                                            <Table
-                                                                                columnDefs={customer1Column}
-                                                                                dataOnly
-                                                                                loading={false}
-                                                                            />
-                                                                        </DialogContent>
-                                                                    </Dialog>
-                                                                    <Input
-                                                                        id="continent_name"
-                                                                        className="flex-1"
-                                                                        disabled
-                                                                    />
-                                                                </div>
-                                                            </td>
-                                                        </tr>
-                                                        <tr>
-                                                            <td className="border p-2">Description</td>
-                                                            <td className="border p-2">
-                                                                <Textarea
-                                                                    id="continent_code"
-                                                                    className="w-full"
-                                                                    disabled
-                                                                />
-                                                            </td>
-                                                        </tr>
-                                                        <tr>
-                                                            <td className="border p-2">Currency</td>
-                                                            <td className="border p-2">
-                                                                <div className="flex gap-x-4">
-                                                                    <RadioGroup
-                                                                        defaultValue="option-one"
-                                                                        className="col-span-3 flex gap-x-4 gap-y-3"
-                                                                    >
-                                                                        <div className="flex items-center space-x-2">
-                                                                            <RadioGroupItem
-                                                                                value="option-one"
-                                                                                id="option-one"
-                                                                            />
-                                                                            <Label htmlFor="option-one">USD</Label>
-                                                                        </div>
-                                                                        <div className="flex items-center space-x-2">
-                                                                            <RadioGroupItem
-                                                                                value="option-two"
-                                                                                id="option-two"
-                                                                            />
-                                                                            <Label htmlFor="option-two">IDR</Label>
-                                                                        </div>
-                                                                    </RadioGroup>
-
-                                                                    <div className="flex items-center space-x-2 border p-2">
-                                                                        <Checkbox id="agent" />
-                                                                        <label
-                                                                            htmlFor="agent"
-                                                                            className="text-xs font-medium leading-none peer-disabled:cursor-not-allowed peer-disabled:opacity-70"
-                                                                        >
-                                                                            Cost to Cost
-                                                                        </label>
-                                                                    </div>
-
-                                                                    <div className="col-span-4 border rounded">
-                                                                        <div className="p-2 overflow-y-auto space-y-2">
-                                                                            <Label
-                                                                                htmlFor="initial-company"
-                                                                                className="text-right"
-                                                                            >
-                                                                                Original USD
-                                                                            </Label>
-                                                                            <Input
-                                                                                id="int-name"
-                                                                                className="col-span-3"
-                                                                                value={mutatedData.id}
-                                                                                onChange={(e) =>
-                                                                                    setMutatedData({
-                                                                                        ...mutatedData,
-                                                                                        id: e.target.value,
-                                                                                    })
-                                                                                }
-                                                                            />
-                                                                        </div>
-                                                                    </div>
-                                                                    <div className="col-span-4 border rounded">
-                                                                        <div className="p-2 overflow-y-auto space-y-2">
-                                                                            <Label
-                                                                                htmlFor="initial-company"
-                                                                                className="text-right"
-                                                                            >
-                                                                                Original Rate
-                                                                            </Label>
-                                                                            <Input
-                                                                                id="int-name"
-                                                                                className="col-span-3"
-                                                                                value={mutatedData.id}
-                                                                                onChange={(e) =>
-                                                                                    setMutatedData({
-                                                                                        ...mutatedData,
-                                                                                        id: e.target.value,
-                                                                                    })
-                                                                                }
-                                                                            />
-                                                                        </div>
-                                                                    </div>
-                                                                </div>
-                                                            </td>
-                                                        </tr>
-                                                        <tr>
-                                                            <td className="border p-2">Quantity Unit</td>
-                                                            <td className="border p-2">
-                                                                <div className="flex justify-between">
-                                                                    <Input
-                                                                        id="int-name"
-                                                                        className="w-64"
-                                                                        value={mutatedData.id}
-                                                                        onChange={(e) =>
-                                                                            setMutatedData({
-                                                                                ...mutatedData,
-                                                                                id: e.target.value,
-                                                                            })
-                                                                        }
-                                                                    />
-
-                                                                    <div className="flex items-center gap-x-2 p-2 border">
-                                                                        <div className="flex items-center gap-x-2">
-                                                                            <Checkbox id="agent" />
-                                                                            <label
-                                                                                htmlFor="agent"
-                                                                                className="text-xs font-medium leading-none peer-disabled:cursor-not-allowed peer-disabled:opacity-70"
-                                                                            >
-                                                                                +
-                                                                            </label>
-                                                                        </div>
-                                                                        <div className="flex items-center gap-x-2">
-                                                                            <Checkbox id="agent" />
-                                                                            <label
-                                                                                htmlFor="agent"
-                                                                                className="text-xs font-medium leading-none peer-disabled:cursor-not-allowed peer-disabled:opacity-70"
-                                                                            >
-                                                                                -
-                                                                            </label>
-                                                                        </div>
-                                                                    </div>
-                                                                </div>
-                                                            </td>
-                                                        </tr>
-                                                        <tr>
-                                                            <td className="border p-2">Per Unit Cost</td>
-                                                            <td className="border p-2">
-                                                                <div className="flex justify-between">
-                                                                    <Input
-                                                                        id="int-name"
-                                                                        className="w-64"
-                                                                        value={mutatedData.id}
-                                                                        onChange={(e) =>
-                                                                            setMutatedData({
-                                                                                ...mutatedData,
-                                                                                id: e.target.value,
-                                                                            })
-                                                                        }
-                                                                    />
-                                                                </div>
-                                                            </td>
-                                                        </tr>
-                                                        <tr>
-                                                            <td className="border p-2">Amount</td>
-
-                                                            <td className="border p-2">
-                                                                <div className="flex justify-between">
-                                                                    <Input
-                                                                        id="int-name"
-                                                                        className="w-64"
-                                                                        value={mutatedData.id}
-                                                                        onChange={(e) =>
-                                                                            setMutatedData({
-                                                                                ...mutatedData,
-                                                                                id: e.target.value,
-                                                                            })
-                                                                        }
-                                                                    />
-                                                                </div>
-                                                            </td>
-                                                        </tr>
-                                                    </table>
-                                                </DialogContent>
-                                            </Dialog>
+                                            <Button
+                                                size={"sm"}
+                                                className="bg-green-500 hover:bg-green-600"
+                                                onClick={() => {
+                                                    setIncomeModal(true)
+                                                }}
+                                            >
+                                                Edit
+                                            </Button>
+                                            <Button
+                                                size={"sm"}
+                                                className="bg-green-500 hover:bg-green-600"
+                                                onClick={removeIncomeData}
+                                            >
+                                                Delete
+                                            </Button>
                                         </div>
 
                                         <div className="flex gap-x-2">
@@ -2669,12 +2599,11 @@ function ModalCreate({ open, save, close, data }: modal) {
                                                     <Input
                                                         id="int-name"
                                                         className="col-span-3"
-                                                        value={mutatedData.id}
-                                                        onChange={(e) =>
-                                                            setMutatedData({
-                                                                ...mutatedData,
-                                                                id: e.target.value,
-                                                            })
+                                                        disabled
+                                                        value={
+                                                            mutatedData.bookingConfirmationProfitloss?.incomeCost && mutatedData.bookingConfirmationProfitloss?.incomeCost.length > 0 ?
+                                                                formatCurrencyUSD(mutatedData.bookingConfirmationProfitloss?.incomeCost?.reduce((prev, curr) => curr.transactionType == TransactionType.INCOME && !curr.costToCost ? prev + curr.convertedUSD : prev, 0) ?? 0) :
+                                                                0
                                                         }
                                                     />
                                                 </div>
@@ -2687,12 +2616,11 @@ function ModalCreate({ open, save, close, data }: modal) {
                                                     <Input
                                                         id="int-name"
                                                         className="col-span-3"
-                                                        value={mutatedData.id}
-                                                        onChange={(e) =>
-                                                            setMutatedData({
-                                                                ...mutatedData,
-                                                                id: e.target.value,
-                                                            })
+                                                        disabled
+                                                        value={
+                                                            mutatedData.bookingConfirmationProfitloss?.incomeCost && mutatedData.bookingConfirmationProfitloss?.incomeCost.length > 0 ?
+                                                                formatCurrencyIDR(mutatedData.bookingConfirmationProfitloss?.incomeCost.reduce((prev, curr) => curr.transactionType == TransactionType.INCOME && !curr.costToCost ? prev + curr.convertedIDR : prev, 0)) :
+                                                                0
                                                         }
                                                     />
                                                 </div>
@@ -2706,890 +2634,40 @@ function ModalCreate({ open, save, close, data }: modal) {
                                         Cost
                                     </h1>
                                     <div className="p-2 space-y-2">
-                                        <Table columnDefs={incomeColumn} dataOnly loading={false} />
+                                        <Table
+                                            columnDefs={incomeColumn}
+                                            dataOnly
+                                            loading={false}
+                                            rowData={mutatedData.bookingConfirmationProfitloss?.incomeCost?.filter(data => data.transactionType === TransactionType.COST) || []}
+                                            setRowSelection={setIncomeRowSelection}
+                                        />
                                     </div>
 
                                     <div className="flex justify-between px-4 pb-2">
                                         <div className="flex gap-x-2">
-                                            <Dialog>
-                                                <DialogTrigger>
-                                                    <Button
-                                                        size={"sm"}
-                                                        className="bg-green-500 hover:bg-green-600"
-                                                    >
-                                                        Add
-                                                    </Button>
-                                                </DialogTrigger>
-                                                <DialogContent className="min-w-[70vw]">
-                                                    <div className="mb-2 flex items-center justify-between">
-                                                        <h1 className="text-2xl font-bold">
-                                                            Profit Loss Detail - Cost
-                                                        </h1>
-                                                    </div>
-                                                    <table>
-                                                        <tr>
-                                                            <td className="border p-2">Type</td>
-                                                            <td className="border p-2">
-                                                                <Select>
-                                                                    <SelectTrigger className="w-[180px]">
-                                                                        <SelectValue />
-                                                                    </SelectTrigger>
-                                                                    <SelectContent>
-                                                                        <SelectItem value="light">
-                                                                            Sea Export
-                                                                        </SelectItem>
-                                                                        <SelectItem value="light">
-                                                                            Sea Import
-                                                                        </SelectItem>
-                                                                        <SelectItem value="light">
-                                                                            Air Export
-                                                                        </SelectItem>
-                                                                        <SelectItem value="light">
-                                                                            Air Import
-                                                                        </SelectItem>
-                                                                        <SelectItem value="light">
-                                                                            PPJK Sea Export
-                                                                        </SelectItem>
-                                                                        <SelectItem value="light">
-                                                                            PPJK Sea Import
-                                                                        </SelectItem>
-                                                                        <SelectItem value="light">
-                                                                            PPJK Air Export
-                                                                        </SelectItem>
-                                                                        <SelectItem value="light">
-                                                                            Domestic
-                                                                        </SelectItem>
-                                                                        <SelectItem value="light">
-                                                                            Trucking
-                                                                        </SelectItem>
-                                                                    </SelectContent>
-                                                                </Select>
-                                                            </td>
-                                                        </tr>
-                                                        <tr>
-                                                            <td className="border p-2">
-                                                                Customer / Vendor Name
-                                                            </td>
-                                                            <td className="border p-2">
-                                                                <div className="flex gap-2">
-                                                                    <Input
-                                                                        id="continent_code"
-                                                                        className="w-16"
-                                                                        disabled
-                                                                    />
-                                                                    <Dialog>
-                                                                        <DialogTrigger>
-                                                                            <Button variant={"outline"}>:</Button>
-                                                                        </DialogTrigger>
-                                                                        <DialogContent>
-                                                                            <div className="mb-2 flex items-center justify-between">
-                                                                                <h1 className="text-2xl font-bold">
-                                                                                    List Customer
-                                                                                </h1>
-                                                                            </div>
-                                                                            <Table
-                                                                                columnDefs={customer1Column}
-                                                                                dataOnly
-                                                                                loading={false}
-                                                                            />
-                                                                        </DialogContent>
-                                                                    </Dialog>
-                                                                    <Input
-                                                                        id="continent_name"
-                                                                        className="flex-1"
-                                                                        disabled
-                                                                    />
-                                                                </div>
-                                                            </td>
-                                                        </tr>
-                                                        <tr>
-                                                            <td className="border p-2">Account</td>
-                                                            <td className="border p-2">
-                                                                <div className="flex gap-2">
-                                                                    <Input
-                                                                        id="continent_code"
-                                                                        className="w-16"
-                                                                        disabled
-                                                                    />
-                                                                    <Dialog>
-                                                                        <DialogTrigger>
-                                                                            <Button variant={"outline"}>:</Button>
-                                                                        </DialogTrigger>
-                                                                        <DialogContent>
-                                                                            <div className="mb-2 flex items-center justify-between">
-                                                                                <h1 className="text-2xl font-bold">
-                                                                                    List Account
-                                                                                </h1>
-                                                                            </div>
-                                                                            <Table
-                                                                                columnDefs={customer1Column}
-                                                                                dataOnly
-                                                                                loading={false}
-                                                                            />
-                                                                        </DialogContent>
-                                                                    </Dialog>
-                                                                    <Input
-                                                                        id="continent_name"
-                                                                        className="flex-1"
-                                                                        disabled
-                                                                    />
-                                                                </div>
-                                                            </td>
-                                                        </tr>
-                                                        <tr>
-                                                            <td className="border p-2">Description</td>
-                                                            <td className="border p-2">
-                                                                <Textarea
-                                                                    id="continent_code"
-                                                                    className="w-full"
-                                                                    disabled
-                                                                />
-                                                            </td>
-                                                        </tr>
-                                                        <tr>
-                                                            <td className="border p-2">Currency</td>
-                                                            <td className="border p-2">
-                                                                <div className="flex gap-x-4">
-                                                                    <RadioGroup
-                                                                        defaultValue="option-one"
-                                                                        className="col-span-3 flex gap-x-4 gap-y-3"
-                                                                    >
-                                                                        <div className="flex items-center space-x-2">
-                                                                            <RadioGroupItem
-                                                                                value="option-one"
-                                                                                id="option-one"
-                                                                            />
-                                                                            <Label htmlFor="option-one">USD</Label>
-                                                                        </div>
-                                                                        <div className="flex items-center space-x-2">
-                                                                            <RadioGroupItem
-                                                                                value="option-two"
-                                                                                id="option-two"
-                                                                            />
-                                                                            <Label htmlFor="option-two">IDR</Label>
-                                                                        </div>
-                                                                    </RadioGroup>
-
-                                                                    <div className="flex items-center space-x-2 border p-2">
-                                                                        <Checkbox id="agent" />
-                                                                        <label
-                                                                            htmlFor="agent"
-                                                                            className="text-xs font-medium leading-none peer-disabled:cursor-not-allowed peer-disabled:opacity-70"
-                                                                        >
-                                                                            Cost to Cost
-                                                                        </label>
-                                                                    </div>
-
-                                                                    <div className="col-span-4 border rounded">
-                                                                        <div className="p-2 overflow-y-auto space-y-2">
-                                                                            <Label
-                                                                                htmlFor="initial-company"
-                                                                                className="text-right"
-                                                                            >
-                                                                                Original USD
-                                                                            </Label>
-                                                                            <Input
-                                                                                id="int-name"
-                                                                                className="col-span-3"
-                                                                                value={mutatedData.id}
-                                                                                onChange={(e) =>
-                                                                                    setMutatedData({
-                                                                                        ...mutatedData,
-                                                                                        id: e.target.value,
-                                                                                    })
-                                                                                }
-                                                                            />
-                                                                        </div>
-                                                                    </div>
-                                                                    <div className="col-span-4 border rounded">
-                                                                        <div className="p-2 overflow-y-auto space-y-2">
-                                                                            <Label
-                                                                                htmlFor="initial-company"
-                                                                                className="text-right"
-                                                                            >
-                                                                                Original Rate
-                                                                            </Label>
-                                                                            <Input
-                                                                                id="int-name"
-                                                                                className="col-span-3"
-                                                                                value={mutatedData.id}
-                                                                                onChange={(e) =>
-                                                                                    setMutatedData({
-                                                                                        ...mutatedData,
-                                                                                        id: e.target.value,
-                                                                                    })
-                                                                                }
-                                                                            />
-                                                                        </div>
-                                                                    </div>
-                                                                </div>
-                                                            </td>
-                                                        </tr>
-                                                        <tr>
-                                                            <td className="border p-2">Quantity Unit</td>
-                                                            <td className="border p-2">
-                                                                <div className="flex justify-between">
-                                                                    <Input
-                                                                        id="int-name"
-                                                                        className="w-64"
-                                                                        value={mutatedData.id}
-                                                                        onChange={(e) =>
-                                                                            setMutatedData({
-                                                                                ...mutatedData,
-                                                                                id: e.target.value,
-                                                                            })
-                                                                        }
-                                                                    />
-
-                                                                    <div className="flex items-center gap-x-2 p-2 border">
-                                                                        <div className="flex items-center gap-x-2">
-                                                                            <Checkbox id="agent" />
-                                                                            <label
-                                                                                htmlFor="agent"
-                                                                                className="text-xs font-medium leading-none peer-disabled:cursor-not-allowed peer-disabled:opacity-70"
-                                                                            >
-                                                                                +
-                                                                            </label>
-                                                                        </div>
-                                                                        <div className="flex items-center gap-x-2">
-                                                                            <Checkbox id="agent" />
-                                                                            <label
-                                                                                htmlFor="agent"
-                                                                                className="text-xs font-medium leading-none peer-disabled:cursor-not-allowed peer-disabled:opacity-70"
-                                                                            >
-                                                                                -
-                                                                            </label>
-                                                                        </div>
-                                                                    </div>
-                                                                </div>
-                                                            </td>
-                                                        </tr>
-                                                        <tr>
-                                                            <td className="border p-2">Per Unit Cost</td>
-                                                            <td className="border p-2">
-                                                                <div className="flex justify-between">
-                                                                    <Input
-                                                                        id="int-name"
-                                                                        className="w-64"
-                                                                        value={mutatedData.id}
-                                                                        onChange={(e) =>
-                                                                            setMutatedData({
-                                                                                ...mutatedData,
-                                                                                id: e.target.value,
-                                                                            })
-                                                                        }
-                                                                    />
-                                                                </div>
-                                                            </td>
-                                                        </tr>
-                                                        <tr>
-                                                            <td className="border p-2">Amount</td>
-
-                                                            <td className="border p-2">
-                                                                <div className="flex justify-between">
-                                                                    <Input
-                                                                        id="int-name"
-                                                                        className="w-64"
-                                                                        value={mutatedData.id}
-                                                                        onChange={(e) =>
-                                                                            setMutatedData({
-                                                                                ...mutatedData,
-                                                                                id: e.target.value,
-                                                                            })
-                                                                        }
-                                                                    />
-                                                                </div>
-                                                            </td>
-                                                        </tr>
-                                                    </table>
-                                                </DialogContent>
-                                            </Dialog>
-                                            <Dialog>
-                                                <DialogTrigger>
-                                                    <Button
-                                                        size={"sm"}
-                                                        className="bg-green-500 hover:bg-green-600"
-                                                    >
-                                                        Edit
-                                                    </Button>
-                                                </DialogTrigger>
-                                                <DialogContent className="min-w-[70vw]">
-                                                    <div className="mb-2 flex items-center justify-between">
-                                                        <h1 className="text-2xl font-bold">
-                                                            Profit Loss Detail - Cost
-                                                        </h1>
-                                                    </div>
-                                                    <table>
-                                                        <tr>
-                                                            <td className="border p-2">Type</td>
-                                                            <td className="border p-2">
-                                                                <Select>
-                                                                    <SelectTrigger className="w-[180px]">
-                                                                        <SelectValue />
-                                                                    </SelectTrigger>
-                                                                    <SelectContent>
-                                                                        <SelectItem value="light">
-                                                                            Sea Export
-                                                                        </SelectItem>
-                                                                        <SelectItem value="light">
-                                                                            Sea Import
-                                                                        </SelectItem>
-                                                                        <SelectItem value="light">
-                                                                            Air Export
-                                                                        </SelectItem>
-                                                                        <SelectItem value="light">
-                                                                            Air Import
-                                                                        </SelectItem>
-                                                                        <SelectItem value="light">
-                                                                            PPJK Sea Export
-                                                                        </SelectItem>
-                                                                        <SelectItem value="light">
-                                                                            PPJK Sea Import
-                                                                        </SelectItem>
-                                                                        <SelectItem value="light">
-                                                                            PPJK Air Export
-                                                                        </SelectItem>
-                                                                        <SelectItem value="light">
-                                                                            Domestic
-                                                                        </SelectItem>
-                                                                        <SelectItem value="light">
-                                                                            Trucking
-                                                                        </SelectItem>
-                                                                    </SelectContent>
-                                                                </Select>
-                                                            </td>
-                                                        </tr>
-                                                        <tr>
-                                                            <td className="border p-2">
-                                                                Customer / Vendor Name
-                                                            </td>
-                                                            <td className="border p-2">
-                                                                <div className="flex gap-2">
-                                                                    <Input
-                                                                        id="continent_code"
-                                                                        className="w-16"
-                                                                        disabled
-                                                                    />
-                                                                    <Dialog>
-                                                                        <DialogTrigger>
-                                                                            <Button variant={"outline"}>:</Button>
-                                                                        </DialogTrigger>
-                                                                        <DialogContent>
-                                                                            <div className="mb-2 flex items-center justify-between">
-                                                                                <h1 className="text-2xl font-bold">
-                                                                                    List Customer
-                                                                                </h1>
-                                                                            </div>
-                                                                            <Table
-                                                                                columnDefs={customer1Column}
-                                                                                dataOnly
-                                                                                loading={false}
-                                                                            />
-                                                                        </DialogContent>
-                                                                    </Dialog>
-                                                                    <Input
-                                                                        id="continent_name"
-                                                                        className="flex-1"
-                                                                        disabled
-                                                                    />
-                                                                </div>
-                                                            </td>
-                                                        </tr>
-                                                        <tr>
-                                                            <td className="border p-2">Account</td>
-                                                            <td className="border p-2">
-                                                                <div className="flex gap-2">
-                                                                    <Input
-                                                                        id="continent_code"
-                                                                        className="w-16"
-                                                                        disabled
-                                                                    />
-                                                                    <Dialog>
-                                                                        <DialogTrigger>
-                                                                            <Button variant={"outline"}>:</Button>
-                                                                        </DialogTrigger>
-                                                                        <DialogContent>
-                                                                            <div className="mb-2 flex items-center justify-between">
-                                                                                <h1 className="text-2xl font-bold">
-                                                                                    List Account
-                                                                                </h1>
-                                                                            </div>
-                                                                            <Table
-                                                                                columnDefs={customer1Column}
-                                                                                dataOnly
-                                                                                loading={false}
-                                                                            />
-                                                                        </DialogContent>
-                                                                    </Dialog>
-                                                                    <Input
-                                                                        id="continent_name"
-                                                                        className="flex-1"
-                                                                        disabled
-                                                                    />
-                                                                </div>
-                                                            </td>
-                                                        </tr>
-                                                        <tr>
-                                                            <td className="border p-2">Description</td>
-                                                            <td className="border p-2">
-                                                                <Textarea
-                                                                    id="continent_code"
-                                                                    className="w-full"
-                                                                    disabled
-                                                                />
-                                                            </td>
-                                                        </tr>
-                                                        <tr>
-                                                            <td className="border p-2">Currency</td>
-                                                            <td className="border p-2">
-                                                                <div className="flex gap-x-4">
-                                                                    <RadioGroup
-                                                                        defaultValue="option-one"
-                                                                        className="col-span-3 flex gap-x-4 gap-y-3"
-                                                                    >
-                                                                        <div className="flex items-center space-x-2">
-                                                                            <RadioGroupItem
-                                                                                value="option-one"
-                                                                                id="option-one"
-                                                                            />
-                                                                            <Label htmlFor="option-one">USD</Label>
-                                                                        </div>
-                                                                        <div className="flex items-center space-x-2">
-                                                                            <RadioGroupItem
-                                                                                value="option-two"
-                                                                                id="option-two"
-                                                                            />
-                                                                            <Label htmlFor="option-two">IDR</Label>
-                                                                        </div>
-                                                                    </RadioGroup>
-
-                                                                    <div className="flex items-center space-x-2 border p-2">
-                                                                        <Checkbox id="agent" />
-                                                                        <label
-                                                                            htmlFor="agent"
-                                                                            className="text-xs font-medium leading-none peer-disabled:cursor-not-allowed peer-disabled:opacity-70"
-                                                                        >
-                                                                            Cost to Cost
-                                                                        </label>
-                                                                    </div>
-
-                                                                    <div className="col-span-4 border rounded">
-                                                                        <div className="p-2 overflow-y-auto space-y-2">
-                                                                            <Label
-                                                                                htmlFor="initial-company"
-                                                                                className="text-right"
-                                                                            >
-                                                                                Original USD
-                                                                            </Label>
-                                                                            <Input
-                                                                                id="int-name"
-                                                                                className="col-span-3"
-                                                                                value={mutatedData.id}
-                                                                                onChange={(e) =>
-                                                                                    setMutatedData({
-                                                                                        ...mutatedData,
-                                                                                        id: e.target.value,
-                                                                                    })
-                                                                                }
-                                                                            />
-                                                                        </div>
-                                                                    </div>
-                                                                    <div className="col-span-4 border rounded">
-                                                                        <div className="p-2 overflow-y-auto space-y-2">
-                                                                            <Label
-                                                                                htmlFor="initial-company"
-                                                                                className="text-right"
-                                                                            >
-                                                                                Original Rate
-                                                                            </Label>
-                                                                            <Input
-                                                                                id="int-name"
-                                                                                className="col-span-3"
-                                                                                value={mutatedData.id}
-                                                                                onChange={(e) =>
-                                                                                    setMutatedData({
-                                                                                        ...mutatedData,
-                                                                                        id: e.target.value,
-                                                                                    })
-                                                                                }
-                                                                            />
-                                                                        </div>
-                                                                    </div>
-                                                                </div>
-                                                            </td>
-                                                        </tr>
-                                                        <tr>
-                                                            <td className="border p-2">Quantity Unit</td>
-                                                            <td className="border p-2">
-                                                                <div className="flex justify-between">
-                                                                    <Input
-                                                                        id="int-name"
-                                                                        className="w-64"
-                                                                        value={mutatedData.id}
-                                                                        onChange={(e) =>
-                                                                            setMutatedData({
-                                                                                ...mutatedData,
-                                                                                id: e.target.value,
-                                                                            })
-                                                                        }
-                                                                    />
-
-                                                                    <div className="flex items-center gap-x-2 p-2 border">
-                                                                        <div className="flex items-center gap-x-2">
-                                                                            <Checkbox id="agent" />
-                                                                            <label
-                                                                                htmlFor="agent"
-                                                                                className="text-xs font-medium leading-none peer-disabled:cursor-not-allowed peer-disabled:opacity-70"
-                                                                            >
-                                                                                +
-                                                                            </label>
-                                                                        </div>
-                                                                        <div className="flex items-center gap-x-2">
-                                                                            <Checkbox id="agent" />
-                                                                            <label
-                                                                                htmlFor="agent"
-                                                                                className="text-xs font-medium leading-none peer-disabled:cursor-not-allowed peer-disabled:opacity-70"
-                                                                            >
-                                                                                -
-                                                                            </label>
-                                                                        </div>
-                                                                    </div>
-                                                                </div>
-                                                            </td>
-                                                        </tr>
-                                                        <tr>
-                                                            <td className="border p-2">Per Unit Cost</td>
-                                                            <td className="border p-2">
-                                                                <div className="flex justify-between">
-                                                                    <Input
-                                                                        id="int-name"
-                                                                        className="w-64"
-                                                                        value={mutatedData.id}
-                                                                        onChange={(e) =>
-                                                                            setMutatedData({
-                                                                                ...mutatedData,
-                                                                                id: e.target.value,
-                                                                            })
-                                                                        }
-                                                                    />
-                                                                </div>
-                                                            </td>
-                                                        </tr>
-                                                        <tr>
-                                                            <td className="border p-2">Amount</td>
-
-                                                            <td className="border p-2">
-                                                                <div className="flex justify-between">
-                                                                    <Input
-                                                                        id="int-name"
-                                                                        className="w-64"
-                                                                        value={mutatedData.id}
-                                                                        onChange={(e) =>
-                                                                            setMutatedData({
-                                                                                ...mutatedData,
-                                                                                id: e.target.value,
-                                                                            })
-                                                                        }
-                                                                    />
-                                                                </div>
-                                                            </td>
-                                                        </tr>
-                                                    </table>
-                                                </DialogContent>
-                                            </Dialog>
-                                            <Dialog>
-                                                <DialogTrigger>
-                                                    <Button
-                                                        size={"sm"}
-                                                        className="bg-green-500 hover:bg-green-600"
-                                                    >
-                                                        Delete
-                                                    </Button>
-                                                </DialogTrigger>
-                                                <DialogContent className="min-w-[70vw]">
-                                                    <div className="mb-2 flex items-center justify-between">
-                                                        <h1 className="text-2xl font-bold">
-                                                            Profit Loss Detail - Cost
-                                                        </h1>
-                                                    </div>
-                                                    <table>
-                                                        <tr>
-                                                            <td className="border p-2">Type</td>
-                                                            <td className="border p-2">
-                                                                <Select>
-                                                                    <SelectTrigger className="w-[180px]">
-                                                                        <SelectValue />
-                                                                    </SelectTrigger>
-                                                                    <SelectContent>
-                                                                        <SelectItem value="light">
-                                                                            Sea Export
-                                                                        </SelectItem>
-                                                                        <SelectItem value="light">
-                                                                            Sea Import
-                                                                        </SelectItem>
-                                                                        <SelectItem value="light">
-                                                                            Air Export
-                                                                        </SelectItem>
-                                                                        <SelectItem value="light">
-                                                                            Air Import
-                                                                        </SelectItem>
-                                                                        <SelectItem value="light">
-                                                                            PPJK Sea Export
-                                                                        </SelectItem>
-                                                                        <SelectItem value="light">
-                                                                            PPJK Sea Import
-                                                                        </SelectItem>
-                                                                        <SelectItem value="light">
-                                                                            PPJK Air Export
-                                                                        </SelectItem>
-                                                                        <SelectItem value="light">
-                                                                            Domestic
-                                                                        </SelectItem>
-                                                                        <SelectItem value="light">
-                                                                            Trucking
-                                                                        </SelectItem>
-                                                                    </SelectContent>
-                                                                </Select>
-                                                            </td>
-                                                        </tr>
-                                                        <tr>
-                                                            <td className="border p-2">
-                                                                Customer / Vendor Name
-                                                            </td>
-                                                            <td className="border p-2">
-                                                                <div className="flex gap-2">
-                                                                    <Input
-                                                                        id="continent_code"
-                                                                        className="w-16"
-                                                                        disabled
-                                                                    />
-                                                                    <Dialog>
-                                                                        <DialogTrigger>
-                                                                            <Button variant={"outline"}>:</Button>
-                                                                        </DialogTrigger>
-                                                                        <DialogContent>
-                                                                            <div className="mb-2 flex items-center justify-between">
-                                                                                <h1 className="text-2xl font-bold">
-                                                                                    List Customer
-                                                                                </h1>
-                                                                            </div>
-                                                                            <Table
-                                                                                columnDefs={customer1Column}
-                                                                                dataOnly
-                                                                                loading={false}
-                                                                            />
-                                                                        </DialogContent>
-                                                                    </Dialog>
-                                                                    <Input
-                                                                        id="continent_name"
-                                                                        className="flex-1"
-                                                                        disabled
-                                                                    />
-                                                                </div>
-                                                            </td>
-                                                        </tr>
-                                                        <tr>
-                                                            <td className="border p-2">Account</td>
-                                                            <td className="border p-2">
-                                                                <div className="flex gap-2">
-                                                                    <Input
-                                                                        id="continent_code"
-                                                                        className="w-16"
-                                                                        disabled
-                                                                    />
-                                                                    <Dialog>
-                                                                        <DialogTrigger>
-                                                                            <Button variant={"outline"}>:</Button>
-                                                                        </DialogTrigger>
-                                                                        <DialogContent>
-                                                                            <div className="mb-2 flex items-center justify-between">
-                                                                                <h1 className="text-2xl font-bold">
-                                                                                    List Account
-                                                                                </h1>
-                                                                            </div>
-                                                                            <Table
-                                                                                columnDefs={customer1Column}
-                                                                                dataOnly
-                                                                                loading={false}
-                                                                            />
-                                                                        </DialogContent>
-                                                                    </Dialog>
-                                                                    <Input
-                                                                        id="continent_name"
-                                                                        className="flex-1"
-                                                                        disabled
-                                                                    />
-                                                                </div>
-                                                            </td>
-                                                        </tr>
-                                                        <tr>
-                                                            <td className="border p-2">Description</td>
-                                                            <td className="border p-2">
-                                                                <Textarea
-                                                                    id="continent_code"
-                                                                    className="w-full"
-                                                                    disabled
-                                                                />
-                                                            </td>
-                                                        </tr>
-                                                        <tr>
-                                                            <td className="border p-2">Currency</td>
-                                                            <td className="border p-2">
-                                                                <div className="flex gap-x-4">
-                                                                    <RadioGroup
-                                                                        defaultValue="option-one"
-                                                                        className="col-span-3 flex gap-x-4 gap-y-3"
-                                                                    >
-                                                                        <div className="flex items-center space-x-2">
-                                                                            <RadioGroupItem
-                                                                                value="option-one"
-                                                                                id="option-one"
-                                                                            />
-                                                                            <Label htmlFor="option-one">USD</Label>
-                                                                        </div>
-                                                                        <div className="flex items-center space-x-2">
-                                                                            <RadioGroupItem
-                                                                                value="option-two"
-                                                                                id="option-two"
-                                                                            />
-                                                                            <Label htmlFor="option-two">IDR</Label>
-                                                                        </div>
-                                                                    </RadioGroup>
-
-                                                                    <div className="flex items-center space-x-2 border p-2">
-                                                                        <Checkbox id="agent" />
-                                                                        <label
-                                                                            htmlFor="agent"
-                                                                            className="text-xs font-medium leading-none peer-disabled:cursor-not-allowed peer-disabled:opacity-70"
-                                                                        >
-                                                                            Cost to Cost
-                                                                        </label>
-                                                                    </div>
-
-                                                                    <div className="col-span-4 border rounded">
-                                                                        <div className="p-2 overflow-y-auto space-y-2">
-                                                                            <Label
-                                                                                htmlFor="initial-company"
-                                                                                className="text-right"
-                                                                            >
-                                                                                Original USD
-                                                                            </Label>
-                                                                            <Input
-                                                                                id="int-name"
-                                                                                className="col-span-3"
-                                                                                value={mutatedData.id}
-                                                                                onChange={(e) =>
-                                                                                    setMutatedData({
-                                                                                        ...mutatedData,
-                                                                                        id: e.target.value,
-                                                                                    })
-                                                                                }
-                                                                            />
-                                                                        </div>
-                                                                    </div>
-                                                                    <div className="col-span-4 border rounded">
-                                                                        <div className="p-2 overflow-y-auto space-y-2">
-                                                                            <Label
-                                                                                htmlFor="initial-company"
-                                                                                className="text-right"
-                                                                            >
-                                                                                Original Rate
-                                                                            </Label>
-                                                                            <Input
-                                                                                id="int-name"
-                                                                                className="col-span-3"
-                                                                                value={mutatedData.id}
-                                                                                onChange={(e) =>
-                                                                                    setMutatedData({
-                                                                                        ...mutatedData,
-                                                                                        id: e.target.value,
-                                                                                    })
-                                                                                }
-                                                                            />
-                                                                        </div>
-                                                                    </div>
-                                                                </div>
-                                                            </td>
-                                                        </tr>
-                                                        <tr>
-                                                            <td className="border p-2">Quantity Unit</td>
-                                                            <td className="border p-2">
-                                                                <div className="flex justify-between">
-                                                                    <Input
-                                                                        id="int-name"
-                                                                        className="w-64"
-                                                                        value={mutatedData.id}
-                                                                        onChange={(e) =>
-                                                                            setMutatedData({
-                                                                                ...mutatedData,
-                                                                                id: e.target.value,
-                                                                            })
-                                                                        }
-                                                                    />
-
-                                                                    <div className="flex items-center gap-x-2 p-2 border">
-                                                                        <div className="flex items-center gap-x-2">
-                                                                            <Checkbox id="agent" />
-                                                                            <label
-                                                                                htmlFor="agent"
-                                                                                className="text-xs font-medium leading-none peer-disabled:cursor-not-allowed peer-disabled:opacity-70"
-                                                                            >
-                                                                                +
-                                                                            </label>
-                                                                        </div>
-                                                                        <div className="flex items-center gap-x-2">
-                                                                            <Checkbox id="agent" />
-                                                                            <label
-                                                                                htmlFor="agent"
-                                                                                className="text-xs font-medium leading-none peer-disabled:cursor-not-allowed peer-disabled:opacity-70"
-                                                                            >
-                                                                                -
-                                                                            </label>
-                                                                        </div>
-                                                                    </div>
-                                                                </div>
-                                                            </td>
-                                                        </tr>
-                                                        <tr>
-                                                            <td className="border p-2">Per Unit Cost</td>
-                                                            <td className="border p-2">
-                                                                <div className="flex justify-between">
-                                                                    <Input
-                                                                        id="int-name"
-                                                                        className="w-64"
-                                                                        value={mutatedData.id}
-                                                                        onChange={(e) =>
-                                                                            setMutatedData({
-                                                                                ...mutatedData,
-                                                                                id: e.target.value,
-                                                                            })
-                                                                        }
-                                                                    />
-                                                                </div>
-                                                            </td>
-                                                        </tr>
-                                                        <tr>
-                                                            <td className="border p-2">Amount</td>
-
-                                                            <td className="border p-2">
-                                                                <div className="flex justify-between">
-                                                                    <Input
-                                                                        id="int-name"
-                                                                        className="w-64"
-                                                                        value={mutatedData.id}
-                                                                        onChange={(e) =>
-                                                                            setMutatedData({
-                                                                                ...mutatedData,
-                                                                                id: e.target.value,
-                                                                            })
-                                                                        }
-                                                                    />
-                                                                </div>
-                                                            </td>
-                                                        </tr>
-                                                    </table>
-                                                </DialogContent>
-                                            </Dialog>
+                                            <Button
+                                                size={"sm"}
+                                                className="bg-green-500 hover:bg-green-600"
+                                                onClick={() => openAddIncomeModal(TransactionType.COST)}
+                                            >
+                                                Add
+                                            </Button>
+                                            <Button
+                                                size={"sm"}
+                                                className="bg-green-500 hover:bg-green-600"
+                                                onClick={() => {
+                                                    setIncomeModal(true)
+                                                }}
+                                            >
+                                                Edit
+                                            </Button>
+                                            <Button
+                                                size={"sm"}
+                                                className="bg-green-500 hover:bg-green-600"
+                                                onClick={removeIncomeData}
+                                            >
+                                                Delete
+                                            </Button>
                                         </div>
 
                                         <div className="flex gap-x-2">
@@ -3601,12 +2679,10 @@ function ModalCreate({ open, save, close, data }: modal) {
                                                     <Input
                                                         id="int-name"
                                                         className="col-span-3"
-                                                        value={mutatedData.id}
-                                                        onChange={(e) =>
-                                                            setMutatedData({
-                                                                ...mutatedData,
-                                                                id: e.target.value,
-                                                            })
+                                                        disabled
+                                                        value={mutatedData.bookingConfirmationProfitloss?.incomeCost && mutatedData.bookingConfirmationProfitloss?.incomeCost.length > 0 ?
+                                                            formatCurrencyUSD(mutatedData.bookingConfirmationProfitloss?.incomeCost.reduce((prev, curr) => curr.transactionType == TransactionType.COST && !curr.costToCost ? prev + curr.convertedUSD : prev, 0)) :
+                                                            0
                                                         }
                                                     />
                                                 </div>
@@ -3619,12 +2695,10 @@ function ModalCreate({ open, save, close, data }: modal) {
                                                     <Input
                                                         id="int-name"
                                                         className="col-span-3"
-                                                        value={mutatedData.id}
-                                                        onChange={(e) =>
-                                                            setMutatedData({
-                                                                ...mutatedData,
-                                                                id: e.target.value,
-                                                            })
+                                                        disabled
+                                                        value={mutatedData.bookingConfirmationProfitloss?.incomeCost && mutatedData.bookingConfirmationProfitloss?.incomeCost.length > 0 ?
+                                                            formatCurrencyIDR(mutatedData.bookingConfirmationProfitloss?.incomeCost.reduce((prev, curr) => curr.transactionType == TransactionType.COST && !curr.costToCost ? prev + curr.convertedIDR : prev, 0)) :
+                                                            0
                                                         }
                                                     />
                                                 </div>
@@ -3660,28 +2734,32 @@ export default function BookingConfirmationPage() {
             headerName: "del",
             width: 100,
         },
-        { field: "code", headerName: "BC Sts", cellStyle: { textAlign: "center" } },
-        { field: "airlineCode", headerName: "Booking Date" },
-        { field: "airlineName", headerName: "Job" },
+        { field: "approvalStatus", headerName: "BC Sts", cellStyle: { textAlign: "center" } },
+        { field: "bookingDate", headerName: "Booking Date" },
+        { field: "job.jobName", headerName: "Job" },
         { field: "airlineName", headerName: "Shipment" },
-        { field: "airlineName", headerName: "Volume" },
-        { field: "airlineName", headerName: "Customer Name" },
-        { field: "airlineName", headerName: "Receipt Place" },
-        { field: "airlineName", headerName: "Delivery Place" },
-        { field: "airlineName", headerName: "Approval Date" },
-        { field: "airlineName", headerName: "MKT Name" },
+        { field: "bookingConfirmationCargo.volume", headerName: "Volume" },
+        { field: "customer.name", headerName: "Customer Name" },
+        { field: "bookingConfirmationDetail.receipt.name", headerName: "Receipt Place" },
+        { field: "bookingConfirmationDetail.delivery.name", headerName: "Delivery Place" },
+        { field: "approvalDate", headerName: "Approval Date" },
+        { field: "marketingUser.name", headerName: "MKT Name" },
         {
             field: "createdAt",
             headerName: "Entry Date",
             valueFormatter: (p) => dateFormat(p.value),
         },
-        { field: "airlineName", headerName: "Created By" },
+        { field: "createdBy", headerName: "Created By" },
         { field: "airlineName", headerName: "Shipment No" },
-        { field: "airlineName", headerName: "Modified Date" },
-        { field: "airlineName", headerName: "Modified By" },
-        { field: "airlineName", headerName: "Approved By" },
-        { field: "airlineName", headerName: "Ref SI Shipper" },
-        { field: "airlineName", headerName: "Approval Credit" },
+        {
+            field: "updatedAt",
+            headerName: "Modified Date",
+            valueFormatter: (p) => dateFormat(p.value),
+        },
+        { field: "updatedBy", headerName: "Modified By" },
+        { field: "approvedBy", headerName: "Approved By" },
+        { field: "refShipper", headerName: "Ref SI Shipper" },
+        { field: "approvalCredit", headerName: "Approval Credit" },
     ]);
     const [bookingConfirmationColumn, setBookingConfirmationColumn] = useState<
         ColDef[]

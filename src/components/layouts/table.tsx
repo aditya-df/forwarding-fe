@@ -54,14 +54,13 @@ const TableComponent: React.FC<TableComponentProps> = (props) => {
 
     const gridRef = useRef<AgGridReact>(null);
     const onSelectionChanged = useCallback(() => {
-        console.log("onSelectionChanged");
         const selectedRows = gridRef.current!.api.getSelectedRows();
-
+        console.log(selectedRows)
         if (setRowSelection)
             setRowSelection(selectedRows.length === 1 ? selectedRows[0] : null);
     }, []);
 
-    const isRowSelectable = (rowNode: any) => !rowNode.data.isDeleted
+    const isRowSelectable = (rowNode: any) => 'isDeleted' in rowNode.data ? !rowNode.data.isDeleted : true
     const getRowStyle = (params: any) => {
         if (params.data.isDeleted) {
             return { background: '#eee' };

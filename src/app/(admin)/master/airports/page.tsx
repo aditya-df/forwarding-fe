@@ -88,8 +88,8 @@ function ModalCreate({ open, save, close, data }: modal) {
                         <Input
                             id="int-name"
                             className="col-span-3"
-                            value={mutatedData.code}
-                            onChange={(e) => setMutatedData({ ...mutatedData, code: e.target.value })}
+                            value={mutatedData.airportCode}
+                            onChange={(e) => setMutatedData({ ...mutatedData, airportCode: e.target.value })}
                         />
                     </div>
                     <div className="grid grid-cols-4 gap-4 items-center">
@@ -99,8 +99,8 @@ function ModalCreate({ open, save, close, data }: modal) {
                         <Input
                             id="initial-company"
                             className="col-span-3"
-                            value={mutatedData.portName}
-                            onChange={(e) => setMutatedData({ ...mutatedData, portName: e.target.value })}
+                            value={mutatedData.airportName}
+                            onChange={(e) => setMutatedData({ ...mutatedData, airportName: e.target.value })}
                         />
                     </div>
                     <div className="grid grid-cols-4 gap-4 items-center">
@@ -223,14 +223,14 @@ export default function AirlinePage() {
                 />
             </div>
             <ModalCreate
-                open={modalType === 'create' || (modalType === 'edit' && selectedData?.portName != null && 'portName' in selectedData)}
+                open={modalType === 'create' || (modalType === 'edit' && selectedData?.airportName != null && 'airportName' in selectedData)}
                 close={closeModal}
                 save={handleSaveModal}
                 data={selectedData}
             />
-            <ModalConfirmation open={modalType === 'delete' && selectedData?.portName != null && 'id' in selectedData} close={closeModal} save={handleDelete} />
+            <ModalConfirmation open={modalType === 'delete' && selectedData?.airportName != null && 'id' in selectedData} close={closeModal} save={handleDelete} />
             <ModalNotification
-                open={(modalType === 'delete' || modalType === 'edit') && selectedData?.portName == null}
+                open={(modalType === 'delete' || modalType === 'edit') && selectedData?.airportName == null}
                 close={closeModal} save={handleDelete}
             />
         </div>

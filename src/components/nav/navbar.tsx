@@ -266,7 +266,7 @@ export default function Component() {
             <DropdownMenuTrigger>
               <div className="flex gap-x-2 items-center">
                 <Avatar className="h-8 w-8">
-                  <AvatarImage src="/placeholder-user.jpg" />
+                  {/* <AvatarImage src="/placeholder-user.jpg" /> */}
                   <AvatarFallback>JD</AvatarFallback>
                 </Avatar>
                 <span className="hidden md:inline">John Doe</span>

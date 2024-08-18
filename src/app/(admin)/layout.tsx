@@ -16,11 +16,9 @@ export default function RootLayout({
     children: React.ReactNode;
 }>) {
     return (
-        <html lang="en">
-            <body className={cn(inter.className, 'min-h-screen overflow-x-hidden flex flex-col')}>
-                <Navbar />
-                {children}
-            </body>
-        </html>
+        <main className={cn(inter.className, 'min-h-screen overflow-x-hidden flex flex-col')}>
+            <Navbar />
+            {children}
+        </main>
     );
 }

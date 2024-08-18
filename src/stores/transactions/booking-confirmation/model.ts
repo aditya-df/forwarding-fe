@@ -11,12 +11,12 @@ import { Data as DataAirline } from "../../master/airlines/model";
 import { Data as DataVessel } from "../../master/vessels/model";
 
 export enum TransactionType {
-  "COST",
-  "INCOME",
+  COST = "COST",
+  INCOME = "INCOME",
 }
 export enum KursType {
-  "USD",
-  "IDR",
+  USD = "USD",
+  IDR = "IDR",
 }
 export enum ContainerType {
   GP = "GP - GENERAL PURPOSE",
@@ -29,55 +29,69 @@ export enum ContainerType {
   NOR = "NOR - NON OPERATING REFERER",
 }
 export enum PackageType {
-  GPL = "GPL - General Packaging",
-  ALU = "ALU - ALUMINIUM PLT(S)",
-  BAG = "BAG - BAG(S)",
-  BLE = "BLE - BALE(S)",
-  BOX = " BOX - BOX(ES)",
-  CS = "CS - CASE(S)",
-  CTN = "CARTON(S)",
-  EA = "EA - EACH",
-  LCL = "LCL - CBM",
-  PAL = "PAL - PAL(S)",
-  PCS = "PCS - PIECE(S)",
-  PKG = "PKG - PACKAGE(S)",
-  PLT = "PLT - PALLET(S)",
-  PLY = "PLY - PLYWOOD(S)",
-  ROL = "ROL - ROLL(S)",
-  SET = "SET - SET",
-  UNT = "UNIT (S)",
-  WCR = "WOODEN CRATE(S)",
+  "GPL - General Packaging" = "GPL - General Packaging",
+  "ALU - ALUMINIUM PLT(S)" = "ALU - ALUMINIUM PLT(S)",
+  "BAG - BAG(S)" = "BAG - BAG(S)",
+  "BLE - BALE(S)" = "BLE - BALE(S)",
+  "BOX - BOX(ES)" = "BOX - BOX(ES)",
+  "CS - CASE(S)" = "CS - CASE(S)",
+  "CARTON(S)" = "CARTON(S)",
+  "EA - EACH" = "EA - EACH",
+  "LCL - CBM" = "LCL - CBM",
+  "PAL - PAL(S)" = "PAL - PAL(S)",
+  "PCS - PIECE(S)" = "PCS - PIECE(S)",
+  "PKG - PACKAGE(S)" = "PKG - PACKAGE(S)",
+  "PLT - PALLET(S)" = "PLT - PALLET(S)",
+  "PLY - PLYWOOD(S)" = "PLY - PLYWOOD(S)",
+  "ROL - ROLL(S)" = "ROL - ROLL(S)",
+  "SET - SET" = "SET - SET",
+  "UNIT (S)" = "UNIT (S)",
+  "WOODEN CRATE(S)" = "WOODEN CRATE(S)",
 }
-interface EstimatedProfitLossItem {
-  account: DataAccount;
-  customerType: string;
-  customer: DataContact;
-  transactionType: TransactionType;
-  description: string;
-  kursType: KursType;
-  originalUSD: number;
-  originalIDR: number;
-  costToCost: boolean;
-  convertedIDR: number;
-  convertedUSD: number;
-  quantity: number;
-  perUnitCost: number;
-  totalAmount: number;
+export enum CustomerType {
+  CUSTOMER = "Customer",
+  AGENT = "Agent",
+  SHIPPER = "Shipper",
+  CONSIGNEE = "Consignee",
+  EMKL = "EMKL",
+  DISCOUNT = "Discount",
+  DEPO = "Depo",
+}
+export class EstimatedProfitLossItem {
+  id!: number;
+  account!: DataAccount;
+  customerType!: string;
+  customer!: DataContact;
+  transactionType!: TransactionType;
+  description!: string;
+  kursType!: KursType;
+  originalUSD!: number;
+  originalIDR!: number;
+  costToCost!: boolean;
+  convertedIDR!: number;
+  convertedUSD!: number;
+  quantity!: number;
+  perUnitCost!: number;
+  totalAmount!: number;
 }
 
 export class Data extends BaseData {
   bookingDate!: string;
-  job!: DataJob;
+  job!: DataJob | undefined;
   customer!: DataContact;
   customerAddress!: string;
   customerPic!: string;
   customerEmail!: string;
   customerPhone!: string;
-  principle!: DataPrinciple;
+  principle!: DataPrinciple | undefined;
   bookingParty!: DataContact;
   consignee!: DataContact;
   shipper!: DataContact;
+  shipperAddress?: string;
+  bookingPartyAddress?: string;
+  consigneeAddress?: string;
   marketing!: DataUser;
+  marketingUser!: DataUser;
   shipmentStatus!: string;
   bookingConfirmationDetail!: {
     receipt: DataCity;
@@ -88,7 +102,7 @@ export class Data extends BaseData {
     airportDestination: DataAirport;
     finalDestination: string;
     vessel: DataVessel;
-    airline: DataAirport;
+    airline: DataAirline;
     agent: DataContact;
     emkl: DataContact;
     depo: DataContact;
@@ -107,7 +121,7 @@ export class Data extends BaseData {
     stuffingDate: string;
     stuffingPlace: string;
     stuffingNote: string;
-    containerType: ContainerType;
+    containerType: ContainerType | string;
     creditTerm: boolean;
     detailRemark: string;
     voyageNo: string;
@@ -117,7 +131,7 @@ export class Data extends BaseData {
     marksNumber: string;
     cargoDescription: string;
     numberOfPackage: string;
-    packagingType: PackageType;
+    packagingType: PackageType | string;
     grossWeight: number;
     volume: number;
     chargable: string;
@@ -129,8 +143,8 @@ export class Data extends BaseData {
     marginRatioCost: number;
     totalIDR: number;
     totalUSD: number;
-    buyingRate: number;
-    sellingRate: number;
+    buyingRate: number | string;
+    sellingRate: number | string;
     totalIncomeIDR: number;
     totalIncomeUSD: number;
     totalCostIDR: number;
@@ -140,4 +154,6 @@ export class Data extends BaseData {
 
   bookingStatus?: string;
   approvalData?: string;
+  reference?: string;
+  refShipper?: string;
 }
