@@ -282,7 +282,7 @@ function ModalCreate({ open, save, close, data }: modal) {
           </div>
           <div className="grid grid-cols-4 gap-4 items-center">
             <Label htmlFor="int-name" className="text-right">
-              Cc Status
+              Co Status
             </Label>
             <RadioGroup
               value={mutatedData.contactStatus}
@@ -451,7 +451,7 @@ function ModalCreate({ open, save, close, data }: modal) {
           </div>
           <div className="grid grid-cols-4 gap-4 items-center">
             <Label htmlFor="initial-company" className="text-right">
-              NIK
+              NIB
             </Label>
             <Input
               id="initial-company"
