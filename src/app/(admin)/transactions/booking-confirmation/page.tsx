@@ -36,7 +36,7 @@ import { Data as DataKurs } from '@/stores/master/kurs/model';
 import { useStore as useStoreAccounts } from '@/stores/master/accounts/useStore';
 import { Data as DataAccounts } from '@/stores/master/accounts/model';
 
-import { cn, dateFormat, formatCurrencyIDR, formatCurrencyUSD, postData, putData } from "@/lib/utils";
+import { cn, dateFormat, formatCurrencyIDR, formatCurrencyUSD, formatNumber, postData, putData, removeCommas } from "@/lib/utils";
 
 import Table from "@/components/layouts/table";
 import { Button } from "@/components/ui/button";
@@ -156,10 +156,6 @@ function ModalCreate({ open, save, close, data }: modal) {
         setMutatedData({ ...data });
     }, [data]);
 
-    const [selectedJob, setSelectedJob] = useState<DataJob>();
-    const [selectedPrinciple, setSelectedPrinciple] = useState<DataPrinciples>();
-
-    const [cityModal, setCityModal] = useState(false);
     const [cityColumn, setCityColumn] = useState<ColDef[]>([
         {
             field: "internationalCode",
@@ -171,12 +167,13 @@ function ModalCreate({ open, save, close, data }: modal) {
 
     const [contactColumn, setContactColumn] = useState<ColDef[]>([
         {
-            field: "internationalCode",
+            field: "id",
             headerName: "Code",
             cellStyle: { textAlign: "center" },
+            valueFormatter: p => p.value.toString().padStart(6, '0')
         },
         { field: "name", headerName: "Name" },
-        { field: "name", headerName: "Address" },
+        { field: "contactAddress[0].address", headerName: "Address" },
     ]);
 
     const [customerModal, setCustomerModal] = useState(false);
@@ -305,6 +302,7 @@ function ModalCreate({ open, save, close, data }: modal) {
             cellStyle: { textAlign: "center" },
         },
         { field: "airportName", headerName: "Name" },
+        { field: "city.name", headerName: "City" },
     ]);
     const [airportDepartureModal, setAirportDepartureModal] = useState(false);
     const setAirportDepartureSelected = (airportDeparture: DataAirport) => {
@@ -484,6 +482,9 @@ function ModalCreate({ open, save, close, data }: modal) {
         { field: "", headerName: "Sign" },
     ]);
     const [incomeModal, setIncomeModal] = useState(false)
+    useEffect(() => {
+        setSelectedIncomeCost(new EstimatedProfitLossItem())
+    }, [incomeModal])
     const openAddIncomeModal = (transactionType: TransactionType) => {
         setSelectedIncomeCost({ ...selectedIncomeCost, transactionType })
         setIncomeModal(true)
@@ -498,7 +499,7 @@ function ModalCreate({ open, save, close, data }: modal) {
             {
                 ...selectedIncomeCost,
                 quantity: parseInt(quantity.toString()),
-                totalAmount: selectedIncomeCost?.perUnitCost ? selectedIncomeCost?.perUnitCost * parseInt(quantity.toString()) : 0,
+                totalAmount: selectedIncomeCost?.perUnitCost ? selectedIncomeCost?.perUnitCost * (quantity != '' ? parseInt(quantity.toString()) : 1) : 0,
                 convertedIDR: selectedIncomeCost?.kursType === KursType.USD ?
                     selectedIncomeCost?.perUnitCost * parseInt(quantity.toString()) * mutatedData.bookingConfirmationProfitloss?.kursRate :
                     selectedIncomeCost?.perUnitCost * parseInt(quantity.toString()),
@@ -513,7 +514,7 @@ function ModalCreate({ open, save, close, data }: modal) {
             {
                 ...selectedIncomeCost,
                 perUnitCost: parseInt(quantityCost.toString()),
-                totalAmount: selectedIncomeCost?.quantity ? selectedIncomeCost?.quantity * parseInt(quantityCost.toString()) : 0,
+                totalAmount: selectedIncomeCost?.quantity ? selectedIncomeCost?.quantity * (quantityCost != '' ? parseInt(quantityCost.toString()) : 1) : 0,
                 convertedIDR: selectedIncomeCost?.kursType === KursType.USD ?
                     selectedIncomeCost?.quantity * parseInt(quantityCost.toString()) * mutatedData.bookingConfirmationProfitloss?.kursRate :
                     selectedIncomeCost?.quantity * parseInt(quantityCost.toString()),
@@ -589,16 +590,14 @@ function ModalCreate({ open, save, close, data }: modal) {
     }, [margin, cost])
 
     const setBuyingRate = (value: string) => {
-        let buyingRate: number | string = value
+        const buyingRate: number | string = formatNumber(value)
         let kursRate: number | string = mutatedData.bookingConfirmationProfitloss?.kursRate
         if (value === '') {
             kursRate = parseFloat(kursData?.value)
         }
         if (value !== "") {
-            buyingRate = parseInt(value)
-
             if (mutatedData.bookingConfirmationProfitloss?.sellingRate) {
-                kursRate = (buyingRate + parseInt(mutatedData.bookingConfirmationProfitloss?.sellingRate.toString())) / 2
+                kursRate = (parseInt(removeCommas(value)) + parseInt(removeCommas(mutatedData.bookingConfirmationProfitloss?.sellingRate.toString()))) / 2
             }
         }
 
@@ -612,16 +611,14 @@ function ModalCreate({ open, save, close, data }: modal) {
         })
     }
     const setSellingRate = (value: string) => {
-        let sellingRate: number | string = value
+        let sellingRate: number | string = formatNumber(value)
         let kursRate: number | string = mutatedData.bookingConfirmationProfitloss?.kursRate
         if (value === '') {
             kursRate = parseFloat(kursData?.value)
         }
         if (value !== "") {
-            sellingRate = parseInt(value)
-
             if (mutatedData.bookingConfirmationProfitloss?.buyingRate) {
-                kursRate = (sellingRate + parseInt(mutatedData.bookingConfirmationProfitloss?.buyingRate.toString())) / 2
+                kursRate = (parseInt(removeCommas(value)) + parseInt(removeCommas(mutatedData.bookingConfirmationProfitloss?.buyingRate.toString()))) / 2
             }
         }
 
@@ -675,7 +672,7 @@ function ModalCreate({ open, save, close, data }: modal) {
         setMutatedData(updatedData);
         save(updatedData);
     }
-    const [date, setDate] = useState<Date>()
+
     return (
         <Dialog open={open} onOpenChange={close}>
             <DialogContent className="min-w-[100vw] max-h-[95vh] overflow-y-auto pt-0">
@@ -757,7 +754,7 @@ function ModalCreate({ open, save, close, data }: modal) {
                         </div>
                         <div className="grid grid-cols-4 gap-4 items-center">
                             <Label htmlFor="initial-company" className="text-right">
-                                Booking Date
+                                Booking Date <span className="text-red-500">*</span>
                             </Label>
                             <Popover>
                                 <PopoverTrigger asChild>
@@ -788,7 +785,7 @@ function ModalCreate({ open, save, close, data }: modal) {
                         </div>
                         <div className="grid grid-cols-4 gap-4 items-center">
                             <Label htmlFor="initial-company" className="text-right">
-                                Job Type
+                                Job Type <span className="text-red-500">*</span>
                             </Label>
                             <Select
                                 value={mutatedData?.job?.jobCode}
@@ -817,7 +814,7 @@ function ModalCreate({ open, save, close, data }: modal) {
                         </div>
                         <div className="grid grid-cols-4 gap-4 items-center">
                             <Label htmlFor="initial-company" className="text-right">
-                                Principle By
+                                Principle By <span className="text-red-500">*</span>
                             </Label>
                             <Select
                                 value={mutatedData?.principle?.id}
@@ -863,7 +860,7 @@ function ModalCreate({ open, save, close, data }: modal) {
                             <div className="p-2 overflow-y-auto space-y-2">
                                 <div className="grid grid-cols-4 gap-4 items-center">
                                     <Label htmlFor="city" className="text-right">
-                                        Name
+                                        Name <span className="text-red-500">*</span>
                                     </Label>
                                     <div className="col-span-3 flex gap-2">
                                         <Input
@@ -906,7 +903,7 @@ function ModalCreate({ open, save, close, data }: modal) {
                                 </div>
                                 <div className="grid grid-cols-4 gap-4 items-center">
                                     <Label htmlFor="initial-company" className="text-right">
-                                        PIC
+                                        PIC <span className="text-red-500">*</span>
                                     </Label>
                                     <Input
                                         id="initial-company"
@@ -1259,7 +1256,7 @@ function ModalCreate({ open, save, close, data }: modal) {
                                 <div className="grid grid-cols-2 gap-x-8 gap-y-2">
                                     <div className="grid grid-cols-4 gap-4 items-center">
                                         <Label htmlFor="receipt" className="text-right">
-                                            Place of Receipt
+                                            Place of Receipt <span className="text-red-500">*</span>
                                         </Label>
                                         <div className="col-span-3 flex gap-2">
                                             <Input
@@ -1290,7 +1287,7 @@ function ModalCreate({ open, save, close, data }: modal) {
 
                                     <div className="grid grid-cols-4 gap-4 items-center">
                                         <Label htmlFor="city" className="text-right">
-                                            Place of Delivery
+                                            Place of Delivery <span className="text-red-500">*</span>
                                         </Label>
                                         <div className="col-span-3 flex gap-2">
                                             <Input
@@ -1321,7 +1318,7 @@ function ModalCreate({ open, save, close, data }: modal) {
 
                                     <div className="grid grid-cols-4 gap-4 items-center">
                                         <Label htmlFor="city" className="text-right">
-                                            Port of Loading
+                                            Port of Loading <span className="text-red-500">*</span>
                                         </Label>
                                         <div className="col-span-3 flex gap-2">
                                             <Input
@@ -1352,7 +1349,7 @@ function ModalCreate({ open, save, close, data }: modal) {
 
                                     <div className="grid grid-cols-4 gap-4 items-center">
                                         <Label htmlFor="city" className="text-right">
-                                            Port of Discharge
+                                            Port of Discharge <span className="text-red-500">*</span>
                                         </Label>
                                         <div className="col-span-3 flex gap-2">
                                             <Input id="continent_code" className="w-16" disabled value={mutatedData.bookingConfirmationDetail?.portDischarge?.code} />
@@ -1628,7 +1625,7 @@ function ModalCreate({ open, save, close, data }: modal) {
 
                                         <div className="grid grid-cols-4 gap-4 items-center">
                                             <Label htmlFor="int-name" className="text-right">
-                                                Service Type
+                                                Service Type <span className="text-red-500">*</span>
                                             </Label>
                                             <RadioGroup
                                                 defaultValue="option-one"
@@ -1675,7 +1672,7 @@ function ModalCreate({ open, save, close, data }: modal) {
 
                                         <div className="grid grid-cols-4 gap-4 items-center">
                                             <Label htmlFor="int-name" className="text-right">
-                                                Freight
+                                                Freight <span className="text-red-500">*</span>
                                             </Label>
                                             <RadioGroup
                                                 defaultValue="option-one"
@@ -1701,7 +1698,7 @@ function ModalCreate({ open, save, close, data }: modal) {
 
                                         <div className="grid grid-cols-4 gap-4 items-center">
                                             <Label htmlFor="int-name" className="text-right">
-                                                Volume
+                                                Volume <span className="text-red-500">*</span>
                                             </Label>
                                             <RadioGroup
                                                 defaultValue="option-one"
@@ -1965,7 +1962,7 @@ function ModalCreate({ open, save, close, data }: modal) {
                                     <div className="grid gap-y-2 p-2">
                                         <div className="grid grid-cols-4 gap-4 items-center">
                                             <Label htmlFor="code" className="text-right">
-                                                Stuffing Date
+                                                Stuffing Date <span className="text-red-500">*</span>
                                             </Label>
                                             <Popover>
                                                 <PopoverTrigger asChild>
@@ -2002,7 +1999,7 @@ function ModalCreate({ open, save, close, data }: modal) {
                                         </div>
                                         <div className="grid grid-cols-4 gap-4 items-center">
                                             <Label htmlFor="stuffing_place" className="text-right">
-                                                Place of Stuffing
+                                                Place of Stuffing <span className="text-red-500">*</span>
                                             </Label>
                                             <Input
                                                 id="stuffing_place"
@@ -2112,7 +2109,7 @@ function ModalCreate({ open, save, close, data }: modal) {
 
                                         <div className="grid grid-cols-4 gap-4 items-center">
                                             <Label htmlFor="cargoDescription" className="text-right">
-                                                Cargo Description
+                                                Cargo Description <span className="text-red-500">*</span>
                                             </Label>
                                             <Textarea
                                                 id="cargoDescription"
@@ -2180,7 +2177,7 @@ function ModalCreate({ open, save, close, data }: modal) {
 
                                         <div className="grid grid-cols-4 gap-4 items-center">
                                             <Label htmlFor="grossWeight" className="text-right">
-                                                Gross Weight (KG)
+                                                Gross Weight (KG) <span className="text-red-500">*</span>
                                             </Label>
                                             <Input
                                                 id="grossWeight"
@@ -2200,7 +2197,7 @@ function ModalCreate({ open, save, close, data }: modal) {
 
                                         <div className="grid grid-cols-4 gap-4 items-center">
                                             <Label htmlFor="volume" className="text-right">
-                                                Volume (CBM)
+                                                Volume (CBM) <span className="text-red-500">*</span>
                                             </Label>
                                             <Input
                                                 id="volume"
@@ -2240,7 +2237,7 @@ function ModalCreate({ open, save, close, data }: modal) {
 
                                         <div className="grid grid-cols-4 gap-4 items-center">
                                             <Label htmlFor="specialInstructiom" className="text-right">
-                                                Special Instruction
+                                                Special Instruction <span className="text-red-500">*</span>
                                             </Label>
                                             <Textarea id='specialInstructiom' className="col-span-3"
                                                 value={mutatedData.bookingConfirmationCargo?.specialInstruction}
@@ -2341,7 +2338,9 @@ function ModalCreate({ open, save, close, data }: modal) {
                                                     id="int-name"
                                                     className="col-span-3"
                                                     value={mutatedData.bookingConfirmationProfitloss?.buyingRate}
-                                                    onChange={(e) => setBuyingRate(e.target.value)}
+                                                    onChange={(e) => {
+                                                        setBuyingRate(e.target.value)
+                                                    }}
                                                 />
                                             </div>
                                             <div className="grid grid-cols-4 gap-x-2">
@@ -2400,13 +2399,23 @@ function ModalCreate({ open, save, close, data }: modal) {
                                                             <td className="border p-2">
                                                                 <Select
                                                                     value={selectedIncomeCost?.customerType}
-                                                                    onValueChange={(value) =>
-                                                                        setSelectedIncomeCost(
-                                                                            {
+                                                                    onValueChange={(value) => {
+                                                                        if (value == 'CUSTOMER') {
+                                                                            setSelectedIncomeCost({
                                                                                 ...selectedIncomeCost,
                                                                                 customerType: value,
-                                                                            }
-                                                                        )
+                                                                                customer: mutatedData.customer,
+                                                                            });
+                                                                        } else {
+                                                                            setSelectedIncomeCost(
+                                                                                {
+                                                                                    ...selectedIncomeCost,
+                                                                                    customerType: value,
+                                                                                    customer: new DataContact(),
+                                                                                }
+                                                                            )
+                                                                        }
+                                                                    }
                                                                     }
                                                                 >
                                                                     <SelectTrigger className="w-[180px]">
@@ -2556,6 +2565,7 @@ function ModalCreate({ open, save, close, data }: modal) {
                                                                                 id="int-name"
                                                                                 className="col-span-3"
                                                                                 disabled
+                                                                                defaultValue={formatCurrencyIDR(parseFloat(mutatedData.bookingConfirmationProfitloss?.kursRate.toString()))}
                                                                             />
                                                                         </div>
                                                                     </div>
@@ -2584,6 +2594,7 @@ function ModalCreate({ open, save, close, data }: modal) {
                                                                     <Input
                                                                         id="int-name"
                                                                         className="w-64"
+                                                                        type="number"
                                                                         value={selectedIncomeCost?.quantity}
                                                                         onChange={(e) =>
                                                                             setQuantity(e.target.value)
@@ -2620,6 +2631,7 @@ function ModalCreate({ open, save, close, data }: modal) {
                                                                     <Input
                                                                         id="int-name"
                                                                         className="w-64"
+                                                                        type="number"
                                                                         value={selectedIncomeCost?.perUnitCost}
                                                                         onChange={(e) =>
                                                                             setUnitCost(e.target.value)

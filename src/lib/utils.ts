@@ -32,6 +32,16 @@ export function formatCurrencyUSD(amount: number): string {
     maximumFractionDigits: 2,
   }).format(amount);
 }
+export function formatNumber(value: string): string {
+  if (/^[0-9,]*$/.test(value)) {
+    const rawValue = value.replace(/,/g, "");
+    return rawValue.replace(/\B(?=(\d{3})+(?!\d))/g, ",");
+  }
+  return value.slice(0, -1);
+}
+export function removeCommas(str: string): string {
+  return str.replace(/,/g, "");
+}
 
 export interface Action<T> {
   setSelectedData: (obj: State<T>["selectedData"]) => void;
