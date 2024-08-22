@@ -3,6 +3,7 @@
 import { use, useEffect, useMemo, useState } from "react";
 import { ColDef } from "ag-grid-community";
 import { format } from "date-fns"
+import { NumericFormat } from 'react-number-format';
 
 import { useStore } from "@/stores/transactions/booking-confirmation/useStore";
 import { Data, PackageType, CustomerType, EstimatedProfitLossItem, KursType, TransactionType } from "@/stores/transactions/booking-confirmation/model";
@@ -483,12 +484,17 @@ function ModalCreate({ open, save, close, data }: modal) {
     ]);
     const [incomeModal, setIncomeModal] = useState(false)
     useEffect(() => {
-        setSelectedIncomeCost(new EstimatedProfitLossItem())
+        if (!incomeModal)
+            setSelectedIncomeCost(new EstimatedProfitLossItem())
     }, [incomeModal])
     const openAddIncomeModal = (transactionType: TransactionType) => {
-        setSelectedIncomeCost({ ...selectedIncomeCost, transactionType })
+        const object = { ...selectedIncomeCost, transactionType }
+        setSelectedIncomeCost(object)
         setIncomeModal(true)
     }
+    useEffect(() => {
+        console.log(selectedIncomeCost)
+    }, [selectedIncomeCost])
     const closeIncomeModal = () => {
         setSelectedIncomeCost(new EstimatedProfitLossItem())
         setIncomeModal(false)
@@ -2591,14 +2597,14 @@ function ModalCreate({ open, save, close, data }: modal) {
                                                             <td className="border p-2">Quantity Unit</td>
                                                             <td className="border p-2">
                                                                 <div className="flex justify-between">
-                                                                    <Input
-                                                                        id="int-name"
-                                                                        className="w-64"
-                                                                        type="number"
+                                                                    <NumericFormat
                                                                         value={selectedIncomeCost?.quantity}
-                                                                        onChange={(e) =>
-                                                                            setQuantity(e.target.value)
-                                                                        }
+                                                                        customInput={Input}
+                                                                        className="w-64"
+                                                                        thousandSeparator
+                                                                        onValueChange={(values: any, sourceInfo) => {
+                                                                            setQuantity(values.value)
+                                                                        }}
                                                                     />
 
                                                                     <div className="flex items-center gap-x-2 p-2 border">
@@ -2628,14 +2634,15 @@ function ModalCreate({ open, save, close, data }: modal) {
                                                             <td className="border p-2">Per Unit Cost</td>
                                                             <td className="border p-2">
                                                                 <div className="flex justify-between">
-                                                                    <Input
-                                                                        id="int-name"
-                                                                        className="w-64"
-                                                                        type="number"
+                                                                    <NumericFormat
                                                                         value={selectedIncomeCost?.perUnitCost}
-                                                                        onChange={(e) =>
-                                                                            setUnitCost(e.target.value)
-                                                                        }
+                                                                        customInput={Input}
+                                                                        className="w-64"
+                                                                        thousandSeparator
+                                                                        onValueChange={(values: any, sourceInfo) => {
+                                                                            setUnitCost(values.value)
+                                                                        }}
+                                                                        prefix={selectedIncomeCost?.kursType === 'IDR' ? "Rp " : "$ "}
                                                                     />
                                                                 </div>
                                                             </td>
@@ -2645,11 +2652,12 @@ function ModalCreate({ open, save, close, data }: modal) {
 
                                                             <td className="border p-2">
                                                                 <div className="flex justify-between">
-                                                                    <Input
-                                                                        id="int-name"
-                                                                        className="w-64"
-                                                                        disabled
+                                                                    <NumericFormat
                                                                         value={selectedIncomeCost?.totalAmount}
+                                                                        customInput={Input}
+                                                                        thousandSeparator
+                                                                        disabled
+                                                                        prefix={selectedIncomeCost?.kursType === 'IDR' ? "Rp " : "$ "}
                                                                     />
                                                                 </div>
                                                             </td>
