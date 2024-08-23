@@ -25,7 +25,7 @@ const Modal: React.FC<ModalComponentProps> = (props) => {
                     <Button variant={'outline'} className="w-fit">{trigger}</Button>
                 </DialogTrigger>
             }
-            <DialogContent className={cn(contentClassName, 'max-h-[95vh] overflow-y-auto pt-0')}>
+            <DialogContent className={cn(contentClassName, 'max-h-[95vh] overflow-y-auto pt-0')} >
                 {title &&
                     <DialogHeader className="sticky top-0 bg-background pt-6 pb-2 border-b">
                         <DialogTitle>

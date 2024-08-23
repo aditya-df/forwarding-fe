@@ -1,6 +1,6 @@
 "use client";
 
-import { use, useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { ColDef } from "ag-grid-community";
 import { format } from "date-fns"
 import { NumericFormat } from 'react-number-format';
@@ -69,11 +69,17 @@ import {
     TooltipTrigger,
 } from "@/components/ui/tooltip";
 import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
+import {
+    Alert,
+    AlertDescription,
+    AlertTitle,
+} from "@/components/ui/alert"
 import { BsFillQuestionCircleFill } from "react-icons/bs";
 import { FaRegCopy } from "react-icons/fa6";
 import { FaCheck } from "react-icons/fa6";
 import { MdBlock } from "react-icons/md";
 import { IoMdPrint } from "react-icons/io";
+import { ExclamationTriangleIcon } from "@radix-ui/react-icons"
 
 import ModalConfirmation from "@/components/widget/modal/modalConfirmation";
 import ModalNotification from "@/components/widget/modal/modalNotification";
@@ -132,15 +138,6 @@ function ModalCreate({ open, save, close, data }: modal) {
         const fetchData = async () => {
             jobsStore.getList({ limit: 100, page: 1 });
             principlesStore.getList({ limit: 100, page: 1 });
-            usersStore.getList({ limit: 100, page: 1, departmentName: 'Marketing' });
-            shippersStore.getList({ limit: 100, page: 1, searchByContactType: 'Shipper' });
-            consigneesStore.getList({ limit: 100, page: 1, searchByContactType: 'Consignee' });
-            customersStore.getList({ limit: 100, page: 1 });
-            bookingPartiesStore.getList({ limit: 100, page: 1 });
-            agentsStore.getList({ limit: 100, page: 1, searchByContactType: 'Agent' });
-            emklsStore.getList({ limit: 100, page: 1, searchByContactType: 'EMKL' });
-            depoStore.getList({ limit: 100, page: 1, searchByContactType: 'Depo' });
-            carriersStore.getList({ limit: 100, page: 1 });
             citiesStore.getList({ limit: 100, page: 1 });
             portsStore.getList({ limit: 100, page: 1 });
             airportsStore.getList({ limit: 100, page: 1 });
@@ -171,7 +168,8 @@ function ModalCreate({ open, save, close, data }: modal) {
             field: "id",
             headerName: "Code",
             cellStyle: { textAlign: "center" },
-            valueFormatter: p => p.value.toString().padStart(6, '0')
+            valueFormatter: p => p.value.toString().padStart(6, '0'),
+            maxWidth: 100
         },
         { field: "name", headerName: "Name" },
         { field: "contactAddress[0].address", headerName: "Address" },
@@ -427,14 +425,6 @@ function ModalCreate({ open, save, close, data }: modal) {
             });
         }
     };
-    const [customer1Column, setCustomer1Column] = useState<ColDef[]>([
-        {
-            field: "internationalCode",
-            headerName: "Code",
-            cellStyle: { textAlign: "center" },
-        },
-        { field: "name", headerName: "Name" },
-    ]);
 
     const [selectedIncomeCost, setSelectedIncomeCost] = useState(new EstimatedProfitLossItem())
     const [customerIncomeModal, setCustomerIncomeModal] = useState(false);
@@ -492,9 +482,6 @@ function ModalCreate({ open, save, close, data }: modal) {
         setSelectedIncomeCost(object)
         setIncomeModal(true)
     }
-    useEffect(() => {
-        console.log(selectedIncomeCost)
-    }, [selectedIncomeCost])
     const closeIncomeModal = () => {
         setSelectedIncomeCost(new EstimatedProfitLossItem())
         setIncomeModal(false)
@@ -506,12 +493,8 @@ function ModalCreate({ open, save, close, data }: modal) {
                 ...selectedIncomeCost,
                 quantity: parseInt(quantity.toString()),
                 totalAmount: selectedIncomeCost?.perUnitCost ? selectedIncomeCost?.perUnitCost * (quantity != '' ? parseInt(quantity.toString()) : 1) : 0,
-                convertedIDR: selectedIncomeCost?.kursType === KursType.USD ?
-                    selectedIncomeCost?.perUnitCost * parseInt(quantity.toString()) * mutatedData.bookingConfirmationProfitloss?.kursRate :
-                    selectedIncomeCost?.perUnitCost * parseInt(quantity.toString()),
-                convertedUSD: selectedIncomeCost?.kursType === KursType.IDR ?
-                    selectedIncomeCost?.perUnitCost * parseInt(quantity.toString()) / mutatedData.bookingConfirmationProfitloss?.kursRate :
-                    selectedIncomeCost?.perUnitCost * parseInt(quantity.toString()),
+                convertedIDR: selectedIncomeCost?.kursType === KursType.IDR ? selectedIncomeCost?.perUnitCost * parseInt(quantity.toString()) : 0,
+                convertedUSD: selectedIncomeCost?.kursType === KursType.USD ? selectedIncomeCost?.perUnitCost * parseInt(quantity.toString()) : 0,
             }
         )
     }
@@ -521,12 +504,8 @@ function ModalCreate({ open, save, close, data }: modal) {
                 ...selectedIncomeCost,
                 perUnitCost: parseInt(quantityCost.toString()),
                 totalAmount: selectedIncomeCost?.quantity ? selectedIncomeCost?.quantity * (quantityCost != '' ? parseInt(quantityCost.toString()) : 1) : 0,
-                convertedIDR: selectedIncomeCost?.kursType === KursType.USD ?
-                    selectedIncomeCost?.quantity * parseInt(quantityCost.toString()) * mutatedData.bookingConfirmationProfitloss?.kursRate :
-                    selectedIncomeCost?.quantity * parseInt(quantityCost.toString()),
-                convertedUSD: selectedIncomeCost?.kursType === KursType.IDR ?
-                    selectedIncomeCost?.quantity * parseInt(quantityCost.toString()) / mutatedData.bookingConfirmationProfitloss?.kursRate :
-                    selectedIncomeCost?.quantity * parseInt(quantityCost.toString()),
+                convertedIDR: selectedIncomeCost?.kursType === KursType.IDR ? selectedIncomeCost?.quantity * parseInt(quantityCost.toString()) : 0,
+                convertedUSD: selectedIncomeCost?.kursType === KursType.USD ? selectedIncomeCost?.quantity * parseInt(quantityCost.toString()) : 0,
             }
         )
     }
@@ -571,26 +550,71 @@ function ModalCreate({ open, save, close, data }: modal) {
         })
         closeIncomeModal()
     }
-    const margin = useMemo(() => {
+
+    const marginIDR = useMemo(() => {
         if (mutatedData.bookingConfirmationProfitloss?.incomeCost && mutatedData.bookingConfirmationProfitloss?.incomeCost.length > 0) {
             return mutatedData.bookingConfirmationProfitloss?.incomeCost?.reduce(
                 (prev: number, curr: EstimatedProfitLossItem) => {
-                    return curr.transactionType === TransactionType.INCOME && !curr.costToCost ? prev + (curr.convertedUSD || 0) : prev;
-                }, 0
-            );
-        }
-        return 0;
-    }, [mutatedData]);
-    const cost = useMemo(() => {
-        if (mutatedData.bookingConfirmationProfitloss?.incomeCost && mutatedData.bookingConfirmationProfitloss?.incomeCost.length > 0) {
-            return mutatedData.bookingConfirmationProfitloss?.incomeCost?.reduce(
-                (prev: number, curr: EstimatedProfitLossItem) => {
-                    return curr.transactionType === TransactionType.COST && !curr.costToCost ? prev + (curr.convertedUSD || 0) : prev;
+                    return curr.transactionType === TransactionType.INCOME && !curr.costToCost ?
+                        prev + (curr.convertedIDR > 0 ? curr.convertedIDR : 0) :
+                        prev
                 }, 0
             );
         }
         return 0;
     }, [mutatedData])
+
+    const marginUSD = useMemo(() => {
+        if (mutatedData.bookingConfirmationProfitloss?.incomeCost && mutatedData.bookingConfirmationProfitloss?.incomeCost.length > 0) {
+            return mutatedData.bookingConfirmationProfitloss?.incomeCost?.reduce(
+                (prev: number, curr: EstimatedProfitLossItem) => {
+                    return curr.transactionType === TransactionType.INCOME && !curr.costToCost ?
+                        prev + (curr.convertedUSD > 0 ? curr.convertedUSD : 0) :
+                        prev
+                }, 0
+            );
+        }
+        return 0;
+    }, [mutatedData])
+
+    const margin = useMemo(() => {
+        return marginIDR / mutatedData.bookingConfirmationProfitloss?.kursRate + marginUSD
+    }, [marginIDR, marginUSD])
+
+    const costIDR = useMemo(() => {
+        if (mutatedData.bookingConfirmationProfitloss?.incomeCost && mutatedData.bookingConfirmationProfitloss?.incomeCost.length > 0) {
+            return mutatedData.bookingConfirmationProfitloss?.incomeCost?.reduce(
+                (prev: number, curr: EstimatedProfitLossItem) => {
+                    return curr.transactionType === TransactionType.COST && !curr.costToCost ?
+                        prev + (curr.convertedIDR > 0 ? curr.convertedIDR : 0) :
+                        prev;
+                }, 0
+            );
+        }
+        return 0;
+    }, [mutatedData])
+    const costUSD = useMemo(() => {
+        if (mutatedData.bookingConfirmationProfitloss?.incomeCost && mutatedData.bookingConfirmationProfitloss?.incomeCost.length > 0) {
+            return mutatedData.bookingConfirmationProfitloss?.incomeCost?.reduce(
+                (prev: number, curr: EstimatedProfitLossItem) => {
+                    return curr.transactionType === TransactionType.COST && !curr.costToCost ?
+                        prev + (curr.convertedUSD > 0 ? curr.convertedUSD : 0) :
+                        prev;
+                }, 0
+            );
+        }
+        return 0;
+    }, [mutatedData])
+    const cost = useMemo(() => {
+        return costIDR / mutatedData.bookingConfirmationProfitloss?.kursRate + costUSD
+    }, [costIDR, costUSD])
+
+    const profitIDR = useMemo(() => {
+        return marginIDR - costIDR
+    }, [marginIDR, costIDR])
+    const profitUSD = useMemo(() => {
+        return marginUSD - costUSD
+    }, [marginUSD, costUSD])
     const profit = useMemo(() => {
         return margin - cost
     }, [margin, cost])
@@ -880,11 +904,15 @@ function ModalCreate({ open, save, close, data }: modal) {
                                             loading={false}
                                             trigger={":"}
                                             open={customerModal}
-                                            onOpenChange={setCustomerModal}
+                                            onOpenChange={(open) => {
+                                                customersStore.getList({ limit: 100, page: 1 })
+                                                setCustomerModal(open);
+                                            }}
                                             columnDefs={contactColumn}
                                             rowData={customersData}
                                             dataOnly
                                             setRowSelection={setCustomerSelected}
+                                            contentClassName="min-w-[50vw]"
                                         />
                                         <Input
                                             id="customer_name"
@@ -950,10 +978,12 @@ function ModalCreate({ open, save, close, data }: modal) {
                                     <Label htmlFor="initial-company" className="text-right">
                                         Credit Term
                                     </Label>
-                                    <Input
-                                        id="initial-company"
-                                        className="col-span-3"
+                                    <NumericFormat
                                         value={mutatedData.customer?.creditTermIDR}
+                                        customInput={Input}
+                                        className="col-span-3"
+                                        thousandSeparator
+                                        prefix={"Rp "}
                                         disabled
                                     />
                                 </div>
@@ -981,11 +1011,15 @@ function ModalCreate({ open, save, close, data }: modal) {
                                             loading={false}
                                             trigger={":"}
                                             open={bookingPartyModal}
-                                            onOpenChange={setBookingPartyModal}
+                                            onOpenChange={(open) => {
+                                                bookingPartiesStore.getList({ limit: 100, page: 1 });
+                                                setBookingPartyModal(open)
+                                            }}
                                             columnDefs={contactColumn}
                                             rowData={bookingPartiesData}
                                             dataOnly
                                             setRowSelection={setbookingPartySelected}
+                                            contentClassName="min-w-[50vw]"
                                         />
                                         <Input
                                             id="booking_party_name"
@@ -1147,11 +1181,15 @@ function ModalCreate({ open, save, close, data }: modal) {
                                         loading={false}
                                         trigger={":"}
                                         open={marketingModal}
-                                        onOpenChange={setMarketingModal}
+                                        onOpenChange={(open) => {
+                                            usersStore.getList({ limit: 100, page: 1, departmentName: 'Marketing' });
+                                            setMarketingModal(open)
+                                        }}
                                         columnDefs={contactColumn}
                                         rowData={usersData}
                                         dataOnly
                                         setRowSelection={setMarketingSelected}
+                                        contentClassName="min-w-[50vw]"
                                     />
                                 </div>
                             </div>
@@ -1174,11 +1212,15 @@ function ModalCreate({ open, save, close, data }: modal) {
                                         loading={false}
                                         trigger={":"}
                                         open={shipperModal}
-                                        onOpenChange={setShipperModal}
+                                        onOpenChange={(open) => {
+                                            shippersStore.getList({ limit: 100, page: 1, searchByContactType: 'Shipper' });
+                                            setShipperModal(open)
+                                        }}
                                         columnDefs={contactColumn}
                                         rowData={shippersData}
                                         dataOnly
                                         setRowSelection={setShipperSelected}
+                                        contentClassName="min-w-[50vw]"
                                     />
                                     <Input id="continent_name" className="flex-1" disabled value={mutatedData.shipper?.name} />
                                 </div>
@@ -1213,11 +1255,15 @@ function ModalCreate({ open, save, close, data }: modal) {
                                         loading={false}
                                         trigger={":"}
                                         open={consigneeModal}
-                                        onOpenChange={setConsigneeModal}
+                                        onOpenChange={(open) => {
+                                            consigneesStore.getList({ limit: 100, page: 1, searchByContactType: 'Consignee' });
+                                            setConsigneeModal(open)
+                                        }}
                                         columnDefs={contactColumn}
                                         rowData={consigneesData}
                                         dataOnly
                                         setRowSelection={setConsigneeSelected}
+                                        contentClassName="min-w-[50vw]"
                                     />
                                     <Input id="consignee_name" className="flex-1" disabled value={mutatedData.consignee?.name} />
                                 </div>
@@ -1533,11 +1579,15 @@ function ModalCreate({ open, save, close, data }: modal) {
                                                     loading={false}
                                                     trigger={":"}
                                                     open={agentModal}
-                                                    onOpenChange={setAgentModal}
+                                                    onOpenChange={(open) => {
+                                                        agentsStore.getList({ limit: 100, page: 1, searchByContactType: 'Agent' });
+                                                        setAgentModal(open)
+                                                    }}
                                                     columnDefs={contactColumn}
                                                     rowData={agentsData}
                                                     dataOnly
                                                     setRowSelection={setAgentSelected}
+                                                    contentClassName="min-w-[50vw]"
                                                 />
                                                 <Input
                                                     id="agent_name"
@@ -1560,11 +1610,15 @@ function ModalCreate({ open, save, close, data }: modal) {
                                                     loading={false}
                                                     trigger={":"}
                                                     open={emklModal}
-                                                    onOpenChange={setEmklModal}
+                                                    onOpenChange={(open) => {
+                                                        emklsStore.getList({ limit: 100, page: 1, searchByContactType: 'EMKL' });
+                                                        setEmklModal(open)
+                                                    }}
                                                     columnDefs={contactColumn}
                                                     rowData={emklsData}
                                                     dataOnly
                                                     setRowSelection={setEmklSelected}
+                                                    contentClassName="min-w-[50vw]"
                                                 />
                                                 <Input
                                                     id="emkl_name"
@@ -1587,11 +1641,15 @@ function ModalCreate({ open, save, close, data }: modal) {
                                                     loading={false}
                                                     trigger={":"}
                                                     open={depoModal}
-                                                    onOpenChange={setDepoModal}
+                                                    onOpenChange={(open) => {
+                                                        depoStore.getList({ limit: 100, page: 1, searchByContactType: 'Depo' });
+                                                        setDepoModal(open)
+                                                    }}
                                                     columnDefs={contactColumn}
                                                     rowData={depoData}
                                                     dataOnly
                                                     setRowSelection={setDepoSelected}
+                                                    contentClassName="min-w-[50vw]"
                                                 />
                                                 <Input
                                                     id="depo_name"
@@ -1614,11 +1672,15 @@ function ModalCreate({ open, save, close, data }: modal) {
                                                     loading={false}
                                                     trigger={":"}
                                                     open={carrierModal}
-                                                    onOpenChange={setCarrierModal}
+                                                    onOpenChange={(open) => {
+                                                        carriersStore.getList({ limit: 100, page: 1 });
+                                                        setCarrierModal(open)
+                                                    }}
                                                     columnDefs={contactColumn}
                                                     rowData={carriersData}
                                                     dataOnly
                                                     setRowSelection={setCarrierSelected}
+                                                    contentClassName="min-w-[50vw]"
                                                 />
                                                 <Input
                                                     id="carrier_name"
@@ -2281,10 +2343,10 @@ function ModalCreate({ open, save, close, data }: modal) {
                                             Margin Ratio - Profit
                                         </h1>
                                         <div className="p-2 overflow-y-auto space-y-2">
-                                            <Input
-                                                id="int-name"
-                                                className="col-span-3"
+                                            <NumericFormat
+                                                customInput={Input}
                                                 value={(profit / margin) * 100 || 0}
+                                                decimalScale={2}
                                                 disabled
                                             />
                                         </div>
@@ -2294,10 +2356,10 @@ function ModalCreate({ open, save, close, data }: modal) {
                                             Margin Ratio - Cost
                                         </h1>
                                         <div className="p-2 overflow-y-auto space-y-2">
-                                            <Input
-                                                id="int-name"
-                                                className="col-span-3"
+                                            <NumericFormat
+                                                customInput={Input}
                                                 value={(cost / margin) * 100 || 0}
+                                                decimalScale={2}
                                                 disabled
                                             />
                                         </div>
@@ -2313,8 +2375,8 @@ function ModalCreate({ open, save, close, data }: modal) {
                                                 </Label>
                                                 <Input
                                                     id="int-name"
-                                                    className={["col-span-3 font-semibold", profit >= 0 ? "text-green-500" : "text-red-500"].join(" ")}
-                                                    value={formatCurrencyUSD(profit)}
+                                                    className={["col-span-3 font-semibold", profitUSD >= 0 ? "text-green-500" : "text-red-500"].join(" ")}
+                                                    value={formatCurrencyUSD(profitUSD)}
                                                     disabled
                                                 />
                                             </div>
@@ -2324,8 +2386,8 @@ function ModalCreate({ open, save, close, data }: modal) {
                                                 </Label>
                                                 <Input
                                                     id="int-name"
-                                                    className={["col-span-3 font-semibold", profit >= 0 ? "text-green-500" : "text-red-500"].join(" ")}
-                                                    value={formatCurrencyIDR(profit * mutatedData.bookingConfirmationProfitloss?.kursRate)}
+                                                    className={["col-span-3 font-semibold", profitIDR >= 0 ? "text-green-500" : "text-red-500"].join(" ")}
+                                                    value={formatCurrencyIDR(profitIDR)}
                                                     disabled
                                                 />
                                             </div>
@@ -2459,6 +2521,7 @@ function ModalCreate({ open, save, close, data }: modal) {
                                                                         rowData={customersData}
                                                                         dataOnly
                                                                         setRowSelection={setCustomerIncomeSelected}
+                                                                        contentClassName="min-w-[50vw]"
                                                                     />
                                                                     <Input
                                                                         id="continent_name"
@@ -2571,7 +2634,7 @@ function ModalCreate({ open, save, close, data }: modal) {
                                                                                 id="int-name"
                                                                                 className="col-span-3"
                                                                                 disabled
-                                                                                defaultValue={formatCurrencyIDR(parseFloat(mutatedData.bookingConfirmationProfitloss?.kursRate.toString()))}
+                                                                                defaultValue={formatCurrencyIDR(parseFloat(mutatedData.bookingConfirmationProfitloss?.kursRate?.toString())) || 0}
                                                                             />
                                                                         </div>
                                                                     </div>
@@ -2810,7 +2873,7 @@ function ModalCreate({ open, save, close, data }: modal) {
 
 export default function BookingConfirmationPage() {
     const store = useStore();
-    const { data: dataStore, loading } = store;
+    const { data: dataStore, loading, error, errorData } = store;
 
     const [page, setPage] = useState(1);
     const [limit, setLimit] = useState(100);
@@ -2871,14 +2934,16 @@ export default function BookingConfirmationPage() {
         setModalType("");
     };
 
-    const handleSaveModal = (data: any) => {
+    const handleSaveModal = async (data: any) => {
         if (modalType === "edit") {
-            store.update(data);
+            await store.update(data);
         } else {
-            store.create(data);
+            await store.create(data);
         }
-        closeModal();
-        setSelectedData(new Data());
+        if (!error) {
+            closeModal();
+            setSelectedData(new Data());
+        }
     };
     const handleDelete = () => {
         if (selectedData?.id) {
@@ -3181,6 +3246,21 @@ export default function BookingConfirmationPage() {
                 close={closeModal}
                 save={handleDelete}
             />
+            {error && <Alert variant="destructive" className="z-[9999] bg-white w-fit">
+                <ExclamationTriangleIcon className="h-4 w-4" />
+                <AlertTitle>Error</AlertTitle>
+                <AlertDescription>
+                    {
+                        errorData.result.map((error: any, index: number) => {
+                            return (
+                                <span key={error.property}>{error.message}
+                                    {index != errorData.result.length - 1 && <span>, </span>}
+                                </span>
+                            )
+                        })
+                    }
+                </AlertDescription>
+            </Alert>}
         </div>
     );
 }

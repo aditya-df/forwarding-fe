@@ -100,9 +100,13 @@ export async function postData<T>(
     });
 
     const data = await response.json();
+    if (!response.ok) {
+      throw data;
+    }
     set && get && set({ loading: false, data: [...get().data, data] });
     return data;
   } catch (err) {
+    console.log(err);
     set && set({ loading: false, error: true, errorData: err });
     throw err;
   }
