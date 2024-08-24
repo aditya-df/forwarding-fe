@@ -675,7 +675,7 @@ function ModalCreate({ open, save, close, data }: modal) {
                 marginRatioCost: (profit / cost) * 100 || 0,
 
                 incomeCost: mutatedData.bookingConfirmationProfitloss.incomeCost.map(incomeCost => {
-                    const { account, customer, ...data } = incomeCost
+                    const { account, customer, id, ...data } = incomeCost
                     return { ...data, accountId: account?.id, customerId: customer?.id }
                 }),
                 totalIncomeIDR: mutatedData.bookingConfirmationProfitloss?.incomeCost?.reduce((prev: number, curr: EstimatedProfitLossItem) => {
@@ -2478,7 +2478,7 @@ function ModalCreate({ open, save, close, data }: modal) {
                                                                 <Select
                                                                     value={selectedIncomeCost?.customerType}
                                                                     onValueChange={(value) => {
-                                                                        if (value == 'CUSTOMER') {
+                                                                        if (value == 'Customer') {
                                                                             setSelectedIncomeCost({
                                                                                 ...selectedIncomeCost,
                                                                                 customerType: value,
