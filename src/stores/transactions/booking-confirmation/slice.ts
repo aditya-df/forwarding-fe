@@ -61,10 +61,11 @@ export const createSlice: StateCreator<Slice, [], [], Slice> = (set, get) => ({
         portLoadingId: obj.bookingConfirmationDetail?.portLoading?.id,
         receiptId: obj.bookingConfirmationDetail?.receipt?.id,
         vesselId: obj.bookingConfirmationDetail?.vessel?.id,
-        creditTerm: obj.customer?.creditTermDays ? true : false,
+        creditTerm:
+          obj.bookingConfirmationDetail?.creditTerm === "true" ? true : false,
       },
     };
-    
+
     delete (body as any).customer;
     delete (body as any).job;
     delete (body as any).principle;

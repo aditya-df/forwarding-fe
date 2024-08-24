@@ -58,7 +58,7 @@ export enum CustomerType {
   DEPO = "Depo",
 }
 export class EstimatedProfitLossItem {
-  id!: number;
+  id!: string;
   account!: DataAccount;
   customerType!: string;
   customer!: DataContact;
@@ -122,7 +122,7 @@ export class Data extends BaseData {
     stuffingPlace: string;
     stuffingNote: string;
     containerType: ContainerType | string;
-    creditTerm: boolean;
+    creditTerm: string;
     detailRemark: string;
     voyageNo: string;
     flightNo: string;

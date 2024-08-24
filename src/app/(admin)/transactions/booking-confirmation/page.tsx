@@ -37,7 +37,7 @@ import { Data as DataKurs } from '@/stores/master/kurs/model';
 import { useStore as useStoreAccounts } from '@/stores/master/accounts/useStore';
 import { Data as DataAccounts } from '@/stores/master/accounts/model';
 
-import { cn, dateFormat, formatCurrencyIDR, formatCurrencyUSD, formatNumber, postData, putData, removeCommas } from "@/lib/utils";
+import { cn, dateFormat, formatCurrencyIDR, formatCurrencyUSD, formatNumber, generateUUID, postData, putData, removeCommas } from "@/lib/utils";
 
 import Table from "@/components/layouts/table";
 import { Button } from "@/components/ui/button";
@@ -87,6 +87,8 @@ import ModalTable from "@/components/widget/modal/modalTable";
 import SubHeader from "@/components/widget/modal/subHeader";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import { Calendar } from "@/components/ui/calendar";
+import { Toaster } from "@/components/ui/toaster";
+import { useToast } from "@/components/ui/use-toast"
 
 interface modal {
     open: boolean;
@@ -433,7 +435,7 @@ function ModalCreate({ open, save, close, data }: modal) {
             setCustomerIncomeModal(false);
             setSelectedIncomeCost({
                 ...selectedIncomeCost,
-                id: mutatedData.bookingConfirmationProfitloss?.incomeCost ? mutatedData.bookingConfirmationProfitloss?.incomeCost.length + 1 : 1,
+                id: selectedIncomeCost.id ? selectedIncomeCost.id : generateUUID(),
                 customer: customer,
                 costToCost: false
             });
@@ -510,16 +512,18 @@ function ModalCreate({ open, save, close, data }: modal) {
         )
     }
     const addItemIncome = () => {
+        console.log(selectedIncomeCost)
         if (mutatedData.bookingConfirmationProfitloss?.incomeCost) {
+            console.log(mutatedData.bookingConfirmationProfitloss?.incomeCost.some(item => item.id === selectedIncomeCost.id))
             setMutatedData({
                 ...mutatedData,
                 bookingConfirmationProfitloss: {
                     ...mutatedData.bookingConfirmationProfitloss,
-                    incomeCost: mutatedData.bookingConfirmationProfitloss?.incomeCost.some(item => item.id === selectedIncomeCost.id)
-                        ? mutatedData.bookingConfirmationProfitloss?.incomeCost.map(item =>
+                    incomeCost: mutatedData.bookingConfirmationProfitloss?.incomeCost.some(item => item.id === selectedIncomeCost.id) ?
+                        mutatedData.bookingConfirmationProfitloss?.incomeCost.map(item =>
                             item.id === selectedIncomeCost.id ? selectedIncomeCost : item
-                        )
-                        : [...mutatedData.bookingConfirmationProfitloss?.incomeCost, selectedIncomeCost]
+                        ) :
+                        [...mutatedData.bookingConfirmationProfitloss?.incomeCost, selectedIncomeCost]
                 }
             })
         } else {
@@ -668,8 +672,12 @@ function ModalCreate({ open, save, close, data }: modal) {
             bookingConfirmationProfitloss: {
                 ...mutatedData.bookingConfirmationProfitloss,
                 marginRatioProfit: (profit / margin) * 100 || 0,
-                marginRatioCost: (cost / margin) * 100 || 0,
+                marginRatioCost: (profit / cost) * 100 || 0,
 
+                incomeCost: mutatedData.bookingConfirmationProfitloss.incomeCost.map(incomeCost => {
+                    const { account, customer, ...data } = incomeCost
+                    return { ...data, accountId: account.id, customerId: customer.id }
+                }),
                 totalIncomeIDR: mutatedData.bookingConfirmationProfitloss?.incomeCost?.reduce((prev: number, curr: EstimatedProfitLossItem) => {
                     return curr.transactionType === TransactionType.INCOME && !curr.costToCost ? prev + (curr.convertedIDR || 0) : prev;
                 }, 0) || 0,
@@ -2109,25 +2117,25 @@ function ModalCreate({ open, save, close, data }: modal) {
                                     <div className="col-span-2 grid gap-y-2">
                                         <div className="grid grid-cols-4 gap-4 items-center">
                                             <Label htmlFor="int-name" className="text-right">
-                                                Freight
+                                                Credit Term
                                             </Label>
                                             <RadioGroup
                                                 className="col-span-3 flex gap-x-4 gap-y-3"
-                                                value={mutatedData.bookingConfirmationDetail?.freight}
+                                                value={mutatedData.bookingConfirmationDetail?.creditTerm}
                                                 onValueChange={(e) => setMutatedData({
                                                     ...mutatedData, bookingConfirmationDetail: {
                                                         ...mutatedData.bookingConfirmationDetail,
-                                                        freight: e
+                                                        creditTerm: e
                                                     }
                                                 })}
                                             >
                                                 <div className="flex items-center space-x-2">
-                                                    <RadioGroupItem value="Collect" id="option-one" />
-                                                    <Label htmlFor="option-one">Collect</Label>
+                                                    <RadioGroupItem value={'true'} id="option-one" />
+                                                    <Label htmlFor="option-one">Yes</Label>
                                                 </div>
                                                 <div className="flex items-center space-x-2">
-                                                    <RadioGroupItem value="Prepaid" id="option-two" />
-                                                    <Label htmlFor="option-two">Prepaid</Label>
+                                                    <RadioGroupItem value="false" id="option-two" />
+                                                    <Label htmlFor="option-two">No</Label>
                                                 </div>
                                             </RadioGroup>
                                         </div>
@@ -2340,7 +2348,7 @@ function ModalCreate({ open, save, close, data }: modal) {
                                     </div>
                                     <div className="col-span-2 border rounded">
                                         <h1 className="py-1 text-center bg-blue-50 text-blue-500 font-semibold">
-                                            Margin Ratio - Profit
+                                            Ratio Profit / Income
                                         </h1>
                                         <div className="p-2 overflow-y-auto space-y-2">
                                             <NumericFormat
@@ -2353,12 +2361,12 @@ function ModalCreate({ open, save, close, data }: modal) {
                                     </div>
                                     <div className="col-span-2 border rounded">
                                         <h1 className="py-1 text-center bg-blue-50 text-blue-500 font-semibold">
-                                            Margin Ratio - Cost
+                                            Ratio Profit / Cost
                                         </h1>
                                         <div className="p-2 overflow-y-auto space-y-2">
                                             <NumericFormat
                                                 customInput={Input}
-                                                value={(cost / margin) * 100 || 0}
+                                                value={(profit / cost) * 100 || 0}
                                                 decimalScale={2}
                                                 disabled
                                             />
@@ -2399,8 +2407,8 @@ function ModalCreate({ open, save, close, data }: modal) {
                                         </h1>
                                         <div className="p-2 space-y-2">
                                             <div className="grid grid-cols-4 gap-x-2">
-                                                <Label htmlFor="initial-company" className="text-right">
-                                                    Buying Rate
+                                                <Label htmlFor="initial-company" className="text-right whitespace-nowrap">
+                                                    Buying Rate<span className="text-red-500">*</span>
                                                 </Label>
                                                 <Input
                                                     id="int-name"
@@ -2412,8 +2420,8 @@ function ModalCreate({ open, save, close, data }: modal) {
                                                 />
                                             </div>
                                             <div className="grid grid-cols-4 gap-x-2">
-                                                <Label htmlFor="initial-company" className="text-right">
-                                                    Selling Rate
+                                                <Label htmlFor="initial-company" className="text-right whitespace-nowrap">
+                                                    Selling Rate<span className="text-red-500">*</span>
                                                 </Label>
                                                 <Input
                                                     id="int-name"
@@ -2491,7 +2499,7 @@ function ModalCreate({ open, save, close, data }: modal) {
                                                                     </SelectTrigger>
                                                                     <SelectContent>
                                                                         {Object.entries(CustomerType).map(([key, label]) => (
-                                                                            <SelectItem key={key} value={key}>
+                                                                            <SelectItem key={key} value={label}>
                                                                                 {label}
                                                                             </SelectItem>
                                                                         ))}
@@ -2934,17 +2942,39 @@ export default function BookingConfirmationPage() {
         setModalType("");
     };
 
+    const { toast } = useToast()
     const handleSaveModal = async (data: any) => {
         if (modalType === "edit") {
             await store.update(data);
         } else {
             await store.create(data);
         }
+
         if (!error) {
             closeModal();
             setSelectedData(new Data());
         }
     };
+    useEffect(() => {
+        if (error) {
+            const errorMessage = errorData.result.map((error: any) => {
+                return error.messages.map((message: string) => {
+                    return message
+                })
+            });
+            toast({
+                variant: "destructive",
+                title: "Uh oh! Something went wrong.",
+                description: (
+                    <ul className="list-disc list-inside">
+                        {errorMessage.flat().map((message: string, index: number) => (
+                            <li key={index}>{message}</li>
+                        ))}
+                    </ul>
+                ),
+            })
+        }
+    }, [error])
     const handleDelete = () => {
         if (selectedData?.id) {
             store.delete(selectedData.id);
@@ -3246,21 +3276,22 @@ export default function BookingConfirmationPage() {
                 close={closeModal}
                 save={handleDelete}
             />
-            {error && <Alert variant="destructive" className="z-[9999] bg-white w-fit">
+            <Toaster />
+            {/* {error && <Alert variant="destructive" className="z-[9999] bg-white w-fit">
                 <ExclamationTriangleIcon className="h-4 w-4" />
                 <AlertTitle>Error</AlertTitle>
                 <AlertDescription>
                     {
                         errorData.result.map((error: any, index: number) => {
                             return (
-                                <span key={error.property}>{error.message}
-                                    {index != errorData.result.length - 1 && <span>, </span>}
-                                </span>
+                                <p key={error.property}>
+                                    {error.messages[0]}
+                                </p>
                             )
                         })
                     }
                 </AlertDescription>
-            </Alert>}
-        </div>
+            </Alert>} */}
+        </div >
     );
 }

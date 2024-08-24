@@ -42,6 +42,13 @@ export function formatNumber(value: string): string {
 export function removeCommas(str: string): string {
   return str.replace(/,/g, "");
 }
+export function generateUUID() {
+  return "xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx".replace(/[xy]/g, function (c) {
+    var r = (Math.random() * 16) | 0,
+      v = c == "x" ? r : (r & 0x3) | 0x8;
+    return v.toString(16);
+  });
+}
 
 export interface Action<T> {
   setSelectedData: (obj: State<T>["selectedData"]) => void;
@@ -88,7 +95,7 @@ export async function postData<T>(
   set?: (state: Partial<State<T>>) => void,
   get?: () => State<T>
 ): Promise<T> {
-  set && set({ loading: true });
+  set && set({ loading: true, error: false, errorData: null, success: false });
 
   try {
     const response = await fetch(url, {
