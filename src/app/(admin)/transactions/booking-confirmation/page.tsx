@@ -674,10 +674,10 @@ function ModalCreate({ open, save, close, data }: modal) {
                 marginRatioProfit: (profit / margin) * 100 || 0,
                 marginRatioCost: (profit / cost) * 100 || 0,
 
-                incomeCost: mutatedData.bookingConfirmationProfitloss.incomeCost.map(incomeCost => {
+                incomeCost: mutatedData.bookingConfirmationProfitloss.incomeCost ? mutatedData.bookingConfirmationProfitloss.incomeCost.map(incomeCost => {
                     const { account, customer, id, ...data } = incomeCost
                     return { ...data, accountId: account?.id, customerId: customer?.id }
-                }),
+                }) : [],
                 totalIncomeIDR: mutatedData.bookingConfirmationProfitloss?.incomeCost?.reduce((prev: number, curr: EstimatedProfitLossItem) => {
                     return curr.transactionType === TransactionType.INCOME && !curr.costToCost ? prev + (curr.convertedIDR || 0) : prev;
                 }, 0) || 0,
@@ -705,8 +705,8 @@ function ModalCreate({ open, save, close, data }: modal) {
                 }, 0) || 0 - mutatedData.bookingConfirmationProfitloss?.incomeCost?.reduce((prev: number, curr: EstimatedProfitLossItem) => {
                     return curr.transactionType === TransactionType.COST && !curr.costToCost ? prev + (curr.convertedUSD || 0) : prev;
                 }, 0),
-                buyingRate: removeCommas(mutatedData.bookingConfirmationProfitloss?.buyingRate.toString()),
-                sellingRate: removeCommas(mutatedData.bookingConfirmationProfitloss?.sellingRate.toString()),
+                buyingRate: mutatedData.bookingConfirmationProfitloss?.buyingRate ? removeCommas(mutatedData.bookingConfirmationProfitloss?.buyingRate.toString()) : '',
+                sellingRate: mutatedData.bookingConfirmationProfitloss?.sellingRate ? removeCommas(mutatedData.bookingConfirmationProfitloss?.sellingRate.toString()) : '',
             }
         };
         setMutatedData(updatedData);
