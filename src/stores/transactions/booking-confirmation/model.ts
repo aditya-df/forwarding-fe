@@ -58,10 +58,12 @@ export enum CustomerType {
   DEPO = "Depo",
 }
 export class EstimatedProfitLossItem {
-  id!: string;
-  account!: DataAccount;
+  id?: string;
+  account?: DataAccount;
+  accountId?: string;
   customerType!: string;
-  customer!: DataContact;
+  customer?: DataContact;
+  customerId?: string;
   transactionType!: TransactionType;
   description!: string;
   kursType!: KursType;
