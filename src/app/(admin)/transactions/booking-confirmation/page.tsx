@@ -435,7 +435,6 @@ function ModalCreate({ open, save, close, data }: modal) {
             setCustomerIncomeModal(false);
             setSelectedIncomeCost({
                 ...selectedIncomeCost,
-                id: selectedIncomeCost.id ? selectedIncomeCost.id : generateUUID(),
                 customer: customer,
                 costToCost: false
             });
@@ -480,7 +479,7 @@ function ModalCreate({ open, save, close, data }: modal) {
             setSelectedIncomeCost(new EstimatedProfitLossItem())
     }, [incomeModal])
     const openAddIncomeModal = (transactionType: TransactionType) => {
-        const object = { ...selectedIncomeCost, transactionType }
+        const object = { ...selectedIncomeCost, id: generateUUID(), transactionType }
         setSelectedIncomeCost(object)
         setIncomeModal(true)
     }
@@ -674,7 +673,7 @@ function ModalCreate({ open, save, close, data }: modal) {
                 marginRatioProfit: (profit / margin) * 100 || 0,
                 marginRatioCost: (profit / cost) * 100 || 0,
 
-                incomeCost: mutatedData.bookingConfirmationProfitloss.incomeCost ? mutatedData.bookingConfirmationProfitloss.incomeCost.map(incomeCost => {
+                incomeCost: mutatedData.bookingConfirmationProfitloss?.incomeCost ? mutatedData.bookingConfirmationProfitloss.incomeCost.map(incomeCost => {
                     const { account, customer, id, ...data } = incomeCost
                     return { ...data, accountId: account?.id, customerId: customer?.id }
                 }) : [],
