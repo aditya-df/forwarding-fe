@@ -32,6 +32,8 @@ import {
 } from "react-icons/fa";
 import { cn } from "@/lib/utils";
 import { useState } from "react";
+import { useSession } from "next-auth/react";
+import { signOut } from "next-auth/react";
 
 export default function Component() {
   const route = [
@@ -216,6 +218,7 @@ export default function Component() {
     },
   ];
   const [navbarShowed, setNavbarShowed] = useState(false);
+  const { data: session } = useSession();
 
   return (
     <header className="sticky top-0 z-50 w-full bg-background shadow-sm">
@@ -267,9 +270,13 @@ export default function Component() {
               <div className="flex gap-x-2 items-center">
                 <Avatar className="h-8 w-8">
                   {/* <AvatarImage src="/placeholder-user.jpg" /> */}
-                  <AvatarFallback>JD</AvatarFallback>
+                  <AvatarFallback>
+                    {session?.user?.name?.[0] || "U"}
+                  </AvatarFallback>
                 </Avatar>
-                <span className="hidden md:inline">John Doe</span>
+                <span className="hidden md:inline">
+                  {session?.user?.name || "User"}
+                </span>
               </div>
             </DropdownMenuTrigger>
             <DropdownMenuContent align="end">
@@ -285,9 +292,12 @@ export default function Component() {
               </DropdownMenuItem>
               <DropdownMenuSeparator />
               <DropdownMenuItem>
-                <Link href="#" prefetch={false}>
+                {/* <Link href="#" prefetch={false}>
                   Sign Out
-                </Link>
+                </Link> */}
+                <button onClick={() => signOut({ callbackUrl: "/" })}>
+                  Sign Out
+                </button>
               </DropdownMenuItem>
             </DropdownMenuContent>
           </DropdownMenu>
