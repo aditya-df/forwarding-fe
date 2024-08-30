@@ -15,9 +15,13 @@ export const createSlice: StateCreator<Slice, [], [], Slice> = (set, get) => ({
   ...initialState,
 
   setSelectedData: (obj) => set(() => ({ selectedData: obj })),
+  setLimit: (limit) => set(() => ({ limit })),
+  setPage: (page) => set(() => ({ page })),
 
-  getList: async ({ page, limit } = { page: 1, limit: 1 }) => {
-    if (get().data.length > 0) return get().data;
+  getList: async (
+    { page, limit, forced } = { page: 1, limit: 1, forced: false }
+  ) => {
+    if (get().data.length > 0 && !forced) return get().data;
     return await getData(
       `${process.env.NEXT_PUBLIC_BACKEND_API_URL}/${endpoint}?page=${page}&limit=${limit}`,
       set,

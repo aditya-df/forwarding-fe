@@ -10,32 +10,59 @@ import { Input } from '@/components/ui/input'
 
 import { Data } from '@/stores/master/airlines/model';
 
+import { useStore as useStoreBookingConfirmation } from '@/stores/transactions/booking-confirmation/useStore'
+import { Data as DataBookingConfirmation } from '@/stores/transactions/booking-confirmation/model'
+import { Data as DataShipmentOrder } from '@/stores/transactions/shipment-order/model'
+
 import { dateFormat } from '@/lib/utils';
 
 export default function ModalCreate({ open, close, save, data }: any) {
+    const bookingConfirmationStore = useStoreBookingConfirmation()
+    const { data: bookingConfirmationData } = bookingConfirmationStore;
+
     const [mutatedData, setMutatedData] = useState(new Data())
+    const [selectedData, setSelectedData] = useState<DataBookingConfirmation>()
+    useEffect(() => {
+        bookingConfirmationStore.getList({ limit: 100, page: 1 })
+    }, [])
     useEffect(() => {
         setMutatedData({ ...data })
     }, [data])
+    useEffect(() => {
+        if (!open)
+            setSelectedData(new DataBookingConfirmation)
+    }, [open])
 
     const [openModal, setOpenModal] = useState(false)
 
     const [column, setColumn] = useState<ColDef[]>([
-        { field: "airportName", headerName: 'Booking No' },
+        { field: "bookingNumber", headerName: 'Booking No' },
         { field: "createdAt", headerName: 'Booking Date', valueFormatter: p => dateFormat(p.value) },
-        { field: "airportName", headerName: 'Customer Name' },
-        { field: "airportCode", headerName: 'PIC' },
-        { field: "city", headerName: 'Receipt Place' },
-        { field: "country", headerName: 'Delivery Place' },
+        { field: "customer.name", headerName: 'Customer Name' },
+        { field: "customerPic", headerName: 'PIC' },
+        { field: "bookingConfirmationDetail.receipt.name", headerName: 'Receipt Place' },
+        { field: "bookingConfirmationDetail.delivery.name", headerName: 'Delivery Place' },
     ])
-    const [selectedData, setSelectedData] = useState<any>()
+
+    const setBookingConfirmation = (bookingConfirmation: DataBookingConfirmation) => {
+        if (bookingConfirmation && bookingConfirmation.id !== undefined) {
+            setOpenModal(false);
+            setSelectedData(bookingConfirmation)
+        }
+    };
+
+    const handleSave = () => {
+        if (selectedData) {
+            save(selectedData)
+        }
+    }
 
     return (
         <Modal
             title="New Shipment Order"
             open={open}
             close={close}
-            save={save}
+            save={handleSave}
             contentClassName='min-w-[800px]'
         >
             <div className='p-2 border grid gap-y-2'>
@@ -46,8 +73,8 @@ export default function ModalCreate({ open, close, save, data }: any) {
                     <Input
                         id="int-name"
                         className="col-span-2"
-                        value={mutatedData.airlineCode}
-                        onChange={(e) => setMutatedData({ ...mutatedData, airlineCode: e.target.value })}
+                        value={selectedData?.bookingNumber}
+                        disabled
                     />
                     <ModalTable
                         title="List Booking Confirmation"
@@ -55,9 +82,9 @@ export default function ModalCreate({ open, close, save, data }: any) {
                         contentClassName='min-w-[700px]'
                         open={openModal}
                         onOpenChange={setOpenModal}
-                        close={() => setOpenModal(false)}
                         columnDefs={column}
-                        select={setSelectedData}
+                        rowData={bookingConfirmationData}
+                        setRowSelection={setBookingConfirmation}
                         dataOnly
                         loading={false}
                     />
@@ -69,8 +96,7 @@ export default function ModalCreate({ open, close, save, data }: any) {
                     <Input
                         id="int-name"
                         className="col-span-2"
-                        value={mutatedData.airlineCode}
-                        onChange={(e) => setMutatedData({ ...mutatedData, airlineCode: e.target.value })}
+                        value={selectedData?.bookingDate}
                         disabled
                     />
                 </div>
@@ -81,8 +107,7 @@ export default function ModalCreate({ open, close, save, data }: any) {
                     <Input
                         id="int-name"
                         className="col-span-2"
-                        value={mutatedData.airlineCode}
-                        onChange={(e) => setMutatedData({ ...mutatedData, airlineCode: e.target.value })}
+                        value={selectedData?.customer?.name}
                         disabled
                     />
                 </div>
@@ -93,8 +118,7 @@ export default function ModalCreate({ open, close, save, data }: any) {
                     <Input
                         id="int-name"
                         className="col-span-2"
-                        value={mutatedData.airlineCode}
-                        onChange={(e) => setMutatedData({ ...mutatedData, airlineCode: e.target.value })}
+                        value={selectedData?.customerPic}
                         disabled
                     />
                 </div>
@@ -105,8 +129,7 @@ export default function ModalCreate({ open, close, save, data }: any) {
                     <Input
                         id="int-name"
                         className="col-span-2"
-                        value={mutatedData.airlineCode}
-                        onChange={(e) => setMutatedData({ ...mutatedData, airlineCode: e.target.value })}
+                        value={selectedData?.bookingConfirmationDetail?.receipt?.name}
                         disabled
                     />
                 </div>
@@ -117,8 +140,7 @@ export default function ModalCreate({ open, close, save, data }: any) {
                     <Input
                         id="int-name"
                         className="col-span-2"
-                        value={mutatedData.airlineCode}
-                        onChange={(e) => setMutatedData({ ...mutatedData, airlineCode: e.target.value })}
+                        value={selectedData?.bookingConfirmationDetail?.delivery?.name}
                         disabled
                     />
                 </div>

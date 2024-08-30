@@ -28,6 +28,7 @@ import {
 
 import ModalConfirmation from "@/components/widget/modal/modalConfirmation";
 import ModalNotification from "@/components/widget/modal/modalNotification";
+import useStoreData from "@/hooks/general/useStoreData";
 
 interface modal {
   open: boolean;
@@ -294,16 +295,7 @@ function ModalCreateDescription({ open, save, close, data }: modal) {
 
 export default function StoragePage() {
   const store = useStore();
-  const { data: dataStore, loading } = store;
-
-  const [page, setPage] = useState(1);
-  const [limit, setLimit] = useState(100);
-  const loadData = () => {
-    store.getList({ page, limit });
-  };
-  useEffect(() => {
-    loadData();
-  }, []);
+  const { data: dataStore, pagination, loadData } = useStoreData(store);
 
   const [columnDefs, setColumnDefs] = useState<ColDef[]>([
     {
@@ -361,12 +353,19 @@ export default function StoragePage() {
       </div>
       <div>
         <Table
-          loading={loading}
+          loading={pagination.loading}
           rowData={dataStore}
           columnDefs={columnDefs}
           setModalType={setModalType}
           reload={loadData}
           setRowSelection={setSelectedData}
+
+          limit={pagination.limit}
+          setLimit={pagination.setLimit}
+          currentPage={pagination.currentPage}
+          totalData={pagination.totalData}
+          totalPages={pagination.totalPages}
+          setPage={pagination.setPage}
         />
       </div>
       <ModalCreate

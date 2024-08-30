@@ -2,23 +2,19 @@
 import { useState, useEffect } from "react";
 import { useRouter } from "next/navigation";
 
-import { useStore } from "@/stores/master/airlines/useStore";
 import { Data } from "@/stores/master/airlines/model";
 import { ColDef } from "ag-grid-community";
 import { dateFormat } from "@/lib/utils";
 
+import { useStore as useStoreShipmentOrder } from "@/stores/transactions/shipment-order/useStore";
+import useStoreData from "@/hooks/general/useStoreData";
+
 export const useTable = () => {
-  const store = useStore();
   const router = useRouter();
+  const storeShipmentOrder = useStoreShipmentOrder();  
+  const { data: dataShipmentOrder, pagination, loadData } = useStoreData(storeShipmentOrder);
 
-  const [loading, setLoading] = useState(false);
   const [selectedData, setSelectedData] = useState<any>();
-  const [page, setPage] = useState(1);
-  const [limit, setLimit] = useState(100);
-
-  const reload = () => {
-    store.getList({ page, limit });
-  };
 
   const [modalType, setModalType] = useState("");
   const closeModal = () => {
@@ -28,8 +24,11 @@ export const useTable = () => {
   const find = () => {
     setModalType("find");
   };
-  const handleSaveModal = (data: any) => {
-    router.push(`/transactions/shipment-order/${data.id ?? "abc"}`);
+  const handleSaveModal = async (data: any) => {
+    await storeShipmentOrder.create(data);
+    router.push(
+      `/transactions/shipment-order/${dataShipmentOrder.pop()?.id ?? "new"}`
+    );
 
     // if (modalType === "edit") {
     //   store.update(data);
@@ -41,11 +40,11 @@ export const useTable = () => {
   };
 
   const handleDelete = () => {
-    if (selectedData?.id) {
-      store.delete(selectedData.id);
-      closeModal();
-      setSelectedData(new Data());
-    }
+    // if (selectedData?.id) {
+    //   store.delete(selectedData.id);
+    //   closeModal();
+    //   setSelectedData(new Data());
+    // }
   };
 
   useEffect(() => {
@@ -61,19 +60,36 @@ export const useTable = () => {
       width: 100,
     },
     { field: "id", headerName: "Shipment", cellStyle: { textAlign: "center" } },
-    { field: "airlineCode", headerName: "Booking No" },
-    { field: "airlineName", headerName: "Load" },
-    { field: "airlineName", headerName: "Status" },
-    { field: "airlineName", headerName: "Principle" },
-    { field: "airlineName", headerName: "Shipper Name" },
-    { field: "airlineName", headerName: "Agent Name" },
-    { field: "airlineName", headerName: "Consignee Name" },
-    { field: "airlineName", headerName: "ETD" },
-    { field: "airlineName", headerName: "ETA" },
+    { field: "bookingConfirmation.bookingNumber", headerName: "Booking No" },
+    { field: "loadStatus", headerName: "Load" },
+    { field: "shipmentOrderStatus", headerName: "Status" },
+    { field: "bookingConfirmation.principle.name", headerName: "Principle" },
+    { field: "bookingConfirmation.shipper.name", headerName: "Shipper Name" },
+    {
+      field: "bookingConfirmation.bookingConfirmationDetail.agent.name",
+      headerName: "Agent Name",
+    },
+    {
+      field: "bookingConfirmation.consignee.name",
+      headerName: "Consignee Name",
+    },
+    {
+      field:
+        "bookingConfirmation.bookingConfirmationDetail.estimateTimeDelivery",
+      headerName: "ETD",
+      filter: "agDateColumnFilter",
+      valueFormatter: (p) => dateFormat(p.value),
+    },
+    {
+      field:
+        "bookingConfirmation.bookingConfirmationDetail.estimateTimeArrival",
+      headerName: "ETA",
+      valueFormatter: (p) => dateFormat(p.value),
+    },
     { field: "airlineName", headerName: "First Feeder" },
     { field: "airlineName", headerName: "Second Feeder" },
-    { field: "airlineName", headerName: "Delivery P.N" },
-    { field: "airlineName", headerName: "HBL" },
+    { field: "portDischarge.portName", headerName: "Delivery P.N" },
+    { field: "blNumber", headerName: "HBL" },
     {
       field: "createdAt",
       headerName: "Entry Date",
@@ -81,11 +97,16 @@ export const useTable = () => {
     },
   ]);
 
+  const openEditPage = () => {
+    console.log("selectedData", selectedData);
+    router.push(`/transactions/shipment-order/${selectedData.id}`);
+  };
+
   return {
-    data: store.data,
+    data: dataShipmentOrder,
     columnDefs,
-    loading,
-    reload,
+    pagination,
+    loadData,
     find,
 
     selectedData,
@@ -97,5 +118,6 @@ export const useTable = () => {
 
     handleDelete,
     handleSaveModal,
+    openEditPage,
   };
 };

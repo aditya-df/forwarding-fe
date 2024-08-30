@@ -15,7 +15,6 @@ import {
     DialogHeader,
     DialogTitle,
     DialogDescription,
-    DialogTrigger
 } from "@/components/ui/dialog"
 import { Label } from "@/components/ui/label"
 import { Input } from "@/components/ui/input"
@@ -23,6 +22,7 @@ import { Cross2Icon, FilePlusIcon } from '@radix-ui/react-icons';
 
 import ModalConfirmation from '@/components/widget/modal/modalConfirmation';
 import ModalNotification from '@/components/widget/modal/modalNotification';
+import useStoreData from '@/hooks/general/useStoreData';
 
 interface modal {
     open: boolean
@@ -35,11 +35,6 @@ function ModalCreate({ open, save, close, data }: modal) {
     useEffect(() => {
         setMutatedData({ ...data })
     }, [data])
-
-    const [columnDefs, setColumnDefs] = useState<ColDef[]>([
-        { field: "internationalCode", headerName: 'Int. Country', cellStyle: { textAlign: 'center' } },
-        { field: "name", headerName: 'Country Name' },
-    ])
 
     return (
         <Dialog open={open} onOpenChange={close}>
@@ -91,18 +86,9 @@ function ModalCreate({ open, save, close, data }: modal) {
     )
 }
 
-export default function AirlinePage() {
+export default function VesselPage() {
     const store = useStore()
-    const { data: dataStore, loading } = store
-
-    const [page, setPage] = useState(1)
-    const [limit, setLimit] = useState(100)
-    const loadData = () => {
-        store.getList({ page, limit })
-    }
-    useEffect(() => {
-        loadData()
-    }, [])
+    const { data: dataStore, pagination, loadData } = useStoreData(store);
 
     const [columnDefs, setColumnDefs] = useState<ColDef[]>([
         {
@@ -150,12 +136,19 @@ export default function AirlinePage() {
             </div>
             <div>
                 <Table
-                    loading={loading}
+                    loading={pagination.loading}
                     rowData={dataStore}
                     columnDefs={columnDefs}
                     setModalType={setModalType}
                     reload={loadData}
                     setRowSelection={setSelectedData}
+
+                    limit={pagination.limit}
+                    setLimit={pagination.setLimit}
+                    currentPage={pagination.currentPage}
+                    totalData={pagination.totalData}
+                    totalPages={pagination.totalPages}
+                    setPage={pagination.setPage}
                 />
             </div>
             <ModalCreate

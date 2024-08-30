@@ -25,6 +25,7 @@ import { Cross2Icon, FilePlusIcon } from '@radix-ui/react-icons';
 
 import ModalConfirmation from '@/components/widget/modal/modalConfirmation';
 import ModalNotification from '@/components/widget/modal/modalNotification';
+import useStoreData from '@/hooks/general/useStoreData';
 
 interface modal {
     open: boolean
@@ -34,12 +35,9 @@ interface modal {
 }
 function ModalCreate({ open, save, close, data }: modal) {
     const countryStore = useStoreCountries()
-    const { data: countryData } = countryStore
+    const { data: countriesData, pagination: countriesPagination } = useStoreData(countryStore);
 
     const [mutatedData, setMutatedData] = useState(new Data())
-    useEffect(() => {
-        countryStore.getList({ page: 1, limit: 100 })
-    }, [])
     useEffect(() => {
         setMutatedData({ ...data })
     }, [data])
@@ -118,10 +116,17 @@ function ModalCreate({ open, save, close, data }: modal) {
                                         <h1 className="text-2xl font-bold">Country</h1>
                                     </div>
                                     <Table
-                                        rowData={countryData}
+                                        rowData={countriesData}
                                         columnDefs={columnDefs}
                                         dataOnly
                                         setRowSelection={setCountrySelected}
+
+                                        limit={countriesPagination.limit}
+                                        setLimit={countriesPagination.setLimit}
+                                        currentPage={countriesPagination.currentPage}
+                                        totalData={countriesPagination.totalData}
+                                        totalPages={countriesPagination.totalPages}
+                                        setPage={countriesPagination.setPage}
                                     />
                                 </DialogContent>
                             </Dialog>
@@ -145,16 +150,7 @@ function ModalCreate({ open, save, close, data }: modal) {
 
 export default function CountryPage() {
     const store = useStore()
-    const { data: dataStore, loading } = store
-
-    const [page, setPage] = useState(1)
-    const [limit, setLimit] = useState(100)
-    const loadData = () => {
-        store.getList({ page, limit })
-    }
-    useEffect(() => {
-        loadData()
-    }, [])
+    const { data: dataStore, pagination, loadData } = useStoreData(store);
 
     const [columnDefs, setColumnDefs] = useState<ColDef[]>([
         {
@@ -203,12 +199,19 @@ export default function CountryPage() {
             </div>
             <div>
                 <Table
-                    loading={loading}
+                    loading={pagination.loading}
                     rowData={dataStore}
                     columnDefs={columnDefs}
                     setModalType={setModalType}
                     reload={loadData}
                     setRowSelection={setSelectedData}
+
+                    limit={pagination.limit}
+                    setLimit={pagination.setLimit}
+                    currentPage={pagination.currentPage}
+                    totalData={pagination.totalData}
+                    totalPages={pagination.totalPages}
+                    setPage={pagination.setPage}
                 />
             </div>
             <ModalCreate

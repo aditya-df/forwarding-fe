@@ -19,8 +19,6 @@ export default function ModalFind({ open, close, save }: any) {
     const {
         data,
         columnDefs,
-        loading,
-        reload,
         find,
         selectedData,
         setSelectedData,

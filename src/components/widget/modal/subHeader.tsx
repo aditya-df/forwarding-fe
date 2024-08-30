@@ -62,7 +62,7 @@ export default function subHeader({
                 </Button>
             }
             {
-                setModalType && <Button onClick={() => setModalType('edit')} variant={'ghost'} size={'sm'} className='hover:bg-gray-200'>
+                !edit && setModalType && <Button onClick={() => setModalType('edit')} variant={'ghost'} size={'sm'} className='hover:bg-gray-200'>
                     <Pencil1Icon className="mr-2 h-4 w-4" />Edit Data
                 </Button>
             }

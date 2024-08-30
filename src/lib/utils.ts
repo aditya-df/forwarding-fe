@@ -32,6 +32,7 @@ export function formatCurrencyUSD(amount: number): string {
     maximumFractionDigits: 2,
   }).format(amount);
 }
+
 export function formatNumber(value: string): string {
   if (/^[0-9,]*$/.test(value)) {
     const rawValue = value.replace(/,/g, "");
@@ -39,9 +40,11 @@ export function formatNumber(value: string): string {
   }
   return value.slice(0, -1);
 }
+
 export function removeCommas(str: string): string {
   return str.replace(/,/g, "");
 }
+
 export function generateUUID() {
   return "xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx".replace(/[xy]/g, function (c) {
     var r = (Math.random() * 16) | 0,
@@ -50,11 +53,22 @@ export function generateUUID() {
   });
 }
 
+export const fetchData = (
+  store: any,
+  pagination: { page: number; limit: number }
+) => {
+  const { page, limit } = pagination;
+  store.getList({ page, limit });
+};
+
 export interface Action<T> {
   setSelectedData: (obj: State<T>["selectedData"]) => void;
+  setLimit: (limit: number) => void;
+  setPage: (page: number) => void;
   getList: (obj: {
     page: number;
     limit: number;
+    forced?: boolean;
     departmentName?: string;
     searchByContactType?: string;
   }) => void;
@@ -79,7 +93,7 @@ export async function getData<T>(
   })
     .then(async (res) => await res.json())
     .then((data) => {
-      set({ success: true, ...data });
+      set({ success: true, ...data, selectedData: data });
       return data;
     })
     .catch((err) => {

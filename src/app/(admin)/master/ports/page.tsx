@@ -25,6 +25,7 @@ import { Cross2Icon, FilePlusIcon } from '@radix-ui/react-icons';
 
 import ModalConfirmation from '@/components/widget/modal/modalConfirmation';
 import ModalNotification from '@/components/widget/modal/modalNotification';
+import useStoreData from '@/hooks/general/useStoreData';
 
 interface modal {
     open: boolean
@@ -34,12 +35,9 @@ interface modal {
 }
 function ModalCreate({ open, save, close, data }: modal) {
     const citiesStore = useStoreCities()
-    const { data: citiesData } = citiesStore
+    const { data: citiesData, pagination: citiesPagination } = useStoreData(citiesStore);
 
     const [mutatedData, setMutatedData] = useState(new Data())
-    useEffect(() => {
-        citiesStore.getList({ page: 1, limit: 100 })
-    }, [])
     useEffect(() => {
         setMutatedData({ ...data })
     }, [data])
@@ -122,6 +120,13 @@ function ModalCreate({ open, save, close, data }: modal) {
                                         columnDefs={columnDefs}
                                         dataOnly
                                         setRowSelection={setCitySelected}
+
+                                        limit={citiesPagination.limit}
+                                        setLimit={citiesPagination.setLimit}
+                                        currentPage={citiesPagination.currentPage}
+                                        totalData={citiesPagination.totalData}
+                                        totalPages={citiesPagination.totalPages}
+                                        setPage={citiesPagination.setPage}
                                     />
                                 </DialogContent>
                             </Dialog>
@@ -152,18 +157,9 @@ function ModalCreate({ open, save, close, data }: modal) {
     )
 }
 
-export default function AirlinePage() {
+export default function PortPage() {
     const store = useStore()
-    const { data: dataStore, loading } = store
-
-    const [page, setPage] = useState(1)
-    const [limit, setLimit] = useState(100)
-    const loadData = () => {
-        store.getList({ page, limit })
-    }
-    useEffect(() => {
-        loadData()
-    }, [])
+    const { data: dataStore, pagination, loadData } = useStoreData(store);
 
     const [columnDefs, setColumnDefs] = useState<ColDef[]>([
         {
@@ -214,12 +210,19 @@ export default function AirlinePage() {
             </div>
             <div>
                 <Table
-                    loading={loading}
+                    loading={pagination.loading}
                     rowData={dataStore}
                     columnDefs={columnDefs}
                     setModalType={setModalType}
                     reload={loadData}
                     setRowSelection={setSelectedData}
+
+                    limit={pagination.limit}
+                    setLimit={pagination.setLimit}
+                    currentPage={pagination.currentPage}
+                    totalData={pagination.totalData}
+                    totalPages={pagination.totalPages}
+                    setPage={pagination.setPage}
                 />
             </div>
 

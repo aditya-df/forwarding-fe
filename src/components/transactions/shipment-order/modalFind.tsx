@@ -13,14 +13,14 @@ import { Data } from '@/stores/master/airlines/model';
 import { dateFormat } from '@/lib/utils';
 import { useTable } from '@/hooks/transaction/shipment-order/use-shipment-order';
 import { Checkbox } from '@/components/ui/checkbox';
-import TableComponent from '@/components/layouts/table';
+import Table from '@/components/layouts/table';
 
 export default function ModalFind({ open, close, save }: any) {
     const {
         data,
         columnDefs,
-        loading,
-        reload,
+        pagination,
+        loadData,
         find,
         selectedData,
         setSelectedData,
@@ -141,7 +141,7 @@ export default function ModalFind({ open, close, save }: any) {
                 </>
             }
         >
-            <TableComponent
+            <Table
                 columnDefs={column}
                 loading={false}
             />

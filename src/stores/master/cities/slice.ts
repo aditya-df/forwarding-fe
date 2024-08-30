@@ -15,6 +15,9 @@ export const createSlice: StateCreator<Slice, [], [], Slice> = (set, get) => ({
   ...initialState,
 
   setSelectedData: (obj) => set(() => ({ selectedData: obj })),
+  setLimit: (limit) => set(() => ({ limit })),
+  setPage: (page) => set(() => ({ page })),
+
 
   getList: async ({ page, limit } = { page: 0, limit: 10 }) => {
     // if (get().data.length > 0) return get().data;

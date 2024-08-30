@@ -15,6 +15,8 @@ export const createSlice: StateCreator<Slice, [], [], Slice> = (set, get) => ({
   ...initialState,
 
   setSelectedData: (obj) => set(() => ({ selectedData: obj })),
+  setLimit: (limit) => set(() => ({ limit })),
+  setPage: (page) => set(() => ({ page })),
 
   getList: async ({ page, limit } = { page: 1, limit: 1 }) => {
     console.log("halo");

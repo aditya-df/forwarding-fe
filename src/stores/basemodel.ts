@@ -25,7 +25,7 @@ export class State<T> {
     currentPage: number = 1,
     totalData: number = 0,
     totalPages: number = 1,
-    page: number = 0,
+    page: number = 1,
     limit: number = 10
   ) {
     this.loading = loading;
@@ -54,7 +54,7 @@ export class State<T> {
         1,
         0,
         1,
-        0,
+        1,
         10
       ))
     );

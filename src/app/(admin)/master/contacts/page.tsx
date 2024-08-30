@@ -5,7 +5,7 @@ import { ColDef } from "ag-grid-community";
 
 import { useStore } from "@/stores/master/contacts/useStore";
 import { Data } from "@/stores/master/contacts/model";
-import { dateFormat } from "@/lib/utils";
+import { dateFormat, fetchData } from "@/lib/utils";
 import { useStore as useStoreCities } from "@/stores/master/cities/useStore";
 import { Data as DataCities } from "@/stores/master/cities/model";
 import { useStore as useStoreUsers } from "@/stores/master/users/useStore";
@@ -42,6 +42,7 @@ import { Checkbox } from "@/components/ui/checkbox";
 import ModalConfirmation from "@/components/widget/modal/modalConfirmation";
 import ModalNotification from "@/components/widget/modal/modalNotification";
 import ModalTable from "@/components/widget/modal/modalTable";
+import useStoreData from "@/hooks/general/useStoreData";
 
 interface modal {
   open: boolean;
@@ -50,20 +51,15 @@ interface modal {
   data?: any;
 }
 function ModalCreate({ open, save, close, data }: modal) {
-  const citiesStore = useStoreCities();
-  const { data: citiesData } = citiesStore;
-  const usersStore = useStoreUsers();
-  const { data: marketingData } = usersStore;
-  const groupsStore = useStoreGroups();
-  const { data: groupsData } = groupsStore;
+  const { data: citiesData, pagination: citiesPagination } = useStoreData(useStoreCities());
+  const { data: marketingData, pagination: marketingPagination } = useStoreData(useStoreUsers());
+  const { data: groupsData, pagination: groupsPagination } = useStoreData(useStoreGroups());
+
   const principlesStore = useStorePrinciples();
   const { data: principlesData } = principlesStore;
 
   const [mutatedData, setMutatedData] = useState(new Data());
   useEffect(() => {
-    citiesStore.getList({ page: 1, limit: 100 });
-    usersStore.getList({ page: 1, limit: 100 });
-    groupsStore.getList({ page: 1, limit: 100 });
     principlesStore.getList({ page: 1, limit: 100 });
     setfilteredContactBank([]);
   }, []);
@@ -176,44 +172,35 @@ function ModalCreate({ open, save, close, data }: modal) {
   ]);
 
   const [selectedContactBank, setSelectedContactBank] = useState<any>("");
-  const [filteredContactBank, setfilteredContactBank] = useState<{
-    accountNo: string
-    accountName: string
-    bankName: string
-    isDeleted: boolean
-  }[]>([]);
-  const addContactBank = () => {
-    const bankObject =
+  const [filteredContactBank, setfilteredContactBank] = useState<
     {
+      accountNo: string;
+      accountName: string;
+      bankName: string;
+      isDeleted: boolean;
+    }[]
+  >([]);
+  const addContactBank = () => {
+    const bankObject = {
       accountNo,
       accountName,
       bankName,
-      isDeleted: false
-    }
+      isDeleted: false,
+    };
     if (Array.isArray(mutatedData.contactBanks)) {
       setMutatedData({
         ...mutatedData,
-        contactBanks: [
-          ...mutatedData.contactBanks,
-          bankObject
-        ],
+        contactBanks: [...mutatedData.contactBanks, bankObject],
       });
 
-      setfilteredContactBank(
-        [
-          ...filteredContactBank,
-          bankObject
-        ]
-      );
+      setfilteredContactBank([...filteredContactBank, bankObject]);
     } else {
       setMutatedData({
         ...mutatedData,
         contactBanks: [bankObject],
       });
 
-      setfilteredContactBank(
-        [bankObject]
-      );
+      setfilteredContactBank([bankObject]);
     }
     setBankName("");
     setAccountNo("");
@@ -243,7 +230,7 @@ function ModalCreate({ open, save, close, data }: modal) {
   return (
     <Dialog open={open} onOpenChange={close}>
       <DialogContent className="sm:max-w-[800px] max-h-[90vh] overflow-y-auto pt-0">
-        <DialogHeader className="sticky top-0 bg-background pt-6 pb-2 border-b">
+        <DialogHeader className="sticky top-0 bg-background pt-6 pb-2 border-b z-10">
           <DialogTitle>Master Contact</DialogTitle>
           <DialogDescription className="mt-2">
             <Button
@@ -535,6 +522,13 @@ function ModalCreate({ open, save, close, data }: modal) {
                 rowData={citiesData}
                 dataOnly
                 setRowSelection={setCitySelected}
+
+                limit={citiesPagination.limit}
+                setLimit={citiesPagination.setLimit}
+                currentPage={citiesPagination.currentPage}
+                totalData={citiesPagination.totalData}
+                totalPages={citiesPagination.totalPages}
+                setPage={citiesPagination.setPage}
               />
               <Input
                 id="continent_name"
@@ -588,7 +582,12 @@ function ModalCreate({ open, save, close, data }: modal) {
               Marketing
             </Label>
             <div className="col-span-3 flex gap-2">
-              <Input id="marketing_code" className="w-16" disabled value={mutatedData.marketingUser?.code} />
+              <Input
+                id="marketing_code"
+                className="w-16"
+                disabled
+                value={mutatedData.marketingUser?.code}
+              />
               <ModalTable
                 title="Marketing"
                 loading={false}
@@ -599,8 +598,20 @@ function ModalCreate({ open, save, close, data }: modal) {
                 rowData={marketingData}
                 dataOnly
                 setRowSelection={setMarketingSelected}
+
+                limit={marketingPagination.limit}
+                setLimit={marketingPagination.setLimit}
+                currentPage={marketingPagination.currentPage}
+                totalData={marketingPagination.totalData}
+                totalPages={marketingPagination.totalPages}
+                setPage={marketingPagination.setPage}
               />
-              <Input id="marketing_name" className="flex-1" disabled value={mutatedData.marketingUser?.name} />
+              <Input
+                id="marketing_name"
+                className="flex-1"
+                disabled
+                value={mutatedData.marketingUser?.name}
+              />
             </div>
           </div>
           <div className="grid grid-cols-4 gap-4 items-center">
@@ -918,6 +929,13 @@ function ModalCreate({ open, save, close, data }: modal) {
                     rowData={groupsData}
                     dataOnly
                     setRowSelection={setGroupSelected}
+
+                    limit={groupsPagination.limit}
+                    setLimit={groupsPagination.setLimit}
+                    currentPage={groupsPagination.currentPage}
+                    totalData={groupsPagination.totalData}
+                    totalPages={groupsPagination.totalPages}
+                    setPage={groupsPagination.setPage}
                   />
                   <Input
                     id="continent_name"
@@ -1112,17 +1130,8 @@ function ModalCreate({ open, save, close, data }: modal) {
 }
 
 export default function ContactPage() {
-  const store = useStore();
-  const { data: dataStore, loading } = store;
-
-  const [page, setPage] = useState(1);
-  const [limit, setLimit] = useState(100);
-  const loadData = () => {
-    store.getList({ page, limit });
-  };
-  useEffect(() => {
-    loadData();
-  }, []);
+  const store = useStore()
+  const { data: dataStore, pagination, loadData } = useStoreData(store);
 
   const [columnDefs, setColumnDefs] = useState<ColDef[]>([
     {
@@ -1130,7 +1139,11 @@ export default function ContactPage() {
       headerName: "del",
       width: 100,
     },
-    { field: "id", headerName: "Code", valueFormatter: (p) => p.value.toString().padStart(6, '0') },
+    {
+      field: "id",
+      headerName: "Code",
+      valueFormatter: (p) => p.value.toString().padStart(6, "0"),
+    },
     { field: "name", headerName: "name" },
     { field: "contactType", headerName: "Contact As" },
     { field: "picName", headerName: "Contact Person" },
@@ -1179,12 +1192,18 @@ export default function ContactPage() {
       </div>
       <div>
         <Table
-          loading={loading}
+          loading={pagination.loading}
           rowData={dataStore}
           columnDefs={columnDefs}
           setModalType={setModalType}
           reload={loadData}
           setRowSelection={setSelectedData}
+          limit={pagination.limit}
+          setLimit={pagination.setLimit}
+          currentPage={pagination.currentPage}
+          totalData={pagination.totalData}
+          totalPages={pagination.totalPages}
+          setPage={pagination.setPage}
         />
       </div>
       <ModalCreate

@@ -14,8 +14,8 @@ export default function ShipmentOrderTable() {
     const {
         data,
         columnDefs,
-        loading,
-        reload,
+        pagination,
+        loadData,
         find,
         selectedData,
         setSelectedData,
@@ -25,7 +25,8 @@ export default function ShipmentOrderTable() {
         closeModal,
 
         handleDelete,
-        handleSaveModal
+        handleSaveModal,
+        openEditPage
     } = useTable()
 
     return (
@@ -33,11 +34,19 @@ export default function ShipmentOrderTable() {
             <Table
                 rowData={data}
                 columnDefs={columnDefs}
-                loading={loading}
-                reload={reload}
+                loading={pagination.loading}
+                reload={loadData}
                 find={find}
+                edit={openEditPage}
                 setModalType={setModalType}
                 setRowSelection={setSelectedData}
+
+                limit={pagination.limit}
+                setLimit={pagination.setLimit}
+                currentPage={pagination.currentPage}
+                totalData={pagination.totalData}
+                totalPages={pagination.totalPages}
+                setPage={pagination.setPage}
 
                 rightSection={
                     <div className="flex items-center gap-x-2">

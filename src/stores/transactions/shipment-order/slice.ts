@@ -1,0 +1,113 @@
+import { StateCreator } from "zustand";
+import { State } from "@/stores/basemodel";
+import { Data } from "./model";
+import { getData, postData, putData, deleteData, Action } from "@/lib/utils";
+
+const endpoint = "shipment-orders";
+
+const initialState: State<Data> = State.getInstance();
+
+export interface Slice extends State<Data>, Action<Data> {}
+
+export const createSlice: StateCreator<Slice, [], [], Slice> = (set, get) => ({
+  ...initialState,
+
+  setSelectedData: (obj) => set(() => ({ selectedData: obj })),
+  setLimit: (limit) => set(() => ({ limit })),
+  setPage: (page) => set(() => ({ page })),
+
+  getList: async ({ page, limit } = { page: 0, limit: 10 }) => {
+    // if (get().data.length > 0) return get().data;
+    return await getData(
+      `${process.env.NEXT_PUBLIC_BACKEND_API_URL}/${endpoint}?page=${page}&limit=${limit}`,
+      set,
+      get
+    );
+  },
+  getDetail: async (id: string) => {
+    return await getData(
+      `${process.env.NEXT_PUBLIC_BACKEND_API_URL}/${endpoint}/${id}`,
+      set,
+      get
+    );
+  },
+  create: async (obj: Data) => {
+    const body = { bookingConfirmationId: obj.id };
+    return await postData<any>(
+      `${process.env.NEXT_PUBLIC_BACKEND_API_URL}/${endpoint}`,
+      body,
+      set,
+      get
+    );
+  },
+  update: async (obj: Data) => {
+    const { shipper, consignee, party, ...objectShipmentInstructionDetail } =
+      obj.shipmentInstructionDetail;
+
+    const body = {
+      ...obj,
+      shipmentStatus: obj.bookingConfirmation?.shipmentStatus,
+      principleId: obj.bookingConfirmation?.principle?.id,
+      sslLineId:
+        obj.bookingConfirmation?.bookingConfirmationDetail?.carrier?.id,
+      emklId: obj.bookingConfirmation?.bookingConfirmationDetail?.emkl?.id,
+      depoId: obj.bookingConfirmation?.bookingConfirmationDetail?.depo?.id,
+      // transporterId: obj.bookingConfirmation?.bookingConfirmationDetail?.transporter?.id,
+      receiptId:
+        obj.bookingConfirmation?.bookingConfirmationDetail?.receipt?.id,
+      deliveryId:
+        obj.bookingConfirmation?.bookingConfirmationDetail?.delivery?.id,
+      agentId: obj.bookingConfirmation?.bookingConfirmationDetail?.agent?.id,
+      shipperId: obj.bookingConfirmation?.shipper?.id,
+      consigneeId: obj.bookingConfirmation?.consignee?.id,
+
+      shipmentInstructionDetail: {
+        objectShipmentInstructionDetail,
+        shipperAddress:
+          obj.shipmentInstructionDetail?.shipper?.contactAddress?.[0].address,
+        consigneeAddress:
+          obj.shipmentInstructionDetail?.consignee?.contactAddress?.[0].address,
+        partyAddress:
+          obj.shipmentInstructionDetail?.party?.contactAddress?.[0].address,
+        partyName: obj.shipmentInstructionDetail?.party?.name,
+      },
+    };
+
+    //need
+    //   [
+    //     "shipmentInstructionDetail.id",
+    //     "shipmentInstructionDetail.updateSICount",
+    //     "shipmentInstructionDetail.lastUpdateSI",
+    //     "shipmentInstructionDetail.printSICount",
+    //     "shipmentInstructionDetail.printDateSI",
+    //     "shipmentInstructionDetail.printSISetting",
+    //     "shipmentInstructionDetail.freightOBLSI",
+    // ]
+
+    delete body.id;
+    delete body.bookingConfirmation;
+    delete body.shipper;
+    delete body.consignee;
+    delete body.party;
+    delete body.portDischarge;
+    delete body.portLoading;
+    delete body.freightOBLCollect;
+    delete body.freightHBLCollect;
+    delete body.payableOBL;
+    delete body.payableHBL;
+    return await putData<any>(
+      `${process.env.NEXT_PUBLIC_BACKEND_API_URL}/${endpoint}/${obj.id}`,
+      body,
+      set,
+      get
+    );
+  },
+  delete: async (id: string) => {
+    return await deleteData(
+      `${process.env.NEXT_PUBLIC_BACKEND_API_URL}/${endpoint}/${id}`,
+      id,
+      set,
+      get
+    );
+  },
+});
