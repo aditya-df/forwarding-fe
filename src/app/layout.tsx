@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { Inter } from "next/font/google";
 import "@/styles/globals.css";
+import { Providers } from './sessionProvider'
 
 import { cn } from "@/lib/utils";
 const inter = Inter({ subsets: ["latin"] });
@@ -23,7 +24,9 @@ export default function RootLayout({
           content="upgrade-insecure-requests"
         /> */}
       </head>
-      <body className={cn(inter.className)}>{children}</body>
+      <body className={cn(inter.className)}>
+        <Providers>{children}</Providers>
+      </body>
     </html>
   );
 }
