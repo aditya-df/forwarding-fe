@@ -61,8 +61,16 @@ export const createSlice: StateCreator<Slice, [], [], Slice> = (set, get) => ({
       shipperId: obj.bookingConfirmation?.shipper?.id,
       consigneeId: obj.bookingConfirmation?.consignee?.id,
 
+      shipmentVesselDetail: obj.shipmentVesselDetail?.map((item) => ({
+        vesselId: item.vessel?.id,
+        cityId: item.city?.id,
+        voyage: item.voyage,
+        estimateTimeDelivery: item.estimateTimeDelivery,
+        vesselType: item.vesselType,
+      })),
+
       shipmentInstructionDetail: {
-        objectShipmentInstructionDetail,
+        ...objectShipmentInstructionDetail,
         shipperAddress:
           obj.shipmentInstructionDetail?.shipper?.contactAddress?.[0].address,
         consigneeAddress:
@@ -93,8 +101,8 @@ export const createSlice: StateCreator<Slice, [], [], Slice> = (set, get) => ({
     delete body.portLoading;
     delete body.freightOBLCollect;
     delete body.freightHBLCollect;
-    delete body.payableOBL;
-    delete body.payableHBL;
+    delete body.payableOBLBy;
+    delete body.payableHBLBy;
     return await putData<any>(
       `${process.env.NEXT_PUBLIC_BACKEND_API_URL}/${endpoint}/${obj.id}`,
       body,

@@ -289,46 +289,46 @@ export default function DetailShipmentOrder() {
     }
 
     const [freightCollectModal, setFreightCollectModal] = useState(false)
-    const setFreightCollect = (city: DataCity) => {
-        if (city && city.id !== undefined) {
+    const setFreightCollect = (port: DataPort) => {
+        if (port && port.id !== undefined) {
             setMutatedData({
                 ...mutatedData,
-                freightOBLCollect: city,
-                freightOBLCollectId: city.id
+                freightOBLCollect: port,
+                freightOBLCollectId: port.id
             })
             setFreightCollectModal(false)
         }
     }
 
     const [payableOblModal, setPayableOblModal] = useState(false)
-    const setPayableObl = (shipper: DataContact) => {
-        if (shipper && shipper.id !== undefined) {
+    const setPayableObl = (payable: DataPort) => {
+        if (payable && payable.id !== undefined) {
             setMutatedData({
                 ...mutatedData,
-                payableOBL: shipper,
-                payableOBLById: parseInt(shipper.id)
+                payableOBLBy: payable,
+                payableOBLById: parseInt(payable.id)
             })
             setPayableOblModal(false)
         }
     }
     const [freightCollectHblModal, setFreightCollectHblModal] = useState(false)
-    const setFreightCollectHbl = (city: DataCity) => {
-        if (city && city.id !== undefined) {
+    const setFreightCollectHbl = (port: DataPort) => {
+        if (port && port.id !== undefined) {
             setMutatedData({
                 ...mutatedData,
-                freightHBLCollect: city,
-                freightHBLCollectId: city.id
+                freightHBLCollect: port,
+                freightHBLCollectId: port.id
             })
             setFreightCollectHblModal(false)
         }
     }
 
     const [payableHblModal, setPayableHblModal] = useState(false)
-    const setPayableHbl = (shipper: DataContact) => {
+    const setPayableHbl = (shipper: DataPort) => {
         if (shipper && shipper.id !== undefined) {
             setMutatedData({
                 ...mutatedData,
-                payableHBL: shipper,
+                payableHBLBy: shipper,
                 payableHBLById: parseInt(shipper.id)
             })
             setPayableHblModal(false)
@@ -480,7 +480,8 @@ export default function DetailShipmentOrder() {
         }
     }, [id])
     useEffect(() => {
-        setMutatedData({ ...selectedShipmentOrder, shipmentDescriptionDetail: [{ ...DataShipmentDescriptionDetail.getInstance() }] })
+        console.log(selectedShipmentOrder?.shipmentDescriptionDetail)
+        setMutatedData({ ...selectedShipmentOrder, shipmentDescriptionDetail: selectedShipmentOrder?.shipmentDescriptionDetail ? selectedShipmentOrder.shipmentDescriptionDetail : [{ ...DataShipmentDescriptionDetail.getInstance() }] })
     }, [selectedShipmentOrder])
 
     return (
@@ -1926,30 +1927,30 @@ export default function DetailShipmentOrder() {
                                                 <Input
                                                     disabled
                                                     className="w-20"
-                                                    value={mutatedData?.freightOBLCollect?.internationalCode}
+                                                    value={mutatedData?.freightOBLCollect?.code}
                                                 />
                                                 <ModalTable
                                                     title="List City"
                                                     trigger={':'}
                                                     open={freightCollectModal}
-                                                    columnDefs={cityColumn}
+                                                    columnDefs={portColumn}
                                                     loading={false}
                                                     dataOnly
                                                     onOpenChange={setFreightCollectModal}
-                                                    rowData={citiesData}
+                                                    rowData={portsData}
                                                     setRowSelection={setFreightCollect}
 
-                                                    limit={citiesPagination.limit}
-                                                    setLimit={citiesPagination.setLimit}
-                                                    currentPage={citiesPagination.currentPage}
-                                                    totalData={citiesPagination.totalData}
-                                                    totalPages={citiesPagination.totalPages}
-                                                    setPage={citiesPagination.setPage}
+                                                    limit={portsPagination.limit}
+                                                    setLimit={portsPagination.setLimit}
+                                                    currentPage={portsPagination.currentPage}
+                                                    totalData={portsPagination.totalData}
+                                                    totalPages={portsPagination.totalPages}
+                                                    setPage={portsPagination.setPage}
                                                 />
                                                 <Input
                                                     disabled
                                                     className="flex-1"
-                                                    value={mutatedData?.freightOBLCollect?.name}
+                                                    value={mutatedData?.freightOBLCollect?.portName}
                                                 />
                                             </div>
                                         </div>
@@ -1961,33 +1962,32 @@ export default function DetailShipmentOrder() {
                                                 <Input
                                                     disabled
                                                     className="w-20"
-                                                    value={mutatedData?.payableOBL?.id}
+                                                    value={mutatedData?.payableOBLBy?.code}
                                                 />
                                                 <ModalTable
-                                                    title="List Contact"
+                                                    title="List Port"
                                                     trigger={':'}
                                                     open={payableOblModal}
-                                                    columnDefs={contactColumn}
+                                                    columnDefs={portColumn}
                                                     loading={false}
                                                     dataOnly
                                                     onOpenChange={(open) => {
-                                                        contactsPagination.getList({ limit: contactsPagination.limit, page: contactsPagination.page });
                                                         setPayableOblModal(open)
                                                     }}
-                                                    rowData={contactsData}
+                                                    rowData={portsData}
                                                     setRowSelection={setPayableObl}
 
-                                                    limit={contactsPagination.limit}
-                                                    setLimit={contactsPagination.setLimit}
-                                                    currentPage={contactsPagination.currentPage}
-                                                    totalData={contactsPagination.totalData}
-                                                    totalPages={contactsPagination.totalPages}
-                                                    setPage={contactsPagination.setPage}
+                                                    limit={portsPagination.limit}
+                                                    setLimit={portsPagination.setLimit}
+                                                    currentPage={portsPagination.currentPage}
+                                                    totalData={portsPagination.totalData}
+                                                    totalPages={portsPagination.totalPages}
+                                                    setPage={portsPagination.setPage}
                                                 />
                                                 <Input
                                                     disabled
                                                     className="flex-1"
-                                                    value={mutatedData?.payableOBL?.name}
+                                                    value={mutatedData?.payableOBLBy?.portName}
                                                 />
                                             </div>
                                         </div>
@@ -2022,30 +2022,30 @@ export default function DetailShipmentOrder() {
                                                 <Input
                                                     disabled
                                                     className="w-20"
-                                                    value={mutatedData?.freightHBLCollect?.internationalCode}
+                                                    value={mutatedData?.freightHBLCollect?.code}
                                                 />
                                                 <ModalTable
-                                                    title="List City"
+                                                    title="List Port"
                                                     trigger={':'}
                                                     open={freightCollectHblModal}
-                                                    columnDefs={cityColumn}
+                                                    columnDefs={portColumn}
                                                     loading={false}
                                                     dataOnly
                                                     onOpenChange={setFreightCollectHblModal}
-                                                    rowData={citiesData}
+                                                    rowData={portsData}
                                                     setRowSelection={setFreightCollectHbl}
 
-                                                    limit={citiesPagination.limit}
-                                                    setLimit={citiesPagination.setLimit}
-                                                    currentPage={citiesPagination.currentPage}
-                                                    totalData={citiesPagination.totalData}
-                                                    totalPages={citiesPagination.totalPages}
-                                                    setPage={citiesPagination.setPage}
+                                                    limit={portsPagination.limit}
+                                                    setLimit={portsPagination.setLimit}
+                                                    currentPage={portsPagination.currentPage}
+                                                    totalData={portsPagination.totalData}
+                                                    totalPages={portsPagination.totalPages}
+                                                    setPage={portsPagination.setPage}
                                                 />
                                                 <Input
                                                     disabled
                                                     className="flex-1"
-                                                    value={mutatedData?.freightHBLCollect?.name}
+                                                    value={mutatedData?.freightHBLCollect?.portName}
                                                 />
                                             </div>
                                         </div>
@@ -2057,33 +2057,32 @@ export default function DetailShipmentOrder() {
                                                 <Input
                                                     disabled
                                                     className="w-20"
-                                                    value={mutatedData?.payableHBL?.id}
+                                                    value={mutatedData?.payableHBLBy?.code}
                                                 />
                                                 <ModalTable
                                                     title="List Contact"
                                                     trigger={':'}
                                                     open={payableHblModal}
-                                                    columnDefs={contactColumn}
+                                                    columnDefs={portColumn}
                                                     loading={false}
                                                     dataOnly
                                                     onOpenChange={(open) => {
-                                                        contactsPagination.getList({ limit: contactsPagination.limit, page: contactsPagination.page });
                                                         setPayableHblModal(open)
                                                     }}
-                                                    rowData={contactsData}
+                                                    rowData={portsData}
                                                     setRowSelection={setPayableHbl}
 
-                                                    limit={contactsPagination.limit}
-                                                    setLimit={contactsPagination.setLimit}
-                                                    currentPage={contactsPagination.currentPage}
-                                                    totalData={contactsPagination.totalData}
-                                                    totalPages={contactsPagination.totalPages}
-                                                    setPage={contactsPagination.setPage}
+                                                    limit={portsPagination.limit}
+                                                    setLimit={portsPagination.setLimit}
+                                                    currentPage={portsPagination.currentPage}
+                                                    totalData={portsPagination.totalData}
+                                                    totalPages={portsPagination.totalPages}
+                                                    setPage={portsPagination.setPage}
                                                 />
                                                 <Input
                                                     disabled
                                                     className="flex-1"
-                                                    value={mutatedData?.payableHBL?.name}
+                                                    value={mutatedData?.payableHBLBy?.portName}
                                                 />
                                             </div>
                                         </div>
@@ -2880,7 +2879,7 @@ export default function DetailShipmentOrder() {
                                                 <Textarea
                                                     disabled
                                                     className="col-span-3 h-24"
-                                                    value={mutatedData?.shipmentInstructionDetail?.shipper?.contactAddress?.[0].address}
+                                                    value={mutatedData?.shipmentInstructionDetail?.shipperAddress || mutatedData?.shipmentInstructionDetail?.shipper?.contactAddress?.[0].address}
                                                 />
                                             </div>
                                         </div>
@@ -2932,7 +2931,7 @@ export default function DetailShipmentOrder() {
                                                 <Textarea
                                                     disabled
                                                     className="col-span-3 h-24"
-                                                    value={mutatedData?.shipmentInstructionDetail?.shipper?.contactAddress?.[0].address}
+                                                    value={mutatedData?.shipmentInstructionDetail?.consigneeAddress || mutatedData?.shipmentInstructionDetail?.consignee?.contactAddress?.[0].address}
                                                 />
                                             </div>
                                         </div>
@@ -2984,7 +2983,7 @@ export default function DetailShipmentOrder() {
                                                 <Textarea
                                                     disabled
                                                     className="col-span-3 h-24"
-                                                    value={mutatedData?.shipmentInstructionDetail?.party?.contactAddress?.[0].address}
+                                                    value={mutatedData?.shipmentInstructionDetail?.partyAddress || mutatedData?.shipmentInstructionDetail?.party?.contactAddress?.[0].address}
                                                 />
                                             </div>
                                         </div>
