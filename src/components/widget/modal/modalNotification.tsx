@@ -3,7 +3,7 @@ import { Dialog, DialogContent } from "../../ui/dialog"
 
 interface modal {
     open: boolean
-    save: (data: any) => void
+    save?: (data: any) => void
     close: () => void
     data?: any
 }

@@ -52,7 +52,7 @@ export const createSlice: StateCreator<Slice, [], [], Slice> = (set, get) => ({
         obj.bookingConfirmation?.bookingConfirmationDetail?.carrier?.id,
       emklId: obj.bookingConfirmation?.bookingConfirmationDetail?.emkl?.id,
       depoId: obj.bookingConfirmation?.bookingConfirmationDetail?.depo?.id,
-      // transporterId: obj.bookingConfirmation?.bookingConfirmationDetail?.transporter?.id,
+      transporterId: obj.bookingConfirmation?.bookingConfirmationDetail?.transporter?.id,
       receiptId:
         obj.bookingConfirmation?.bookingConfirmationDetail?.receipt?.id,
       deliveryId:
@@ -97,6 +97,7 @@ export const createSlice: StateCreator<Slice, [], [], Slice> = (set, get) => ({
     delete body.shipper;
     delete body.consignee;
     delete body.party;
+    delete body.billOfLading;
     delete body.portDischarge;
     delete body.portLoading;
     delete body.freightOBLCollect;

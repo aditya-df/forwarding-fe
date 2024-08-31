@@ -80,15 +80,15 @@ export default function ShipmentOrderTable() {
                 data={selectedData}
             />
             <ModalCreate
-                open={modalType === 'create' || (modalType === 'edit' && selectedData?.airlineName != null && 'airlineName' in selectedData)}
+                open={modalType === 'create'}
                 close={closeModal}
                 save={handleSaveModal}
                 data={selectedData}
             />
-            <ModalConfirmation open={modalType === 'delete' && selectedData?.airlineName != null && 'id' in selectedData} close={closeModal} save={handleDelete} />
+            <ModalConfirmation open={modalType === 'delete' && selectedData?.id != null && 'id' in selectedData} close={closeModal} save={handleDelete} />
             <ModalNotification
-                open={(modalType === 'delete' || modalType === 'edit') && selectedData?.airlineName == null}
-                close={closeModal} save={handleDelete}
+                open={(modalType === 'delete' || modalType === 'edit') && selectedData?.id == null}
+                close={closeModal}
             />
         </>
     )

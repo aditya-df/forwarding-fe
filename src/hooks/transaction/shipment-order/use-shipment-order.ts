@@ -11,8 +11,12 @@ import useStoreData from "@/hooks/general/useStoreData";
 
 export const useTable = () => {
   const router = useRouter();
-  const storeShipmentOrder = useStoreShipmentOrder();  
-  const { data: dataShipmentOrder, pagination, loadData } = useStoreData(storeShipmentOrder);
+  const storeShipmentOrder = useStoreShipmentOrder();
+  const {
+    data: dataShipmentOrder,
+    pagination,
+    loadData,
+  } = useStoreData(storeShipmentOrder);
 
   const [selectedData, setSelectedData] = useState<any>();
 
@@ -29,22 +33,14 @@ export const useTable = () => {
     router.push(
       `/transactions/shipment-order/${dataShipmentOrder.pop()?.id ?? "new"}`
     );
-
-    // if (modalType === "edit") {
-    //   store.update(data);
-    // } else {
-    //   store.create(data);
-    // }
-    // closeModal();
-    // setSelectedData(new Data());
   };
 
   const handleDelete = () => {
-    // if (selectedData?.id) {
-    //   store.delete(selectedData.id);
-    //   closeModal();
-    //   setSelectedData(new Data());
-    // }
+    if (selectedData?.id) {
+      storeShipmentOrder.delete(selectedData.id);
+      closeModal();
+      setSelectedData(new Data());
+    }
   };
 
   useEffect(() => {
@@ -98,8 +94,10 @@ export const useTable = () => {
   ]);
 
   const openEditPage = () => {
-    console.log("selectedData", selectedData);
-    router.push(`/transactions/shipment-order/${selectedData.id}`);
+    setModalType("edit");
+    if (selectedData?.id) {
+      router.push(`/transactions/shipment-order/${selectedData.id}`);
+    }
   };
 
   return {

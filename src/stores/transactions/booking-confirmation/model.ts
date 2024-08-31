@@ -105,6 +105,7 @@ export class Data extends BaseData {
     finalDestination: string;
     vessel: DataVessel;
     airline: DataAirline;
+    transporter: DataContact;
     agent: DataContact;
     emkl: DataContact;
     depo: DataContact;

@@ -1,6 +1,6 @@
 /* eslint-disable react/no-unescaped-entities */
 'use client'
-import { useEffect, useState } from "react"
+import { useEffect, useMemo, useState } from "react"
 import { useParams, useRouter } from "next/navigation";
 import { format } from "date-fns"
 import { ColDef } from "ag-grid-community"
@@ -181,9 +181,69 @@ export default function DetailShipmentOrder() {
 
     const [openAgentModal, setOpenAgentModal] = useState(false)
     const [ssLineModal, setSsLineModal] = useState(false)
+    const setSsline = (carrier: DataContact) => {
+        if (carrier && carrier.id !== undefined && mutatedData.bookingConfirmation) {
+            setMutatedData({
+                ...mutatedData,
+                bookingConfirmation: {
+                    ...mutatedData.bookingConfirmation,
+                    bookingConfirmationDetail: {
+                        ...mutatedData.bookingConfirmation.bookingConfirmationDetail,
+                        carrier
+                    }
+                }
+            })
+            setSsLineModal(false)
+        }
+    }
     const [emklModal, setemklModal] = useState(false)
+    const setEmkl = (emkl: DataContact) => {
+        if (emkl && emkl.id !== undefined && mutatedData.bookingConfirmation) {
+            setMutatedData({
+                ...mutatedData,
+                bookingConfirmation: {
+                    ...mutatedData.bookingConfirmation,
+                    bookingConfirmationDetail: {
+                        ...mutatedData.bookingConfirmation.bookingConfirmationDetail,
+                        emkl
+                    }
+                }
+            })
+            setemklModal(false)
+        }
+    }
     const [depoModal, setdepoModal] = useState(false)
+    const setDepo = (depo: DataContact) => {
+        if (depo && depo.id !== undefined && mutatedData.bookingConfirmation) {
+            setMutatedData({
+                ...mutatedData,
+                bookingConfirmation: {
+                    ...mutatedData.bookingConfirmation,
+                    bookingConfirmationDetail: {
+                        ...mutatedData.bookingConfirmation.bookingConfirmationDetail,
+                        depo
+                    }
+                }
+            })
+            setdepoModal(false)
+        }
+    }
     const [transporterModal, settransporterModal] = useState(false)
+    const setTransporter = (transporter: DataContact) => {
+        if (transporter && transporter.id !== undefined && mutatedData.bookingConfirmation) {
+            setMutatedData({
+                ...mutatedData,
+                bookingConfirmation: {
+                    ...mutatedData.bookingConfirmation,
+                    bookingConfirmationDetail: {
+                        ...mutatedData.bookingConfirmation.bookingConfirmationDetail,
+                        transporter
+                    }
+                }
+            })
+            settransporterModal(false)
+        }
+    }
 
     const [blModal, setblModal] = useState(false)
     const [blColumn, setblColumn] = useState<ColDef[]>([
@@ -199,7 +259,7 @@ export default function DetailShipmentOrder() {
                 billOfLading,
                 billOfLadingId: parseInt(billOfLading.id)
             })
-            setPlaceOfReceiptModal(false)
+            setblModal(false)
         }
     }
 
@@ -212,7 +272,11 @@ export default function DetailShipmentOrder() {
             maxWidth: 100
         },
         { field: "name", headerName: "Name" },
-        { field: "contactAddress[0].address", headerName: "Address" },
+        {
+            field: "contactAddress", headerName: "Address", valueFormatter: p => {
+                return p.value[0].address
+            }
+        },
     ]);
     const [shipperInstructionModal, setShipperInstructionModal] = useState(false)
     const { data: contactsData, pagination: contactsPagination } = useStoreData(useStoreContact());
@@ -462,11 +526,16 @@ export default function DetailShipmentOrder() {
         { field: "airlineCode", headerName: 'Name' },
         { field: "airlineName", headerName: 'Address' },
     ])
-    const [ssLineColumn, setSsLineColumn] = useState<ColDef[]>([
-        { field: "id", headerName: 'Code', cellStyle: { textAlign: 'center' } },
-        { field: "airlineCode", headerName: 'Name' },
-        { field: "airlineName", headerName: 'City' },
-    ])
+
+    const containerSmall = useMemo(() => {
+        return mutatedData.shipmentContainerDetail?.filter(item => item.containerSize === ContainerSize.SMALL).length ?? 0
+    }, [mutatedData])
+    const containerMedium = useMemo(() => {
+        return mutatedData.shipmentContainerDetail?.filter(item => item.containerSize === ContainerSize.MEDIUM).length ?? 0
+    }, [mutatedData])
+    const containerLarge = useMemo(() => {
+        return mutatedData.shipmentContainerDetail?.filter(item => item.containerSize === ContainerSize.LARGE).length ?? 0
+    }, [mutatedData])
 
     const handleSaveModal = async () => {
         await shipmentOrderStore.update(mutatedData);
@@ -1679,6 +1748,7 @@ export default function DetailShipmentOrder() {
                                                 <Input
                                                     disabled
                                                     className="w-20"
+                                                    value={containerSmall}
                                                 />
                                             </div>
                                             <div className="flex gap-x-2">
@@ -1686,6 +1756,7 @@ export default function DetailShipmentOrder() {
                                                 <Input
                                                     disabled
                                                     className="w-20"
+                                                    value={containerMedium}
                                                 />
                                             </div>
                                             <div className="flex gap-x-2">
@@ -1693,6 +1764,7 @@ export default function DetailShipmentOrder() {
                                                 <Input
                                                     disabled
                                                     className="w-20"
+                                                    value={containerLarge}
                                                 />
                                             </div>
                                             <div className="flex gap-x-2">
@@ -1700,6 +1772,7 @@ export default function DetailShipmentOrder() {
                                                 <Input
                                                     disabled
                                                     className="w-20"
+                                                    value={containerSmall + containerMedium + containerLarge}
                                                 />
                                             </div>
                                         </div>
@@ -2304,10 +2377,22 @@ export default function DetailShipmentOrder() {
                                     title="List SSLine"
                                     trigger={':'}
                                     open={ssLineModal}
-                                    onOpenChange={setSsLineModal}
-                                    columnDefs={ssLineColumn}
+                                    columnDefs={contactColumn}
                                     loading={false}
                                     dataOnly
+                                    onOpenChange={(open) => {
+                                        contactsPagination.getList({ limit: contactsPagination.limit, page: contactsPagination.page, searchByContactType: 'carrier' });
+                                        setSsLineModal(open)
+                                    }}
+                                    rowData={contactsData}
+                                    setRowSelection={setSsline}
+
+                                    limit={contactsPagination.limit}
+                                    setLimit={contactsPagination.setLimit}
+                                    currentPage={contactsPagination.currentPage}
+                                    totalData={contactsPagination.totalData}
+                                    totalPages={contactsPagination.totalPages}
+                                    setPage={contactsPagination.setPage}
                                 />
                                 <Input
                                     disabled
@@ -2330,10 +2415,22 @@ export default function DetailShipmentOrder() {
                                     title="List EMKL"
                                     trigger={':'}
                                     open={emklModal}
-                                    onOpenChange={setemklModal}
-                                    columnDefs={ssLineColumn}
+                                    columnDefs={contactColumn}
                                     loading={false}
                                     dataOnly
+                                    onOpenChange={(open) => {
+                                        contactsPagination.getList({ limit: contactsPagination.limit, page: contactsPagination.page, searchByContactType: 'emkl' });
+                                        setemklModal(open)
+                                    }}
+                                    rowData={contactsData}
+                                    setRowSelection={setEmkl}
+
+                                    limit={contactsPagination.limit}
+                                    setLimit={contactsPagination.setLimit}
+                                    currentPage={contactsPagination.currentPage}
+                                    totalData={contactsPagination.totalData}
+                                    totalPages={contactsPagination.totalPages}
+                                    setPage={contactsPagination.setPage}
                                 />
                                 <Input
                                     disabled
@@ -2356,10 +2453,22 @@ export default function DetailShipmentOrder() {
                                     title="List Depo"
                                     trigger={':'}
                                     open={depoModal}
-                                    onOpenChange={setdepoModal}
-                                    columnDefs={ssLineColumn}
+                                    columnDefs={contactColumn}
                                     loading={false}
                                     dataOnly
+                                    onOpenChange={(open) => {
+                                        contactsPagination.getList({ limit: contactsPagination.limit, page: contactsPagination.page, searchByContactType: 'depo' });
+                                        setdepoModal(open)
+                                    }}
+                                    rowData={contactsData}
+                                    setRowSelection={setDepo}
+
+                                    limit={contactsPagination.limit}
+                                    setLimit={contactsPagination.setLimit}
+                                    currentPage={contactsPagination.currentPage}
+                                    totalData={contactsPagination.totalData}
+                                    totalPages={contactsPagination.totalPages}
+                                    setPage={contactsPagination.setPage}
                                 />
                                 <Input
                                     disabled
@@ -2373,17 +2482,37 @@ export default function DetailShipmentOrder() {
                                 Transporter Name
                             </label>
                             <div className="flex col-span-3 items-center gap-x-2">
-                                <Input id="code" className="w-20" />
+                                <Input
+                                    disabled
+                                    className="w-20"
+                                    value={mutatedData?.bookingConfirmation?.bookingConfirmationDetail?.transporter?.id}
+                                />
                                 <ModalTable
                                     title="List Transporter"
                                     trigger={':'}
                                     open={transporterModal}
-                                    onOpenChange={settransporterModal}
-                                    columnDefs={ssLineColumn}
+                                    columnDefs={contactColumn}
                                     loading={false}
                                     dataOnly
+                                    onOpenChange={(open) => {
+                                        contactsPagination.getList({ limit: contactsPagination.limit, page: contactsPagination.page, searchByContactType: 'trucking' });
+                                        settransporterModal(open)
+                                    }}
+                                    rowData={contactsData}
+                                    setRowSelection={setTransporter}
+
+                                    limit={contactsPagination.limit}
+                                    setLimit={contactsPagination.setLimit}
+                                    currentPage={contactsPagination.currentPage}
+                                    totalData={contactsPagination.totalData}
+                                    totalPages={contactsPagination.totalPages}
+                                    setPage={contactsPagination.setPage}
                                 />
-                                <Input id="name" className="flex-1" />
+                                <Input
+                                    disabled
+                                    className="flex-1"
+                                    value={mutatedData?.bookingConfirmation?.bookingConfirmationDetail?.transporter?.name}
+                                />
                             </div>
                         </div>
                     </TitleContainer>
@@ -2666,15 +2795,26 @@ export default function DetailShipmentOrder() {
                                                 value={mutatedData?.bookingConfirmation?.bookingParty?.id}
                                             />
                                             <ModalTable
-                                                title="List Consignee"
+                                                title="List N'Party"
                                                 trigger={':'}
                                                 open={openAgentModal}
-                                                columnDefs={shipperColumn}
+                                                columnDefs={contactColumn}
                                                 loading={false}
                                                 dataOnly
-                                                onOpenChange={setOpenAgentModal}
-                                                select={close}
-                                                close={close}
+                                                onOpenChange={(open) => {
+                                                    contactsPagination.getList({ limit: contactsPagination.limit, page: contactsPagination.page });
+                                                    setOpenAgentModal(open)
+                                                }}
+                                                rowData={contactsData}
+                                                setRowSelection={setPartyInstruction}
+                                                disabled
+
+                                                limit={contactsPagination.limit}
+                                                setLimit={contactsPagination.setLimit}
+                                                currentPage={contactsPagination.currentPage}
+                                                totalData={contactsPagination.totalData}
+                                                totalPages={contactsPagination.totalPages}
+                                                setPage={contactsPagination.setPage}
                                             />
                                             <Input
                                                 disabled
