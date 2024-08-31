@@ -56,13 +56,15 @@ import { Data as DataAirport } from "@/stores/master/airports/model"
 import { cn } from "@/lib/utils";
 import useStoreData from "@/hooks/general/useStoreData";
 import { NumericFormat } from "react-number-format";
+import { toast } from "@/components/ui/use-toast";
+import { Toaster } from "@/components/ui/toaster";
 
 export default function DetailShipmentOrder() {
     const params = useParams();
     const { id } = params;
 
     const shipmentOrderStore = useStoreShipmentOrder()
-    const { selectedData: selectedShipmentOrder, error } = shipmentOrderStore
+    const { selectedData: selectedShipmentOrder, error, errorData } = shipmentOrderStore
     const [mutatedData, setMutatedData] = useState(new DataShipmentOrder())
 
     const principlesStore = useStorePrinciples()
@@ -176,13 +178,6 @@ export default function DetailShipmentOrder() {
             setCityVesselModal(false)
         }
     }
-
-    const handleSaveModal = async () => {
-        await shipmentOrderStore.update(mutatedData);
-
-        if (!error) {
-        }
-    };
 
     const [openAgentModal, setOpenAgentModal] = useState(false)
     const [ssLineModal, setSsLineModal] = useState(false)
@@ -473,6 +468,17 @@ export default function DetailShipmentOrder() {
         { field: "airlineName", headerName: 'City' },
     ])
 
+    const handleSaveModal = async () => {
+        await shipmentOrderStore.update(mutatedData);
+
+        if (!error) {
+            toast({
+                title: "Updated Successfully",
+                description: "Your shipment order has been updated.",
+            })
+        }
+    };
+
     useEffect(() => {
         principlesStore.getList({ page: 1, limit: 100 })
         if (typeof id === 'string') {
@@ -483,6 +489,26 @@ export default function DetailShipmentOrder() {
         console.log(selectedShipmentOrder?.shipmentDescriptionDetail)
         setMutatedData({ ...selectedShipmentOrder, shipmentDescriptionDetail: selectedShipmentOrder?.shipmentDescriptionDetail ? selectedShipmentOrder.shipmentDescriptionDetail : [{ ...DataShipmentDescriptionDetail.getInstance() }] })
     }, [selectedShipmentOrder])
+    useEffect(() => {
+        if (error) {
+            const errorMessage = errorData.result.map((error: any) => {
+                return error.messages.map((message: string) => {
+                    return message
+                })
+            });
+            toast({
+                variant: "destructive",
+                title: "Uh oh! Something went wrong.",
+                description: (
+                    <ul className="list-disc list-inside">
+                        {errorMessage.flat().map((message: string, index: number) => (
+                            <li key={index}>{message}</li>
+                        ))}
+                    </ul>
+                ),
+            })
+        }
+    }, [error])
 
     return (
         <div className="p-4">
@@ -3638,6 +3664,8 @@ export default function DetailShipmentOrder() {
                     </p>
                 </div>
             </Modal>
+
+            <Toaster />
         </div>
     )
 }
