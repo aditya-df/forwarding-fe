@@ -4,6 +4,7 @@ const nextConfig = {
   // output: "export",
   reactStrictMode: true,
   pageExtensions: ["tsx", "mdx", "ts", "js"],
+  basePath: process.env.NEXT_BASEURL,
   images: {
     remotePatterns: [
       {

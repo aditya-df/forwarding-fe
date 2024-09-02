@@ -295,8 +295,7 @@ export default function Component() {
                 {/* <Link href="#" prefetch={false}>
                   Sign Out
                 </Link> */}
-                <button onClick={() => signOut({ callbackUrl: "/" })}>
-                  Sign Out
+                <button onClick={() => signOut({ callbackUrl: process.env.NEXT_BASEURL || "/" })}>                  Sign Out
                 </button>
               </DropdownMenuItem>
             </DropdownMenuContent>
