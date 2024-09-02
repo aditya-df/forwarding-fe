@@ -29,9 +29,9 @@ export const useTable = () => {
     setModalType("find");
   };
   const handleSaveModal = async (data: any) => {
-    await storeShipmentOrder.create(data);
+    const response = await storeShipmentOrder.create(data);
     router.push(
-      `/transactions/shipment-order/${dataShipmentOrder.pop()?.id ?? "new"}`
+      `/transactions/shipment-order/${response.id ?? "new"}`
     );
   };
 

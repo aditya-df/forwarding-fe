@@ -13,14 +13,7 @@ import { useStore as useStorePrinciples } from "@/stores/master/principles/useSt
 import { Data as DataPrinciples } from "@/stores/master/principles/model";
 import { useStore as useStoreUser } from '@/stores/master/users/useStore';
 import { Data as DataUser } from "@/stores/master/users/model";
-import { useStore as useStoreShipper } from '@/stores/master/contacts/useStore';
-import { useStore as useStoreConsignee } from '@/stores/master/contacts/useStore';
-import { useStore as useStoreCustomer } from '@/stores/master/contacts/useStore';
-import { useStore as useStoreBookingParty } from '@/stores/master/contacts/useStore';
-import { useStore as useStoreAgent } from '@/stores/master/contacts/useStore';
-import { useStore as useStoreEMKL } from '@/stores/master/contacts/useStore';
-import { useStore as useStoreDepo } from '@/stores/master/contacts/useStore';
-import { useStore as useStoreCarrier } from '@/stores/master/contacts/useStore';
+import { useStore as useStoreContact } from '@/stores/master/contacts/useStore';
 import { Data as DataContact } from '@/stores/master/contacts/model';
 import { useStore as useStoreCities } from '@/stores/master/cities/useStore';
 import { Data as DataCity } from '@/stores/master/cities/model';
@@ -32,12 +25,10 @@ import { useStore as useStoreVessels } from "@/stores/master/vessels/useStore";
 import { Data as DataVessel } from "@/stores/master/vessels/model";
 import { useStore as useStoreAirlines } from '@/stores/master/airlines/useStore';
 import { Data as DataAirline } from '@/stores/master/airlines/model';
-import { useStore as useStoreKurs } from '@/stores/master/kurs/useStore';
-import { Data as DataKurs } from '@/stores/master/kurs/model';
 import { useStore as useStoreAccounts } from '@/stores/master/accounts/useStore';
 import { Data as DataAccounts } from '@/stores/master/accounts/model';
 
-import { cn, dateFormat, formatCurrencyIDR, formatCurrencyUSD, formatNumber, generateUUID, postData, putData, removeCommas } from "@/lib/utils";
+import { cn, dateFormat, formatCurrencyIDR, formatCurrencyUSD, formatNumber, generateUUID, putData, removeCommas } from "@/lib/utils";
 
 import Table from "@/components/layouts/table";
 import { Button } from "@/components/ui/button";
@@ -69,17 +60,11 @@ import {
     TooltipTrigger,
 } from "@/components/ui/tooltip";
 import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
-import {
-    Alert,
-    AlertDescription,
-    AlertTitle,
-} from "@/components/ui/alert"
 import { BsFillQuestionCircleFill } from "react-icons/bs";
 import { FaRegCopy } from "react-icons/fa6";
 import { FaCheck } from "react-icons/fa6";
 import { MdBlock } from "react-icons/md";
 import { IoMdPrint } from "react-icons/io";
-import { ExclamationTriangleIcon } from "@radix-ui/react-icons"
 
 import ModalConfirmation from "@/components/widget/modal/modalConfirmation";
 import ModalNotification from "@/components/widget/modal/modalNotification";
@@ -89,6 +74,7 @@ import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover
 import { Calendar } from "@/components/ui/calendar";
 import { Toaster } from "@/components/ui/toaster";
 import { useToast } from "@/components/ui/use-toast"
+import useStoreData from "@/hooks/general/useStoreData";
 
 interface modal {
     open: boolean;
@@ -97,60 +83,18 @@ interface modal {
     data?: any;
 }
 function ModalCreate({ open, save, close, data }: modal) {
-    const jobsStore = useStoreJobs();
-    const { data: jobsData } = jobsStore;
-    const principlesStore = useStorePrinciples();
-    const { data: principlesData } = principlesStore;
-    const usersStore = useStoreUser();
-    const { data: usersData } = usersStore;
-    const shippersStore = useStoreShipper();
-    const { data: shippersData } = shippersStore;
-    const consigneesStore = useStoreConsignee();
-    const { data: consigneesData } = consigneesStore;
-    const customersStore = useStoreCustomer();
-    const { data: customersData } = customersStore
-    const bookingPartiesStore = useStoreBookingParty();
-    const { data: bookingPartiesData } = bookingPartiesStore;
-    const agentsStore = useStoreAgent();
-    const { data: agentsData } = agentsStore;
-    const emklsStore = useStoreEMKL();
-    const { data: emklsData } = emklsStore;
-    const depoStore = useStoreDepo();
-    const { data: depoData } = depoStore
-    const carriersStore = useStoreCarrier();
-    const { data: carriersData } = carriersStore;
-    const citiesStore = useStoreCities();
-    const { data: citiesData } = citiesStore;
-    const portsStore = useStorePorts();
-    const { data: portsData } = portsStore;
-    const airportsStore = useStoreAirports();
-    const { data: airportsData } = airportsStore;
-    const vesselsStore = useStoreVessels();
-    const { data: vesselsData } = vesselsStore;
-    const airlinesStore = useStoreAirlines();
-    const { data: airlinesData } = airlinesStore;
-    const kursStore = useStoreKurs();
-    const { selectedData: kursData } = kursStore;
-    const accountStore = useStoreAccounts();
-    const { data: accountData } = accountStore;
+    const { data: jobsData } = useStoreData(useStoreJobs());
+    const { data: principlesData } = useStoreData(useStorePrinciples());
+    const { data: usersData, pagination: usersPagination } = useStoreData(useStoreUser());
+    const { data: contactsData, pagination: contactsPagination, setCustomPagination } = useStoreData(useStoreContact());
+    const { data: citiesData, pagination: citiesPagination } = useStoreData(useStoreCities());
+    const { data: portsData, pagination: portsPagination } = useStoreData(useStorePorts());
+    const { data: airportsData, pagination: airportsPagination } = useStoreData(useStoreAirports());
+    const { data: vesselsData, pagination: vesselsPagination } = useStoreData(useStoreVessels());
+    const { data: airlinesData, pagination: airlinesPagination } = useStoreData(useStoreAirlines());
+    const { data: accountsData, pagination: accountsPagination } = useStoreData(useStoreAccounts());
 
     const [mutatedData, setMutatedData] = useState(new Data());
-
-    useEffect(() => {
-        const fetchData = async () => {
-            jobsStore.getList({ limit: 100, page: 1 });
-            principlesStore.getList({ limit: 100, page: 1 });
-            citiesStore.getList({ limit: 100, page: 1 });
-            portsStore.getList({ limit: 100, page: 1 });
-            airportsStore.getList({ limit: 100, page: 1 });
-            vesselsStore.getList({ limit: 100, page: 1 });
-            airlinesStore.getList({ limit: 100, page: 1 });
-            kursStore.getList({ limit: 100, page: 1 });
-            accountStore.getList({ limit: 100, page: 1 });
-        };
-
-        fetchData();
-    }, []);
 
     useEffect(() => {
         setMutatedData({ ...data });
@@ -174,7 +118,7 @@ function ModalCreate({ open, save, close, data }: modal) {
             maxWidth: 100
         },
         { field: "name", headerName: "Name" },
-        { field: "contactAddress[0].address", headerName: "Address" },
+        { field: "contactAddress", headerName: "Address", valueFormatter: p => p.value?.[0].address },
     ]);
 
     const [customerModal, setCustomerModal] = useState(false);
@@ -511,7 +455,6 @@ function ModalCreate({ open, save, close, data }: modal) {
         )
     }
     const addItemIncome = () => {
-        console.log(selectedIncomeCost)
         if (mutatedData.bookingConfirmationProfitloss?.incomeCost) {
             console.log(mutatedData.bookingConfirmationProfitloss?.incomeCost.some(item => item.id === selectedIncomeCost.id))
             setMutatedData({
@@ -625,9 +568,6 @@ function ModalCreate({ open, save, close, data }: modal) {
     const setBuyingRate = (value: string) => {
         const buyingRate: number | string = formatNumber(value)
         let kursRate: number | string = mutatedData.bookingConfirmationProfitloss?.kursRate
-        if (value === '') {
-            kursRate = parseFloat(kursData?.value)
-        }
         if (value !== "") {
             if (mutatedData.bookingConfirmationProfitloss?.sellingRate) {
                 kursRate = (parseInt(removeCommas(value)) + parseInt(removeCommas(mutatedData.bookingConfirmationProfitloss?.sellingRate.toString()))) / 2
@@ -646,9 +586,6 @@ function ModalCreate({ open, save, close, data }: modal) {
     const setSellingRate = (value: string) => {
         let sellingRate: number | string = formatNumber(value)
         let kursRate: number | string = mutatedData.bookingConfirmationProfitloss?.kursRate
-        if (value === '') {
-            kursRate = parseFloat(kursData?.value)
-        }
         if (value !== "") {
             if (mutatedData.bookingConfirmationProfitloss?.buyingRate) {
                 kursRate = (parseInt(removeCommas(value)) + parseInt(removeCommas(mutatedData.bookingConfirmationProfitloss?.buyingRate.toString()))) / 2
@@ -914,14 +851,22 @@ function ModalCreate({ open, save, close, data }: modal) {
                                             trigger={":"}
                                             open={customerModal}
                                             onOpenChange={(open) => {
-                                                customersStore.getList({ limit: 100, page: 1 })
+                                                setCustomPagination({ searchByContactType: 'Agent, Shipper, Consignee' })
+                                                contactsPagination.getList({ limit: 10, page: 1, searchByContactType: 'Agent, Shipper, Consignee' })
                                                 setCustomerModal(open);
                                             }}
                                             columnDefs={contactColumn}
-                                            rowData={customersData}
+                                            rowData={contactsData}
                                             dataOnly
                                             setRowSelection={setCustomerSelected}
                                             contentClassName="min-w-[50vw]"
+
+                                            limit={contactsPagination.limit}
+                                            setLimit={contactsPagination.setLimit}
+                                            currentPage={contactsPagination.currentPage}
+                                            totalData={contactsPagination.totalData}
+                                            totalPages={contactsPagination.totalPages}
+                                            setPage={contactsPagination.setPage}
                                         />
                                         <Input
                                             id="customer_name"
@@ -1021,14 +966,22 @@ function ModalCreate({ open, save, close, data }: modal) {
                                             trigger={":"}
                                             open={bookingPartyModal}
                                             onOpenChange={(open) => {
-                                                bookingPartiesStore.getList({ limit: 100, page: 1 });
+                                                setCustomPagination({})
+                                                contactsPagination.getList({ limit: 10, page: 1 })
                                                 setBookingPartyModal(open)
                                             }}
                                             columnDefs={contactColumn}
-                                            rowData={bookingPartiesData}
+                                            rowData={contactsData}
                                             dataOnly
                                             setRowSelection={setbookingPartySelected}
                                             contentClassName="min-w-[50vw]"
+
+                                            limit={contactsPagination.limit}
+                                            setLimit={contactsPagination.setLimit}
+                                            currentPage={contactsPagination.currentPage}
+                                            totalData={contactsPagination.totalData}
+                                            totalPages={contactsPagination.totalPages}
+                                            setPage={contactsPagination.setPage}
                                         />
                                         <Input
                                             id="booking_party_name"
@@ -1191,7 +1144,7 @@ function ModalCreate({ open, save, close, data }: modal) {
                                         trigger={":"}
                                         open={marketingModal}
                                         onOpenChange={(open) => {
-                                            usersStore.getList({ limit: 100, page: 1, departmentName: 'Marketing' });
+                                            usersPagination.getList({ limit: 10, page: 1, departmentName: 'Marketing' });
                                             setMarketingModal(open)
                                         }}
                                         columnDefs={contactColumn}
@@ -1199,6 +1152,13 @@ function ModalCreate({ open, save, close, data }: modal) {
                                         dataOnly
                                         setRowSelection={setMarketingSelected}
                                         contentClassName="min-w-[50vw]"
+
+                                        limit={usersPagination.limit}
+                                        setLimit={usersPagination.setLimit}
+                                        currentPage={usersPagination.currentPage}
+                                        totalData={usersPagination.totalData}
+                                        totalPages={usersPagination.totalPages}
+                                        setPage={usersPagination.setPage}
                                     />
                                 </div>
                             </div>
@@ -1222,14 +1182,22 @@ function ModalCreate({ open, save, close, data }: modal) {
                                         trigger={":"}
                                         open={shipperModal}
                                         onOpenChange={(open) => {
-                                            shippersStore.getList({ limit: 100, page: 1, searchByContactType: 'Shipper' });
+                                            setCustomPagination({ searchByContactType: 'Shipper' })
+                                            contactsPagination.getList({ limit: 10, page: 1, searchByContactType: 'Shipper' })
                                             setShipperModal(open)
                                         }}
                                         columnDefs={contactColumn}
-                                        rowData={shippersData}
+                                        rowData={contactsData}
                                         dataOnly
                                         setRowSelection={setShipperSelected}
                                         contentClassName="min-w-[50vw]"
+
+                                        limit={contactsPagination.limit}
+                                        setLimit={contactsPagination.setLimit}
+                                        currentPage={contactsPagination.currentPage}
+                                        totalData={contactsPagination.totalData}
+                                        totalPages={contactsPagination.totalPages}
+                                        setPage={contactsPagination.setPage}
                                     />
                                     <Input id="continent_name" className="flex-1" disabled value={mutatedData.shipper?.name} />
                                 </div>
@@ -1265,14 +1233,22 @@ function ModalCreate({ open, save, close, data }: modal) {
                                         trigger={":"}
                                         open={consigneeModal}
                                         onOpenChange={(open) => {
-                                            consigneesStore.getList({ limit: 100, page: 1, searchByContactType: 'Consignee' });
+                                            setCustomPagination({ searchByContactType: 'Consignee' })
+                                            contactsPagination.getList({ limit: 10, page: 1, searchByContactType: 'Consignee' });
                                             setConsigneeModal(open)
                                         }}
                                         columnDefs={contactColumn}
-                                        rowData={consigneesData}
+                                        rowData={contactsData}
                                         dataOnly
                                         setRowSelection={setConsigneeSelected}
                                         contentClassName="min-w-[50vw]"
+
+                                        limit={contactsPagination.limit}
+                                        setLimit={contactsPagination.setLimit}
+                                        currentPage={contactsPagination.currentPage}
+                                        totalData={contactsPagination.totalData}
+                                        totalPages={contactsPagination.totalPages}
+                                        setPage={contactsPagination.setPage}
                                     />
                                     <Input id="consignee_name" className="flex-1" disabled value={mutatedData.consignee?.name} />
                                 </div>
@@ -1297,19 +1273,7 @@ function ModalCreate({ open, save, close, data }: modal) {
                             <TabsList>
                                 <TabsTrigger value="details">Details</TabsTrigger>
                                 <TabsTrigger value="cargo">Cargo</TabsTrigger>
-                                <TabsTrigger value="estimated"
-                                    onClick={
-                                        () => {
-                                            setMutatedData(prevData => ({
-                                                ...prevData,
-                                                bookingConfirmationProfitloss: {
-                                                    ...prevData.bookingConfirmationProfitloss,
-                                                    kursRate: parseFloat(kursData?.value)
-                                                }
-                                            }));
-                                        }
-                                    }
-                                >
+                                <TabsTrigger value="estimated">
                                     Estimated Profit Loss
                                 </TabsTrigger>
                             </TabsList>
@@ -1336,6 +1300,13 @@ function ModalCreate({ open, save, close, data }: modal) {
                                                 rowData={citiesData}
                                                 dataOnly
                                                 setRowSelection={setPlaceReceiptSelected}
+
+                                                limit={citiesPagination.limit}
+                                                setLimit={citiesPagination.setLimit}
+                                                currentPage={citiesPagination.currentPage}
+                                                totalData={citiesPagination.totalData}
+                                                totalPages={citiesPagination.totalPages}
+                                                setPage={citiesPagination.setPage}
                                             />
                                             <Input
                                                 id="receipt_name"
@@ -1367,6 +1338,13 @@ function ModalCreate({ open, save, close, data }: modal) {
                                                 rowData={citiesData}
                                                 dataOnly
                                                 setRowSelection={setPlaceDeliverySelected}
+
+                                                limit={citiesPagination.limit}
+                                                setLimit={citiesPagination.setLimit}
+                                                currentPage={citiesPagination.currentPage}
+                                                totalData={citiesPagination.totalData}
+                                                totalPages={citiesPagination.totalPages}
+                                                setPage={citiesPagination.setPage}
                                             />
                                             <Input
                                                 id="continent_name"
@@ -1398,6 +1376,13 @@ function ModalCreate({ open, save, close, data }: modal) {
                                                 rowData={portsData}
                                                 dataOnly
                                                 setRowSelection={setPortLoadingSelected}
+
+                                                limit={portsPagination.limit}
+                                                setLimit={portsPagination.setLimit}
+                                                currentPage={portsPagination.currentPage}
+                                                totalData={portsPagination.totalData}
+                                                totalPages={portsPagination.totalPages}
+                                                setPage={portsPagination.setPage}
                                             />
                                             <Input
                                                 id="port_loading_name"
@@ -1424,6 +1409,13 @@ function ModalCreate({ open, save, close, data }: modal) {
                                                 rowData={portsData}
                                                 dataOnly
                                                 setRowSelection={setPortDischargeSelected}
+
+                                                limit={portsPagination.limit}
+                                                setLimit={portsPagination.setLimit}
+                                                currentPage={portsPagination.currentPage}
+                                                totalData={portsPagination.totalData}
+                                                totalPages={portsPagination.totalPages}
+                                                setPage={portsPagination.setPage}
                                             />
                                             <Input id="continent_name" className="flex-1" disabled value={mutatedData.bookingConfirmationDetail?.portDischarge?.portName} />
                                         </div>
@@ -1445,6 +1437,13 @@ function ModalCreate({ open, save, close, data }: modal) {
                                                 rowData={airportsData}
                                                 dataOnly
                                                 setRowSelection={setAirportDepartureSelected}
+
+                                                limit={airportsPagination.limit}
+                                                setLimit={airportsPagination.setLimit}
+                                                currentPage={airportsPagination.currentPage}
+                                                totalData={airportsPagination.totalData}
+                                                totalPages={airportsPagination.totalPages}
+                                                setPage={airportsPagination.setPage}
                                             />
                                             <Input id="airport_departure_name" className="flex-1" disabled value={mutatedData.bookingConfirmationDetail?.airportDeparture?.airportName} />
                                         </div>
@@ -1466,6 +1465,13 @@ function ModalCreate({ open, save, close, data }: modal) {
                                                 rowData={airportsData}
                                                 dataOnly
                                                 setRowSelection={setAirportDestinationSelected}
+
+                                                limit={airportsPagination.limit}
+                                                setLimit={airportsPagination.setLimit}
+                                                currentPage={airportsPagination.currentPage}
+                                                totalData={airportsPagination.totalData}
+                                                totalPages={airportsPagination.totalPages}
+                                                setPage={airportsPagination.setPage}
                                             />
                                             <Input id="airport_destination_name" className="flex-1" disabled value={mutatedData.bookingConfirmationDetail?.airportDestination?.airportName} />
                                         </div>
@@ -1589,14 +1595,22 @@ function ModalCreate({ open, save, close, data }: modal) {
                                                     trigger={":"}
                                                     open={agentModal}
                                                     onOpenChange={(open) => {
-                                                        agentsStore.getList({ limit: 100, page: 1, searchByContactType: 'Agent' });
+                                                        setCustomPagination({ searchByContactType: 'Agent' })
+                                                        contactsPagination.getList({ limit: 10, page: 1, searchByContactType: 'Agent' });
                                                         setAgentModal(open)
                                                     }}
                                                     columnDefs={contactColumn}
-                                                    rowData={agentsData}
+                                                    rowData={contactsData}
                                                     dataOnly
                                                     setRowSelection={setAgentSelected}
                                                     contentClassName="min-w-[50vw]"
+
+                                                    limit={contactsPagination.limit}
+                                                    setLimit={contactsPagination.setLimit}
+                                                    currentPage={contactsPagination.currentPage}
+                                                    totalData={contactsPagination.totalData}
+                                                    totalPages={contactsPagination.totalPages}
+                                                    setPage={contactsPagination.setPage}
                                                 />
                                                 <Input
                                                     id="agent_name"
@@ -1620,14 +1634,22 @@ function ModalCreate({ open, save, close, data }: modal) {
                                                     trigger={":"}
                                                     open={emklModal}
                                                     onOpenChange={(open) => {
-                                                        emklsStore.getList({ limit: 100, page: 1, searchByContactType: 'EMKL' });
+                                                        setCustomPagination({ searchByContactType: 'EMKL' })
+                                                        contactsPagination.getList({ limit: 10, page: 1, searchByContactType: 'EMKL' });
                                                         setEmklModal(open)
                                                     }}
                                                     columnDefs={contactColumn}
-                                                    rowData={emklsData}
+                                                    rowData={contactsData}
                                                     dataOnly
                                                     setRowSelection={setEmklSelected}
                                                     contentClassName="min-w-[50vw]"
+
+                                                    limit={contactsPagination.limit}
+                                                    setLimit={contactsPagination.setLimit}
+                                                    currentPage={contactsPagination.currentPage}
+                                                    totalData={contactsPagination.totalData}
+                                                    totalPages={contactsPagination.totalPages}
+                                                    setPage={contactsPagination.setPage}
                                                 />
                                                 <Input
                                                     id="emkl_name"
@@ -1651,14 +1673,22 @@ function ModalCreate({ open, save, close, data }: modal) {
                                                     trigger={":"}
                                                     open={depoModal}
                                                     onOpenChange={(open) => {
-                                                        depoStore.getList({ limit: 100, page: 1, searchByContactType: 'Depo' });
+                                                        setCustomPagination({ searchByContactType: 'Depo' })
+                                                        contactsPagination.getList({ limit: 10, page: 1, searchByContactType: 'Depo' });
                                                         setDepoModal(open)
                                                     }}
                                                     columnDefs={contactColumn}
-                                                    rowData={depoData}
+                                                    rowData={contactsData}
                                                     dataOnly
                                                     setRowSelection={setDepoSelected}
                                                     contentClassName="min-w-[50vw]"
+
+                                                    limit={contactsPagination.limit}
+                                                    setLimit={contactsPagination.setLimit}
+                                                    currentPage={contactsPagination.currentPage}
+                                                    totalData={contactsPagination.totalData}
+                                                    totalPages={contactsPagination.totalPages}
+                                                    setPage={contactsPagination.setPage}
                                                 />
                                                 <Input
                                                     id="depo_name"
@@ -1682,14 +1712,22 @@ function ModalCreate({ open, save, close, data }: modal) {
                                                     trigger={":"}
                                                     open={carrierModal}
                                                     onOpenChange={(open) => {
-                                                        carriersStore.getList({ limit: 100, page: 1 });
+                                                        setCustomPagination({ searchByContactType: 'Carrier' })
+                                                        contactsPagination.getList({ limit: 10, page: 1, searchByContactType: 'Carrier' });
                                                         setCarrierModal(open)
                                                     }}
                                                     columnDefs={contactColumn}
-                                                    rowData={carriersData}
+                                                    rowData={contactsData}
                                                     dataOnly
                                                     setRowSelection={setCarrierSelected}
                                                     contentClassName="min-w-[50vw]"
+
+                                                    limit={contactsPagination.limit}
+                                                    setLimit={contactsPagination.setLimit}
+                                                    currentPage={contactsPagination.currentPage}
+                                                    totalData={contactsPagination.totalData}
+                                                    totalPages={contactsPagination.totalPages}
+                                                    setPage={contactsPagination.setPage}
                                                 />
                                                 <Input
                                                     id="carrier_name"
@@ -1966,6 +2004,13 @@ function ModalCreate({ open, save, close, data }: modal) {
                                                         rowData={vesselsData}
                                                         dataOnly
                                                         setRowSelection={setVesselSelected}
+
+                                                        limit={vesselsPagination.limit}
+                                                        setLimit={vesselsPagination.setLimit}
+                                                        currentPage={vesselsPagination.currentPage}
+                                                        totalData={vesselsPagination.totalData}
+                                                        totalPages={vesselsPagination.totalPages}
+                                                        setPage={vesselsPagination.setPage}
                                                     />
                                                 </div>
                                             </div>
@@ -1990,6 +2035,13 @@ function ModalCreate({ open, save, close, data }: modal) {
                                                         rowData={airlinesData}
                                                         dataOnly
                                                         setRowSelection={setAirlineSelected}
+
+                                                        limit={airlinesPagination.limit}
+                                                        setLimit={airlinesPagination.setLimit}
+                                                        currentPage={airlinesPagination.currentPage}
+                                                        totalData={airlinesPagination.totalData}
+                                                        totalPages={airlinesPagination.totalPages}
+                                                        setPage={airlinesPagination.setPage}
                                                     />
                                                 </div>
                                             </div>
@@ -2481,7 +2533,19 @@ function ModalCreate({ open, save, close, data }: modal) {
                                                                             setSelectedIncomeCost({
                                                                                 ...selectedIncomeCost,
                                                                                 customerType: value,
-                                                                                customer: mutatedData.customer,
+                                                                                customer: mutatedData?.customer,
+                                                                            });
+                                                                        } else if (value == 'Agent') {
+                                                                            setSelectedIncomeCost({
+                                                                                ...selectedIncomeCost,
+                                                                                customerType: value,
+                                                                                customer: mutatedData?.bookingConfirmationDetail?.agent,
+                                                                            });
+                                                                        } else if (value == 'EMKL') {
+                                                                            setSelectedIncomeCost({
+                                                                                ...selectedIncomeCost,
+                                                                                customerType: value,
+                                                                                customer: mutatedData?.bookingConfirmationDetail?.emkl,
                                                                             });
                                                                         } else {
                                                                             setSelectedIncomeCost(
@@ -2491,6 +2555,7 @@ function ModalCreate({ open, save, close, data }: modal) {
                                                                                     customer: new DataContact(),
                                                                                 }
                                                                             )
+
                                                                         }
                                                                     }
                                                                     }
@@ -2525,12 +2590,23 @@ function ModalCreate({ open, save, close, data }: modal) {
                                                                         loading={false}
                                                                         trigger={":"}
                                                                         open={customerIncomeModal}
-                                                                        onOpenChange={setCustomerIncomeModal}
+                                                                        onOpenChange={(open) => {
+                                                                            setCustomPagination({ searchByContactType: selectedIncomeCost?.customerType === "Customer" ? 'Agent, Shipper, Consignee' : selectedIncomeCost?.customerType })
+                                                                            contactsPagination.getList({ limit: 10, page: 1, searchByContactType: selectedIncomeCost?.customerType === "Customer" ? 'Agent, Shipper, Consignee' : selectedIncomeCost?.customerType })
+                                                                            setCustomerIncomeModal(open);
+                                                                        }}
                                                                         columnDefs={contactColumn}
-                                                                        rowData={customersData}
+                                                                        rowData={contactsData}
                                                                         dataOnly
                                                                         setRowSelection={setCustomerIncomeSelected}
                                                                         contentClassName="min-w-[50vw]"
+
+                                                                        limit={contactsPagination.limit}
+                                                                        setLimit={contactsPagination.setLimit}
+                                                                        currentPage={contactsPagination.currentPage}
+                                                                        totalData={contactsPagination.totalData}
+                                                                        totalPages={contactsPagination.totalPages}
+                                                                        setPage={contactsPagination.setPage}
                                                                     />
                                                                     <Input
                                                                         id="continent_name"
@@ -2558,9 +2634,16 @@ function ModalCreate({ open, save, close, data }: modal) {
                                                                         open={accountModal}
                                                                         onOpenChange={setAccountModal}
                                                                         columnDefs={accountColumn}
-                                                                        rowData={accountData}
+                                                                        rowData={accountsData}
                                                                         dataOnly
                                                                         setRowSelection={setAccountSelected}
+
+                                                                        limit={accountsPagination.limit}
+                                                                        setLimit={accountsPagination.setLimit}
+                                                                        currentPage={accountsPagination.currentPage}
+                                                                        totalData={accountsPagination.totalData}
+                                                                        totalPages={accountsPagination.totalPages}
+                                                                        setPage={accountsPagination.setPage}
                                                                     />
                                                                     <Input
                                                                         id="account_name"
@@ -2882,16 +2965,8 @@ function ModalCreate({ open, save, close, data }: modal) {
 
 export default function BookingConfirmationPage() {
     const store = useStore();
-    const { data: dataStore, loading, error, errorData } = store;
-
-    const [page, setPage] = useState(1);
-    const [limit, setLimit] = useState(100);
-    const loadData = () => {
-        store.getList({ page, limit });
-    };
-    useEffect(() => {
-        loadData();
-    }, []);
+    // const { data: dataStore, loading, error, errorData } = store;
+    const { data: dataStore, pagination, loadData } = useStoreData(useStore());
 
     const [columnDefs, setColumnDefs] = useState<ColDef[]>([
         {
@@ -2900,6 +2975,7 @@ export default function BookingConfirmationPage() {
             width: 100,
         },
         { field: "approvalStatus", headerName: "BC Sts", cellStyle: { textAlign: "center" } },
+        { field: "bookingNumber", headerName: "BC Number", cellStyle: { textAlign: "center" } },
         { field: "bookingDate", headerName: "Booking Date" },
         { field: "job.jobName", headerName: "Job" },
         { field: "airlineName", headerName: "Shipment" },
@@ -2951,14 +3027,14 @@ export default function BookingConfirmationPage() {
             await store.create(data);
         }
 
-        if (!error) {
+        if (!pagination.error) {
             closeModal();
             setSelectedData(new Data());
         }
     };
     useEffect(() => {
-        if (error) {
-            const errorMessage = errorData.result.map((error: any) => {
+        if (pagination.error) {
+            const errorMessage = pagination.errorData.result.map((error: any) => {
                 return error.messages.map((message: string) => {
                     return message
                 })
@@ -2975,7 +3051,7 @@ export default function BookingConfirmationPage() {
                 ),
             })
         }
-    }, [error])
+    }, [pagination.error])
     const handleDelete = () => {
         if (selectedData?.id) {
             store.delete(selectedData.id);
@@ -3011,7 +3087,7 @@ export default function BookingConfirmationPage() {
             </div>
             <div>
                 <Table
-                    loading={loading}
+                    loading={pagination.loading}
                     rowData={dataStore}
                     columnDefs={columnDefs}
                     setModalType={setModalType}
@@ -3247,6 +3323,13 @@ export default function BookingConfirmationPage() {
                             </Dialog>
                         </>
                     }
+
+                    limit={pagination.limit}
+                    setLimit={pagination.setLimit}
+                    currentPage={pagination.currentPage}
+                    totalData={pagination.totalData}
+                    totalPages={pagination.totalPages}
+                    setPage={pagination.setPage}
                 />
             </div>
             <ModalCreate

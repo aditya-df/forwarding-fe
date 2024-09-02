@@ -52,11 +52,8 @@ export const createSlice: StateCreator<Slice, [], [], Slice> = (set, get) => ({
         obj.bookingConfirmation?.bookingConfirmationDetail?.carrier?.id,
       emklId: obj.bookingConfirmation?.bookingConfirmationDetail?.emkl?.id,
       depoId: obj.bookingConfirmation?.bookingConfirmationDetail?.depo?.id,
-      transporterId: obj.bookingConfirmation?.bookingConfirmationDetail?.transporter?.id,
-      receiptId:
-        obj.bookingConfirmation?.bookingConfirmationDetail?.receipt?.id,
-      deliveryId:
-        obj.bookingConfirmation?.bookingConfirmationDetail?.delivery?.id,
+      transporterId:
+        obj.bookingConfirmation?.bookingConfirmationDetail?.transporter?.id,
       agentId: obj.bookingConfirmation?.bookingConfirmationDetail?.agent?.id,
       shipperId: obj.bookingConfirmation?.shipper?.id,
       consigneeId: obj.bookingConfirmation?.consignee?.id,
@@ -71,13 +68,6 @@ export const createSlice: StateCreator<Slice, [], [], Slice> = (set, get) => ({
 
       shipmentInstructionDetail: {
         ...objectShipmentInstructionDetail,
-        shipperAddress:
-          obj.shipmentInstructionDetail?.shipper?.contactAddress?.[0].address,
-        consigneeAddress:
-          obj.shipmentInstructionDetail?.consignee?.contactAddress?.[0].address,
-        partyAddress:
-          obj.shipmentInstructionDetail?.party?.contactAddress?.[0].address,
-        partyName: obj.shipmentInstructionDetail?.party?.name,
       },
     };
 

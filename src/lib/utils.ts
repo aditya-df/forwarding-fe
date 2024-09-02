@@ -73,7 +73,7 @@ export interface Action<T> {
     searchByContactType?: string;
   }) => void;
   getDetail: (id: string) => void;
-  create: (obj: T) => void;
+  create: (obj: T) => any;
   update: (obj: T) => void;
   delete: (id: string) => void;
 }

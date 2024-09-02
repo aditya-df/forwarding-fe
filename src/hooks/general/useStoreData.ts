@@ -1,4 +1,4 @@
-import { useEffect } from "react";
+import { useEffect, useState } from "react";
 import { State } from "@/stores/basemodel";
 import { Action } from "@/lib/utils";
 
@@ -6,13 +6,14 @@ export interface Slice<T> extends State<T>, Action<T> {}
 
 function useStoreData<T>(store: Slice<T>) {
   const { data, ...pagination } = store;
+  const [customPagination, setCustomPagination] = useState<any>(null);
 
   const fetchData = (
     store: any,
     pagination: { page: number; limit: number }
   ) => {
     const { page, limit } = pagination;
-    store.getList({ page, limit });
+    store.getList({ page, limit, ...customPagination });
   };
 
   const loadData = () => {
@@ -27,7 +28,7 @@ function useStoreData<T>(store: Slice<T>) {
     loadData();
   }, [pagination.limit, pagination.page]);
 
-  return { data, pagination, loadData };
+  return { data, pagination, loadData, setCustomPagination };
 }
 
 export default useStoreData;

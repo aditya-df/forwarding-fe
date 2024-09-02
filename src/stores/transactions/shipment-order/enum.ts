@@ -1,6 +1,7 @@
 export enum LoadStatus {
   FCL = "FCL",
   LCL = "LCL",
+  OTHER = "OTHER",
 }
 export enum TypeOfService {
   FCL_FCL_CY_CY = "FCL/FCL-CY/CY",
@@ -31,6 +32,7 @@ export enum JobCategory {
 
 export enum VesselType {
   FEEDER = "Feeder",
+  MOTHER = "Mother",
 }
 
 export enum ContainerSize {

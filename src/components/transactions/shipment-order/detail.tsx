@@ -1,5 +1,7 @@
 /* eslint-disable react/no-unescaped-entities */
 'use client'
+// import html2pdf from 'html2pdf.js/dist/html2pdf.min.js';
+import ReactDOMServer from 'react-dom/server';
 import { useEffect, useMemo, useState } from "react"
 import { useParams, useRouter } from "next/navigation";
 import { format } from "date-fns"
@@ -60,6 +62,202 @@ import { toast } from "@/components/ui/use-toast";
 import { Toaster } from "@/components/ui/toaster";
 
 export default function DetailShipmentOrder() {
+    // const blTemplate = () => {
+    //     return (
+    //         <div className="hidden print:block">
+    //             <div className="content-header">
+    //                 <div>
+    //                     <div className="shipment-content">
+    //                         <h4>Shipper</h4>
+    //                         <p>PT MAMAC DISTRIBUSI INDO</p>
+    //                         <p>MENARA RAJAWALI GROUND FLOOR
+    //                             JL. DR IDE ANAK AGUNG GDE AGUNG KAWASAN MEGA KUNINGAN
+    //                             JAKARTA SELATAN, INDONESIA 12950</p>
+    //                     </div>
+    //                     <div className="consignee-content">
+    //                         <h4>Consignee</h4>
+    //                         <p>MAMA C GLOBAL PTE. LTD</p>
+    //                         <p>71 AYER RAJAH CRESCENT, #01-04/05 S (139951)
+    //                             CONTACT PERSON: GRAY <br />
+    //                             NUMBER: +6597540844</p>
+    //                     </div>
+    //                     <div className="nparty-content">
+    //                         <h4>Notify Party</h4>
+    //                         <p>SAME AS CONSIGNEE</p>
+    //                     </div>
+    //                     <div className="vessel-info">
+    //                         <h4>Ocean Vessel/Voy.No</h4>
+    //                         <p>CTP FORTUNE V.263S</p>
+    //                     </div>
+    //                     <div className="source-info">
+    //                         <div className="source-detail">
+    //                             <div>
+    //                                 <h4>Port of Loading</h4>
+    //                                 <p>JAKARTA</p>
+    //                             </div>
+    //                             <div>
+    //                                 <h4>Port of Discharge</h4>
+    //                                 <p>SINGAPORE</p>
+    //                             </div>
+    //                         </div>
+    //                     </div>
+    //                 </div>
+    //                 <div>
+    //                     <div className="bl-information">
+    //                         <table border={1} cellSpacing={0} cellPadding={5}>
+    //                             <tr>
+    //                                 <td className="w-[150px]">Bill of Lading</td>
+    //                                 <td>JLSJKT.10.000005-00/SIN</td>
+    //                             </tr>
+    //                             <tr>
+    //                                 <td>Reference</td>
+    //                                 <td>JLSJKT.10.000005-00</td>
+    //                             </tr>
+    //                         </table>
+    //                     </div>
+    //                     <div className="bl-title">
+    //                         <h1>Bill of Lading</h1>
+    //                         <p>RECEIVED by the carier from the shipper in apparent good oders and condition unless
+    //                             otherwise indicated herein ,the goods or the container(s) or package(s) said to contain the cargo
+    //                             herein mentioned, to be carried subject to all the terms and conditions provides for on the face and
+    //                             back of this Bill of Lading by the vessel named herein or any subsitute at Carrier's option and/or
+    //                             other means of transport, from the place or receipt or the port of loading to the port of dischange or
+    //                             the place of delivery shown herein and there to be delivered unto order or assigns
+    //                             If required by carrier this Bill of Lading duly endorsed must be surrendered in exchange for the
+    //                             goods or delivery order.
+    //                             In accepting this Bill of Lading , the Merchant agrees to be bound by all the stipulations
+    //                             exceptions,terms and conditions on the face and back hereof whether, typed,stamped or printed as
+    //                             fully as it signed by merchant , any local custom or privilege to the contrary not with standing the
+    //                             carriage of the goods are superseded by this Bill of Lading.
+    //                         </p>
+    //                     </div>
+    //                 </div>
+    //             </div>
+    //             <div className="content-primary">
+    //                 <div className="port-information">
+    //                     <div>
+    //                         <h4>Place of Receipt</h4>
+    //                         <p>JAKARTA</p>
+    //                     </div>
+    //                     <div>
+    //                         <h4>Place of Receipt</h4>
+    //                         <p>JAKARTA</p>
+    //                     </div>
+    //                     <div>
+    //                         <h4>Place of Receipt</h4>
+    //                         <p>JAKARTA</p>
+    //                     </div>
+    //                 </div>
+    //                 <table border={1} cellPadding={5} cellSpacing={0} className="table-description">
+    //                     <tr>
+    //                         <th>Marks and Numbe</th>
+    //                         <th>Number and Type of Package</th>
+    //                         <th>Description of Goods</th>
+    //                         <th>Gross Weight KGS</th>
+    //                         <th>Measurement M3</th>
+    //                     </tr>
+    //                     <tr>
+    //                         <td>N/M</td>
+    //                         <td>8 PALLETS</td>
+    //                         <td>1X20'GP CONTAINERS STC :<br />8 PALLETS = 5,250 PCS OF<br />MAMA'S CHOICE COSMETIC AND ACCESSORIES<br /><br />PREPAID</td>
+    //                         <td>
+    //                             GW : 700.05 KGS<br />
+    //                             NW : 690.30 KGS
+    //                         </td>
+    //                         <td>MEAS: 13.90 M3</td>
+    //                     </tr>
+    //                 </table>
+    //                 <div className="container-info">
+    //                     <div className="container-info-title">
+    //                         <h4>Total Number of Container or Packages (in Words)</h4>
+    //                     </div>
+    //                     <div className="container-info-body">
+    //                         <p>ONE TWENTY CONTAINER ONLY</p>
+    //                     </div>
+    //                 </div>
+    //                 <div className="footer">
+    //                     <div className="footer-left-panel">
+    //                         <div className="destination-info">
+    //                             <div className="destination-detail">
+    //                                 <h4>Loaded in or Part of Containe</h4>
+    //                                 <p>UETU 266838-8/20'GP/JKTA263586 </p>
+    //                             </div>
+    //                             <div className="service-type">
+    //                                 <h4>Type of Service</h4>
+    //                                 <p>FCL/FCL-CY/CY</p>
+    //                             </div>
+    //                         </div>
+    //                         <div className="freight-info">
+    //                             <h4>Freight and Charges :</h4>
+    //                             <p>FREIGHT PREPAID</p>
+    //                         </div>
+    //                         <div className="freight-detail">
+    //                             <div className="freight-amount">
+    //                                 <h4>Freight Amount</h4>
+    //                                 <p>AS AGREED</p>
+    //                             </div>
+    //                             <div className="freight-payable">
+    //                                 <h4>Freight Payable at</h4>
+    //                                 <p>JAKARTA</p>
+    //                             </div>
+    //                         </div>
+    //                         <div className="delivery-agent">
+    //                             <h4>Delivery Agent</h4>
+    //                             <p>
+    //                                 SIGMA CONTAINER LINE PTE LTD
+    //                                 16 KALLANG PLACE #05-28/29
+    //                                 SINGAPORE 339156
+    //                                 TEL: +65 6270 2166
+    //                                 FAX: +65 6270 1678
+    //                                 EMAIL: SCLOPS1@SIGMACONTAINER.COM.SG
+    //                             </p>
+    //                         </div>
+    //                     </div>
+    //                     <div className="footer-right-panel">
+    //                         <div className="shipped-info">
+    //                             <h4>
+    //                                 SHIPPED ON BOARD THE VES
+    //                             </h4>
+    //                             <table>
+    //                                 <tr>
+    //                                     <td className="date">
+    //                                         <h4>
+    //                                             Date
+    //                                         </h4>
+    //                                     </td>
+    //                                     <td className="company">January 21, 2023</td>
+    //                                 </tr>
+    //                                 <tr>
+    //                                     <td colspan={2} className="text-center">
+    //                                         <h4>P.T. FREIGHT EXPRESS INDONESIA</h4>
+    //                                     </td>
+    //                                 </tr>
+    //                             </table>
+    //                         </div>
+    //                         <div className="message">
+    //                             <p>
+    //                                 In witness of the contract here in contained the above of originals have been
+    //                                 issued one of which being accomplished the other (s) to be void. For the carrier
+    //                             </p>
+    //                         </div>
+    //                         <div className="issue-info">
+    //                             <h4>Place and Date of Issue</h4>
+    //                             <p>
+    //                                 JAKARTA - January 21, 2023
+    //                             </p>
+    //                         </div>
+    //                     </div>
+    //                 </div>
+    //             </div>
+    //         </div>
+    //     )
+    // }
+    // const handlePrint = async () => {
+    //     const html2pdf = (await import('html2pdf.js/dist/html2pdf.min.js')).default
+    //     const printContent = blTemplate();
+    //     const printElement = ReactDOMServer.renderToString(blTemplate())
+    //     html2pdf().set(opt).from(printContent).save()
+    // };
     const params = useParams();
     const { id } = params;
 
@@ -111,7 +309,8 @@ export default function DetailShipmentOrder() {
         if (city && city.id !== undefined) {
             setMutatedData({
                 ...mutatedData,
-                receipt: city
+                receipt: city,
+                receiptId: city.id
             })
             setPlaceOfReceiptModal(false)
         }
@@ -120,7 +319,8 @@ export default function DetailShipmentOrder() {
         if (city && city.id !== undefined) {
             setMutatedData({
                 ...mutatedData,
-                delivery: city
+                delivery: city,
+                deliveryId: city.id
             })
             setPlaceOfDeliveryModal(false)
         }
@@ -130,8 +330,8 @@ export default function DetailShipmentOrder() {
         setMutatedData({
             ...mutatedData,
             shipmentVesselDetail: mutatedData.shipmentVesselDetail && mutatedData.shipmentVesselDetail?.length > 0 ?
-                [...mutatedData.shipmentVesselDetail, { ...ShipmentVesselDetail.getInstance() }] :
-                [{ ...ShipmentVesselDetail.getInstance() }]
+                [...mutatedData.shipmentVesselDetail, { ...ShipmentVesselDetail.getInstance({ vessel: mutatedData?.bookingConfirmation?.bookingConfirmationDetail?.vessel }) }] :
+                [{ ...ShipmentVesselDetail.getInstance({ vessel: mutatedData?.bookingConfirmation?.bookingConfirmationDetail?.vessel }) }]
         })
     }
     const editVesselData = (index: number, key: string, value: any) => {
@@ -287,7 +487,8 @@ export default function DetailShipmentOrder() {
                 shipmentInstructionDetail: {
                     ...mutatedData.shipmentInstructionDetail,
                     shipper,
-                    shipperId: parseInt(shipper.id)
+                    shipperId: parseInt(shipper.id),
+                    shipperAddress: shipper?.contactAddress?.[0].address || ''
                 }
             })
             setShipperInstructionModal(false)
@@ -301,7 +502,8 @@ export default function DetailShipmentOrder() {
                 shipmentInstructionDetail: {
                     ...mutatedData.shipmentInstructionDetail,
                     consignee,
-                    consigneeId: parseInt(consignee.id)
+                    consigneeId: parseInt(consignee.id),
+                    consigneeAddress: consignee?.contactAddress?.[0].address || '',
                 }
             })
             setConsigneeInstructionModal(false)
@@ -315,7 +517,9 @@ export default function DetailShipmentOrder() {
                 shipmentInstructionDetail: {
                     ...mutatedData.shipmentInstructionDetail,
                     party,
-                    partyId: parseInt(party.id)
+                    partyId: parseInt(party.id),
+                    partyAddress: party?.contactAddress?.[0].address || '',
+                    partyName: party.name,
                 }
             })
             setPartyInstructionModal(false)
@@ -470,20 +674,20 @@ export default function DetailShipmentOrder() {
     const { data: airportsData, pagination: airportsPagination } = useStoreData(useStoreBillOfLading());
     const [airportColumn, setAirportColumn] = useState<ColDef[]>([
         {
-            field: "airportCode",
+            field: "code",
             headerName: "Code",
             cellStyle: { textAlign: "center" },
         },
-        { field: "airportName", headerName: "Name" },
+        { field: "portName", headerName: "Name" },
         { field: "city.name", headerName: "City" },
     ]);
     const [airportContainerInfoModal, setairportContainerInfoModal] = useState(false)
-    const setairportContainerInfo = (airport: DataAirport) => {
-        if (airport && airport.id !== undefined) {
+    const setairportContainerInfo = (port: DataPort) => {
+        if (port && port.id !== undefined) {
             setInputShipmentContainerInfo({
                 ...inputShipmentContainerInfo,
-                airport: airport,
-                airportId: parseInt(airport.id),
+                port: port,
+                portId: parseInt(port.id),
             })
             setairportContainerInfoModal(false)
         }
@@ -555,8 +759,38 @@ export default function DetailShipmentOrder() {
         }
     }, [id])
     useEffect(() => {
-        console.log(selectedShipmentOrder?.shipmentDescriptionDetail)
-        setMutatedData({ ...selectedShipmentOrder, shipmentDescriptionDetail: selectedShipmentOrder?.shipmentDescriptionDetail ? selectedShipmentOrder.shipmentDescriptionDetail : [{ ...DataShipmentDescriptionDetail.getInstance() }] })
+        if (selectedShipmentOrder) {
+            const arr = selectedShipmentOrder?.shipmentOrderNumber.split('.')
+            let code = arr.shift()
+
+            setMutatedData({
+                ...selectedShipmentOrder,
+                actualTimeArrival: selectedShipmentOrder?.actualTimeArrival ? selectedShipmentOrder.actualTimeArrival : format(new Date(), 'yyyy-MM-dd'),
+                actualTimeDelivery: selectedShipmentOrder?.actualTimeArrival ? selectedShipmentOrder.actualTimeArrival : format(new Date(), 'yyyy-MM-dd'),
+                issueDate: selectedShipmentOrder?.actualTimeArrival ? selectedShipmentOrder.actualTimeArrival : format(new Date(), 'yyyy-MM-dd'),
+                loadStatus: selectedShipmentOrder?.bookingConfirmation?.bookingConfirmationDetail?.volumeType as LoadStatus,
+
+                portDischarge: selectedShipmentOrder?.bookingConfirmation?.bookingConfirmationDetail?.portDischarge,
+                portDischargeId: selectedShipmentOrder?.bookingConfirmation?.bookingConfirmationDetail?.portDischarge?.id,
+                portLoading: selectedShipmentOrder?.bookingConfirmation?.bookingConfirmationDetail?.portLoading,
+                portLoadingId: selectedShipmentOrder?.bookingConfirmation?.bookingConfirmationDetail?.portLoading?.id,
+
+                receipt: selectedShipmentOrder?.bookingConfirmation?.bookingConfirmationDetail?.receipt,
+                delivery: selectedShipmentOrder?.bookingConfirmation?.bookingConfirmationDetail?.delivery,
+
+                shipmentDescriptionDetail: selectedShipmentOrder?.shipmentDescriptionDetail ? selectedShipmentOrder.shipmentDescriptionDetail : [{ ...DataShipmentDescriptionDetail.getInstance() }],
+                shipmentInstructionDetail: {
+                    ...selectedShipmentOrder?.shipmentInstructionDetail,
+                    shippingInstructionRef: `SI/${arr.join('.')}/${code}/${format(new Date(), 'yyyy')}`,
+                    shipper: selectedShipmentOrder?.bookingConfirmation?.shipper,
+                    shipperAddress: selectedShipmentOrder?.bookingConfirmation?.shipper?.contactAddress?.[0].address || '',
+                    consignee: selectedShipmentOrder?.bookingConfirmation?.consignee,
+                    consigneeAddress: selectedShipmentOrder?.bookingConfirmation?.consignee?.contactAddress?.[0].address || '',
+                    party: selectedShipmentOrder?.bookingConfirmation?.bookingParty,
+                    partyAddress: selectedShipmentOrder?.bookingConfirmation?.bookingParty?.contactAddress?.[0].address || '',
+                }
+            })
+        }
     }, [selectedShipmentOrder])
     useEffect(() => {
         if (error) {
@@ -705,6 +939,9 @@ export default function DetailShipmentOrder() {
                                                         }
                                                     }}
                                                     initialFocus
+                                                    disabled={(date) =>
+                                                        date > new Date(mutatedData?.bookingConfirmation?.bookingDate || '')
+                                                    }
                                                 />
                                             </PopoverContent>
                                         </Popover>
@@ -1281,8 +1518,7 @@ export default function DetailShipmentOrder() {
                                                         id="code"
                                                         className="w-20"
                                                         value={
-                                                            mutatedData?.receipt?.internationalCode ||
-                                                            mutatedData?.bookingConfirmation?.bookingConfirmationDetail?.receipt?.internationalCode
+                                                            mutatedData?.receipt?.internationalCode
                                                         }
                                                         disabled
                                                     />
@@ -1308,8 +1544,7 @@ export default function DetailShipmentOrder() {
                                                         id="name"
                                                         className="flex-1"
                                                         value={
-                                                            mutatedData?.receipt?.name ||
-                                                            mutatedData?.bookingConfirmation?.bookingConfirmationDetail?.receipt?.name
+                                                            mutatedData?.receipt?.name
                                                         }
                                                         disabled
                                                     />
@@ -1404,10 +1639,12 @@ export default function DetailShipmentOrder() {
                                                             mode="single"
                                                             selected={new Date(mutatedData?.actualTimeDelivery || '')}
                                                             onSelect={(date: Date | undefined) => {
+                                                                console.log(mutatedData.issueDate)
                                                                 if (date) {
                                                                     setMutatedData({
                                                                         ...mutatedData,
                                                                         actualTimeDelivery: format(date, 'yyyy-MM-dd'),
+                                                                        issueDate: !mutatedData.issueDate || mutatedData.issueDate == mutatedData.actualTimeDelivery ? format(date, 'yyyy-MM-dd') : mutatedData.issueDate,
                                                                     });
                                                                 }
                                                             }}
@@ -1427,8 +1664,7 @@ export default function DetailShipmentOrder() {
                                                     <Input
                                                         className="w-20"
                                                         value={
-                                                            mutatedData?.delivery?.internationalCode ||
-                                                            mutatedData?.bookingConfirmation?.bookingConfirmationDetail?.delivery?.internationalCode
+                                                            mutatedData?.delivery?.internationalCode
                                                         }
                                                         disabled
                                                     />
@@ -1453,8 +1689,7 @@ export default function DetailShipmentOrder() {
                                                     <Input
                                                         className="flex-1"
                                                         value={
-                                                            mutatedData?.delivery?.name ||
-                                                            mutatedData?.bookingConfirmation?.bookingConfirmationDetail?.delivery?.name
+                                                            mutatedData?.delivery?.name
                                                         }
                                                         disabled
                                                     />
@@ -2517,7 +2752,7 @@ export default function DetailShipmentOrder() {
                         </div>
                     </TitleContainer>
 
-                    <TitleContainer title="Bill Of Ladding">
+                    <TitleContainer title="Bill Of Lading">
                         <section className="grid grid-cols-12 gap-x-2">
                             <div className="col-span-9 grid gap-y-2">
                                 <div className="grid grid-cols-4 gap-x-2">
@@ -2944,15 +3179,9 @@ export default function DetailShipmentOrder() {
                                     </Label>
                                     <Input
                                         id="shippingRef"
+                                        disabled
                                         className="col-span-3"
                                         value={mutatedData?.shipmentInstructionDetail?.shippingInstructionRef}
-                                        onChange={(e) => setMutatedData({
-                                            ...mutatedData,
-                                            shipmentInstructionDetail: {
-                                                ...mutatedData?.shipmentInstructionDetail,
-                                                shippingInstructionRef: e.target.value
-                                            }
-                                        })}
                                     />
                                 </div>
                                 <div className="grid grid-cols-4 gap-2">
@@ -3018,7 +3247,7 @@ export default function DetailShipmentOrder() {
                                                         loading={false}
                                                         dataOnly
                                                         onOpenChange={(open) => {
-                                                            contactsPagination.getList({ limit: contactsPagination.limit, page: contactsPagination.page, searchByContactType: 'Agent' });
+                                                            contactsPagination.getList({ limit: contactsPagination.limit, page: contactsPagination.page, searchByContactType: 'Shipper' });
                                                             setShipperInstructionModal(open)
                                                         }}
                                                         rowData={contactsData}
@@ -3045,7 +3274,7 @@ export default function DetailShipmentOrder() {
                                                 <Textarea
                                                     disabled
                                                     className="col-span-3 h-24"
-                                                    value={mutatedData?.shipmentInstructionDetail?.shipperAddress || mutatedData?.shipmentInstructionDetail?.shipper?.contactAddress?.[0].address}
+                                                    value={mutatedData?.shipmentInstructionDetail?.shipperAddress}
                                                 />
                                             </div>
                                         </div>
@@ -3097,7 +3326,7 @@ export default function DetailShipmentOrder() {
                                                 <Textarea
                                                     disabled
                                                     className="col-span-3 h-24"
-                                                    value={mutatedData?.shipmentInstructionDetail?.consigneeAddress || mutatedData?.shipmentInstructionDetail?.consignee?.contactAddress?.[0].address}
+                                                    value={mutatedData?.shipmentInstructionDetail?.consigneeAddress}
                                                 />
                                             </div>
                                         </div>
@@ -3149,7 +3378,7 @@ export default function DetailShipmentOrder() {
                                                 <Textarea
                                                     disabled
                                                     className="col-span-3 h-24"
-                                                    value={mutatedData?.shipmentInstructionDetail?.partyAddress || mutatedData?.shipmentInstructionDetail?.party?.contactAddress?.[0].address}
+                                                    value={mutatedData?.shipmentInstructionDetail?.partyAddress}
                                                 />
                                             </div>
                                         </div>
@@ -3458,8 +3687,7 @@ export default function DetailShipmentOrder() {
                                             disabled
                                             className="col-span-3"
                                             value={
-                                                mutatedData?.receipt?.name ||
-                                                mutatedData?.bookingConfirmation?.bookingConfirmationDetail?.receipt?.name
+                                                mutatedData?.receipt?.name
                                             }
                                         />
                                     </div>
@@ -3503,8 +3731,7 @@ export default function DetailShipmentOrder() {
                                             disabled
                                             className="col-span-3"
                                             value={
-                                                mutatedData?.delivery?.name ||
-                                                mutatedData?.bookingConfirmation?.bookingConfirmationDetail?.delivery?.name
+                                                mutatedData?.delivery?.name
                                             }
                                         />
                                     </div>
@@ -3755,7 +3982,7 @@ export default function DetailShipmentOrder() {
                                 <Input
                                     disabled
                                     className="w-20"
-                                    value={inputShipmentContainerInfo?.airport?.airportCode}
+                                    value={inputShipmentContainerInfo?.port?.code}
                                 />
                                 <ModalTable
                                     title="List Airport / Port"
@@ -3765,7 +3992,7 @@ export default function DetailShipmentOrder() {
                                     dataOnly
                                     onOpenChange={setairportContainerInfoModal}
                                     columnDefs={airportColumn}
-                                    rowData={airportsData}
+                                    rowData={portsData}
                                     setRowSelection={setairportContainerInfo}
 
                                     limit={airportsPagination.limit}
@@ -3777,7 +4004,7 @@ export default function DetailShipmentOrder() {
                                 />
                                 <Input
                                     disabled
-                                    value={inputShipmentContainerInfo?.airport?.airportName}
+                                    value={inputShipmentContainerInfo?.port?.portName}
                                 />
                             </div>
                         </td>

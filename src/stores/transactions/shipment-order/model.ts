@@ -55,10 +55,19 @@ export class ShipmentVesselDetail {
     this.cityId = cityId;
   }
 
-  public static getInstance() {
+  public static getInstance({ vessel }: { vessel?: DataVessel }) {
     return (
       this._instance ||
-      (this._instance = new this(true, {}, null, null, null, null, {}, null))
+      (this._instance = new this(
+        true,
+        vessel || {},
+        null,
+        null,
+        null,
+        null,
+        {},
+        null
+      ))
     );
   }
 }
@@ -351,13 +360,13 @@ export class Data extends BaseData {
     printSISetting: PrintSetting;
     specialInstructionSI: string;
     freightOBLSI: string;
-    shipper: DataContact;
+    shipper: DataContact | undefined;
     shipperId: number;
     shipperAddress: string;
-    consignee: DataContact;
+    consignee: DataContact | undefined;
     consigneeId: number;
     consigneeAddress: string;
-    party: DataContact;
+    party: DataContact | undefined;
     partyId: number;
     partyAddress: string;
     partyName: string;
