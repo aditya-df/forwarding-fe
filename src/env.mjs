@@ -42,6 +42,8 @@ export const env = createEnv({
   runtimeEnv: {
     NEXT_PUBLIC_APP_URL: process.env.NEXT_PUBLIC_APP_URL,
     NEXT_PUBLIC_BACKEND_API_URL: process.env.NEXT_PUBLIC_BACKEND_API_URL,
+    NEXT_BASEURL: process.env.NEXT_BASEURL,
+    NEXTAUTH_SESSION_URL: process.env.NEXTAUTH_SESSION_URL,
     // NEXTAUTH_URL: process.env.NEXT_AUTH_URL,
     // NEXTAUTH_SECRET: process.env.NEXT_AUTH_SECRET,
     // NODE_ENV: process.env.NODE_ENV,
