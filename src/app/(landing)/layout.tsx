@@ -37,7 +37,7 @@ export default function LandingLayout({
                 </div>
             </header>
             <main className="flex-1 flex-grow relative">
-                <div style={{ backgroundImage: `url('${process.env.NEXT_PUBLIC_BASEURL}/container1.jpg')` }} className="absolute inset-0 opacity-45 -z-10" />
+                <div style={{ backgroundImage: `url('${process.env.NEXT_BASEURL}/container1.jpg')` }} className="absolute inset-0 opacity-45 -z-10" />
                 {children}
             </main>
         </div>
