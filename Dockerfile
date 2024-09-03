@@ -8,7 +8,7 @@ RUN apk add --no-cache libc6-compat
 WORKDIR /app
 
 # Install dependencies based on the preferred package manager
-COPY package.json yarn.lock* package-lock.json* pnpm-lock.yaml* .env ./
+COPY package.json yarn.lock* package-lock.json* pnpm-lock.yaml* .env .env.prod ./
 RUN npm install -g pnpm
 RUN pnpm install
 
@@ -26,7 +26,7 @@ WORKDIR /app
 COPY --from=deps /app/node_modules ./node_modules
 COPY . .
 # This will do the trick, use the corresponding env file for each environment.
-# COPY .env .env
+COPY .env.prod .env
 RUN npm install -g pnpm
 RUN pnpm build
 
