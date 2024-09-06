@@ -63,9 +63,13 @@ export const useTable = () => {
       headerName: "ETD/ETA",
       filter: "agDateColumnFilter",
       valueFormatter: (p) =>
-        `${dateFormat(p.value.estimateTimeDelivery)} - ${dateFormat(
-          p.value.estimateTimeArrival
-        )}`,
+        `${
+          p.value?.estimateTimeDelivery &&
+          dateFormat(p.value?.estimateTimeDelivery)
+        } - ${
+          p.value?.estimateTimeArrival &&
+          dateFormat(p.value?.estimateTimeArrival)
+        }`,
     },
     {
       field: "shipmentOrder.bookingConfirmation.principle.name",
