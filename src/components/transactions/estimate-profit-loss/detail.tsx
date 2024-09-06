@@ -106,7 +106,7 @@ export default function DetailShipmentOrder() {
   const [inputIncomeCostItem, setInputIncomeCostItem] = useState({
     ...IncomeCostItem.getInstance(),
     customerType: "Shipper",
-    transactionType: "Income",
+    transactionType: "INCOME",
     tabName: "Inc Shipper",
   });
   const setType = ({
