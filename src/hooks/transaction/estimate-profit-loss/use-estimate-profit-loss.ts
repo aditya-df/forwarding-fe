@@ -59,10 +59,13 @@ export const useTable = () => {
       cellStyle: { textAlign: "center" },
     },
     {
-      field: "shipmentOrder.bookingConfirmation.bookingNumber",
+      field: "shipmentOrder.bookingConfirmation.bookingConfirmationDetail",
       headerName: "ETD/ETA",
       filter: "agDateColumnFilter",
-      valueFormatter: (p) => dateFormat(p.value),
+      valueFormatter: (p) =>
+        `${dateFormat(p.value.estimateTimeDelivery)} - ${dateFormat(
+          p.value.estimateTimeArrival
+        )}`,
     },
     {
       field: "shipmentOrder.bookingConfirmation.principle.name",
