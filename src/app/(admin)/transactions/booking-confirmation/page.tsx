@@ -864,7 +864,7 @@ function ModalCreate({ open, save, close, data }: modal) {
   return (
     <Dialog open={open} onOpenChange={close}>
       <DialogContent className="min-w-[100vw] max-h-[95vh] overflow-y-auto pt-0">
-        <DialogHeader className="sticky top-0 bg-background pt-6 pb-2 border-b">
+        <DialogHeader className="sticky top-0 bg-background pt-6 pb-2 border-b z-10">
           <DialogTitle>Booking Confirmation - Detail</DialogTitle>
           <DialogDescription className="mt-2">
             <Button
@@ -964,6 +964,7 @@ function ModalCreate({ open, save, close, data }: modal) {
                 <PopoverContent className="w-auto p-0" align="start">
                   <Calendar
                     mode="single"
+                    captionLayout="dropdown"
                     selected={new Date(mutatedData.bookingDate)}
                     onSelect={(date: Date | undefined) => {
                       if (date) {
