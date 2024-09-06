@@ -52,9 +52,6 @@ import { Data as DataBillOfLading } from "@/stores/master/billOfLadings/model"
 import { useStore as useStoreContact } from '@/stores/master/contacts/useStore'
 import { Data as DataContact } from "@/stores/master/contacts/model"
 
-import { useStore as useStoreAirports } from '@/stores/master/airports/useStore'
-import { Data as DataAirport } from "@/stores/master/airports/model"
-
 import { cn } from "@/lib/utils";
 import useStoreData from "@/hooks/general/useStoreData";
 import { NumericFormat } from "react-number-format";
@@ -760,8 +757,8 @@ export default function DetailShipmentOrder() {
     }, [id])
     useEffect(() => {
         if (selectedShipmentOrder) {
-            const arr = selectedShipmentOrder?.shipmentOrderNumber.split('.')
-            let code = arr.shift()
+            const arr = selectedShipmentOrder?.shipmentOrderNumber?.split('.')
+            let code = arr?.shift()
 
             setMutatedData({
                 ...selectedShipmentOrder,
@@ -781,7 +778,7 @@ export default function DetailShipmentOrder() {
                 shipmentDescriptionDetail: selectedShipmentOrder?.shipmentDescriptionDetail ? selectedShipmentOrder.shipmentDescriptionDetail : [{ ...DataShipmentDescriptionDetail.getInstance() }],
                 shipmentInstructionDetail: {
                     ...selectedShipmentOrder?.shipmentInstructionDetail,
-                    shippingInstructionRef: `SI/${arr.join('.')}/${code}/${format(new Date(), 'yyyy')}`,
+                    shippingInstructionRef: `SI/${arr?.join('.')}/${code}/${format(new Date(), 'yyyy')}`,
                     shipper: selectedShipmentOrder?.bookingConfirmation?.shipper,
                     shipperAddress: selectedShipmentOrder?.bookingConfirmation?.shipper?.contactAddress?.[0].address || '',
                     consignee: selectedShipmentOrder?.bookingConfirmation?.consignee,
@@ -815,7 +812,7 @@ export default function DetailShipmentOrder() {
 
     return (
         <div className="p-4">
-            <TitleContainer title="Shipment Order - Sea Export">
+            <TitleContainer title={`Shipment Order - ${mutatedData?.bookingConfirmation?.job?.jobName}`}>
                 <div className="flex gap-x-2 pb-1 border-b w-full justify-between">
                     <div>
                         <ModalSubHeader
@@ -1550,27 +1547,27 @@ export default function DetailShipmentOrder() {
                                                     />
                                                 </div>
                                             </div>
+
                                             <div className="grid grid-cols-4 gap-4 items-center mb-4">
-                                                <label htmlFor="name" className="text-sm font-medium">
-                                                    Port of Discharge
+                                                <label className="text-sm font-medium">
+                                                    Port of Loading
                                                 </label>
                                                 <div className="flex col-span-3 items-center gap-x-2">
                                                     <Input
-                                                        id="code"
                                                         className="w-20"
-                                                        value={mutatedData?.portDischarge?.code}
+                                                        value={mutatedData?.portLoading?.code}
                                                         disabled
                                                     />
                                                     <ModalTable
                                                         title="List Port"
                                                         trigger={':'}
-                                                        open={portOfDischargeModal}
+                                                        open={portOfLoadingModal}
                                                         columnDefs={portColumn}
                                                         rowData={portsData}
                                                         loading={portsPagination.loading}
                                                         dataOnly
-                                                        onOpenChange={setPortOfDischargeModal}
-                                                        setRowSelection={setPortOfDischarge}
+                                                        onOpenChange={setPortOfLoadingModal}
+                                                        setRowSelection={setPortOfLoading}
 
                                                         limit={portsPagination.limit}
                                                         setLimit={portsPagination.setLimit}
@@ -1580,9 +1577,8 @@ export default function DetailShipmentOrder() {
                                                         setPage={portsPagination.setPage}
                                                     />
                                                     <Input
-                                                        id="name"
                                                         className="flex-1"
-                                                        value={mutatedData?.portDischarge?.portName}
+                                                        value={mutatedData?.portLoading?.portName}
                                                         disabled
                                                     />
                                                 </div>
@@ -1695,26 +1691,28 @@ export default function DetailShipmentOrder() {
                                                     />
                                                 </div>
                                             </div>
+
                                             <div className="grid grid-cols-4 gap-4 items-center mb-4">
-                                                <label className="text-sm font-medium">
-                                                    Port of Loading
+                                                <label htmlFor="name" className="text-sm font-medium">
+                                                    Port of Discharge
                                                 </label>
                                                 <div className="flex col-span-3 items-center gap-x-2">
                                                     <Input
+                                                        id="code"
                                                         className="w-20"
-                                                        value={mutatedData?.portLoading?.code}
+                                                        value={mutatedData?.portDischarge?.code}
                                                         disabled
                                                     />
                                                     <ModalTable
                                                         title="List Port"
                                                         trigger={':'}
-                                                        open={portOfLoadingModal}
+                                                        open={portOfDischargeModal}
                                                         columnDefs={portColumn}
                                                         rowData={portsData}
                                                         loading={portsPagination.loading}
                                                         dataOnly
-                                                        onOpenChange={setPortOfLoadingModal}
-                                                        setRowSelection={setPortOfLoading}
+                                                        onOpenChange={setPortOfDischargeModal}
+                                                        setRowSelection={setPortOfDischarge}
 
                                                         limit={portsPagination.limit}
                                                         setLimit={portsPagination.setLimit}
@@ -1724,8 +1722,9 @@ export default function DetailShipmentOrder() {
                                                         setPage={portsPagination.setPage}
                                                     />
                                                     <Input
+                                                        id="name"
                                                         className="flex-1"
-                                                        value={mutatedData?.portLoading?.portName}
+                                                        value={mutatedData?.portDischarge?.portName}
                                                         disabled
                                                     />
                                                 </div>
@@ -2616,7 +2615,7 @@ export default function DetailShipmentOrder() {
                                     loading={false}
                                     dataOnly
                                     onOpenChange={(open) => {
-                                        contactsPagination.getList({ limit: contactsPagination.limit, page: contactsPagination.page, searchByContactType: 'carrier' });
+                                        contactsPagination.getList({ limit: contactsPagination.limit, page: contactsPagination.page, searchByContactType: 'SSLine' });
                                         setSsLineModal(open)
                                     }}
                                     rowData={contactsData}
@@ -3693,12 +3692,12 @@ export default function DetailShipmentOrder() {
                                     </div>
                                     <div className="grid grid-cols-4 gap-x-2">
                                         <Label>
-                                            Port of Discharge
+                                            Port of Loading
                                         </Label>
                                         <Input
                                             disabled
                                             className="col-span-3"
-                                            value={mutatedData?.portDischarge?.portName}
+                                            value={mutatedData?.portLoading?.portName}
                                         />
                                     </div>
                                     <div className="grid grid-cols-4 gap-x-2">
@@ -3737,12 +3736,12 @@ export default function DetailShipmentOrder() {
                                     </div>
                                     <div className="grid grid-cols-4 gap-x-2">
                                         <Label>
-                                            Port of Loading
+                                            Port of Discharge
                                         </Label>
                                         <Input
                                             disabled
                                             className="col-span-3"
-                                            value={mutatedData?.portLoading?.portName}
+                                            value={mutatedData?.portDischarge?.portName}
                                         />
                                     </div>
                                     <div className="grid grid-cols-4 gap-x-2">

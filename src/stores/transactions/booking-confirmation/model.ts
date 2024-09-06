@@ -141,6 +141,7 @@ export class Data extends BaseData {
     specialInstruction: string;
   };
   bookingConfirmationProfitloss!: {
+    id?: number;
     kursRate: number;
     marginRatioProfit: number;
     marginRatioCost: number;

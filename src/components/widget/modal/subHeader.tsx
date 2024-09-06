@@ -9,6 +9,7 @@ import { MdOutlineViewDay } from "react-icons/md";
 
 export class SubHeaderProps {
     save?: () => void
+    add?: () => void
     select?: (data: any) => void
     close?: () => void
     print?: () => void
@@ -36,6 +37,7 @@ export default function subHeader({
     approval,
     addNew,
     find,
+    add,
     edit,
     reload,
     exportData,
@@ -57,12 +59,22 @@ export default function subHeader({
                 </Button>
             }
             {
-                setModalType && <Button onClick={() => setModalType('create')} variant={'ghost'} size={'sm'} className='hover:bg-gray-200'>
+                !add && setModalType && <Button onClick={() => setModalType('create')} variant={'ghost'} size={'sm'} className='hover:bg-gray-200'>
                     <PlusIcon className="mr-2 h-4 w-4" />Add New
                 </Button>
             }
             {
+                add && <Button onClick={add} variant={'ghost'} size={'sm'} className='hover:bg-gray-200'>
+                    <Pencil1Icon className="mr-2 h-4 w-4" />Add New
+                </Button>
+            }
+            {
                 !edit && setModalType && <Button onClick={() => setModalType('edit')} variant={'ghost'} size={'sm'} className='hover:bg-gray-200'>
+                    <Pencil1Icon className="mr-2 h-4 w-4" />Edit Data
+                </Button>
+            }
+            {
+                edit && <Button onClick={edit} variant={'ghost'} size={'sm'} className='hover:bg-gray-200'>
                     <Pencil1Icon className="mr-2 h-4 w-4" />Edit Data
                 </Button>
             }
@@ -120,11 +132,6 @@ export default function subHeader({
                 reportExcel &&
                 <Button onClick={reportExcel} variant={'ghost'} size={'sm'} className='hover:bg-gray-200'>
                     <BsFileExcelFill className="mr-2 h-4 w-4" />Report Excel
-                </Button>
-            }
-            {
-                edit && <Button onClick={edit} variant={'ghost'} size={'sm'} className='hover:bg-gray-200'>
-                    <Pencil1Icon className="mr-2 h-4 w-4" />Edit Data
                 </Button>
             }
             {

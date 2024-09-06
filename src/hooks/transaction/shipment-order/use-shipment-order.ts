@@ -30,9 +30,7 @@ export const useTable = () => {
   };
   const handleSaveModal = async (data: any) => {
     const response = await storeShipmentOrder.create(data);
-    router.push(
-      `/transactions/shipment-order/${response.id ?? "new"}`
-    );
+    router.push(`/transactions/shipment-order/${response.id ?? "new"}`);
   };
 
   const handleDelete = () => {
@@ -82,8 +80,16 @@ export const useTable = () => {
       headerName: "ETA",
       valueFormatter: (p) => dateFormat(p.value),
     },
-    { field: "airlineName", headerName: "First Feeder" },
-    { field: "airlineName", headerName: "Second Feeder" },
+    {
+      field: "shipmentVesselDetail",
+      headerName: "First Feeder",
+      valueFormatter: (p) => p.value?.[0]?.vessel?.vesselName,
+    },
+    {
+      field: "shipmentVesselDetail",
+      headerName: "Second Feeder",
+      valueFormatter: (p) => p.value?.[0]?.vessel?.vesselName,
+    },
     { field: "portDischarge.portName", headerName: "Delivery P.N" },
     { field: "blNumber", headerName: "HBL" },
     {

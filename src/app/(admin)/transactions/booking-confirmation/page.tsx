@@ -2804,7 +2804,6 @@ function ModalCreate({ open, save, close, data }: modal) {
                                                         </tr>
                                                         <tr>
                                                             <td className="border p-2">Amount</td>
-
                                                             <td className="border p-2">
                                                                 <div className="flex justify-between">
                                                                     <NumericFormat

@@ -1,0 +1,64 @@
+import { StateCreator } from "zustand";
+import { State } from "@/stores/basemodel";
+import { Data } from "./model";
+import { getData, postData, putData, deleteData, Action } from "@/lib/utils";
+
+const endpoint = "estimate-profitloss/income-cost-item";
+
+const initialState: State<Data> = State.getInstance();
+
+export interface Slice extends State<Data>, Action<Data> {}
+
+export const createSlice: StateCreator<Slice, [], [], Slice> = (set, get) => ({
+  ...initialState,
+
+  setSelectedData: (obj) => set(() => ({ selectedData: obj })),
+  setLimit: (limit) => set(() => ({ limit })),
+  setPage: (page) => set(() => ({ page })),
+
+  getList: async ({ page, limit } = { page: 0, limit: 10 }) => {
+    return await getData(
+      `${process.env.NEXT_PUBLIC_BACKEND_API_URL}/${endpoint}?page=${page}&limit=${limit}`,
+      set,
+      get
+    );
+  },
+  getDetail: async (id: string) => {
+    console.log(id);
+    return await getData(
+      `${process.env.NEXT_PUBLIC_BACKEND_API_URL}/${endpoint}/item-list/${id}`,
+      set,
+      get
+    );
+  },
+  create: async (obj: Data) => {
+    return await postData<any>(
+      `${process.env.NEXT_PUBLIC_BACKEND_API_URL}/${endpoint}/create-per-item`,
+      obj,
+      set,
+      get
+    );
+  },
+  update: async (obj: Data) => {
+    const body = {
+      ...obj,
+      id: parseInt(obj.id?.toString() || "0"),
+      customerId: obj.customerId || obj.customer?.id,
+      accountId: obj.accountId || obj.account?.id,
+    };
+    return await putData<any>(
+      `${process.env.NEXT_PUBLIC_BACKEND_API_URL}/${endpoint}/update-per-item/${obj.id}`,
+      body,
+      set,
+      get
+    );
+  },
+  delete: async (id: string) => {
+    return await deleteData(
+      `${process.env.NEXT_PUBLIC_BACKEND_API_URL}/${endpoint}/delete/${id}`,
+      id,
+      set,
+      get
+    );
+  },
+});

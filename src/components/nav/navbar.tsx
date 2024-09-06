@@ -122,12 +122,10 @@ export default function Component() {
         },
         {
           name: "Estimate Profit & Loss (EPL)",
-          // route: '/payments'
-          route: "/master",
+          route: "/transactions/estimate-profit-loss",
         },
         {
           name: "Invoice",
-          // route: '/receipts'
           route: "/master",
         },
         {

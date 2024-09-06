@@ -72,7 +72,7 @@ export interface Action<T> {
     departmentName?: string;
     searchByContactType?: string;
   }) => void;
-  getDetail: (id: string) => void;
+  getDetail: (id: string) => any;
   create: (obj: T) => any;
   update: (obj: T) => void;
   delete: (id: string) => void;
