@@ -92,8 +92,8 @@ export class Data extends BaseData {
   shipperAddress?: string;
   bookingPartyAddress?: string;
   consigneeAddress?: string;
-  marketing!: DataUser;
-  marketingUser!: DataUser;
+  marketing!: DataUser | undefined;
+  marketingUser!: DataUser | undefined;
   shipmentStatus!: string;
   bookingConfirmationDetail!: {
     receipt: DataCity;
