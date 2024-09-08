@@ -823,6 +823,7 @@ export default function DetailShipmentOrder() {
       console.error("Error calling API:", error);
     }
   }
+  const appUrl = process.env.NEXT_PUBLIC_APP_URL;
 
   return (
     <div className="p-4">
@@ -838,11 +839,7 @@ export default function DetailShipmentOrder() {
                 <>
                   <Button
                     onClick={() =>
-                      generatePDF(
-                        "http://localhost:4000/zenith/pdf/shipment-order/" +
-                          id +
-                          "/bl"
-                      )
+                      generatePDF(appUrl + "/pdf/shipment-order/" + id + "/bl")
                     }
                     variant={"ghost"}
                     size={"sm"}
@@ -853,11 +850,7 @@ export default function DetailShipmentOrder() {
                   </Button>
                   <Button
                     onClick={() =>
-                      generatePDF(
-                        "http://localhost:4000/zenith/pdf/shipment-order/" +
-                          id +
-                          "/si"
-                      )
+                      generatePDF(appUrl + "/pdf/shipment-order/" + id + "/si")
                     }
                     variant={"ghost"}
                     size={"sm"}
@@ -868,11 +861,7 @@ export default function DetailShipmentOrder() {
                   </Button>
                   <Button
                     onClick={() =>
-                      generatePDF(
-                        "http://localhost:4000/zenith/pdf/shipment-order/" +
-                          id +
-                          "/sa"
-                      )
+                      generatePDF(appUrl + "/pdf/shipment-order/" + id + "/sa")
                     }
                     variant={"ghost"}
                     size={"sm"}
@@ -892,11 +881,7 @@ export default function DetailShipmentOrder() {
                   </Button>
                   <Button
                     onClick={() =>
-                      generatePDF(
-                        "http://localhost:4000/zenith/pdf/shipment-order/" +
-                          id +
-                          "/tlx"
-                      )
+                      generatePDF(appUrl + "/pdf/shipment-order/" + id + "/tlx")
                     }
                     variant={"ghost"}
                     size={"sm"}
