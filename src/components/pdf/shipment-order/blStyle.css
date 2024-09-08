@@ -1,0 +1,137 @@
+body {
+  font-family: Arial, sans-serif;
+  font-size: 12px;
+  margin: 20px;
+}
+h1,
+h2,
+h3,
+h4,
+h5,
+h6,
+p {
+  margin: 0;
+}
+.content-header {
+  width: 100%;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  grid-gap: 10px;
+}
+.shipment-content,
+.consignee-content,
+.nparty-content,
+.vessel-info,
+.source-info {
+  border-top: 1px solid black;
+  margin-bottom: 10px;
+}
+.shipment-content h4,
+.consignee-content h4,
+.nparty-content h4,
+.vessel-info h4,
+.source-info h4,
+.content-primary h4 {
+  margin-bottom: 8px;
+  margin-top: 8px;
+}
+.bl-information {
+  display: flex;
+  justify-content: end;
+}
+.bl-information table {
+  width: 100%;
+}
+.bl-title {
+  margin-top: 15px;
+  text-align: center;
+}
+.source-detail {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  grid-gap: 10px;
+}
+.container-info {
+  display: grid;
+  grid-template-columns: 1fr 1fr 1fr;
+  grid-gap: 10px;
+}
+.content-primary {
+  margin-top: 10px;
+}
+.port-information {
+  display: grid;
+  grid-template-columns: 1fr 1fr 1fr;
+  border-top: 1px solid black;
+}
+.table-description {
+  margin-top: 10px;
+  border-top: 1px solid black;
+  border-bottom: 1px solid black;
+  width: 100%;
+}
+.container-info-title {
+  border-right: 1px solid black;
+}
+.container-info-body {
+  grid-column: span 2;
+}
+.footer {
+  border-top: 1px solid black;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+}
+.footer-left-panel {
+  border-right: 1px solid black;
+}
+.destination-info {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+}
+.destination-detail {
+  border-right: 1px solid black;
+}
+.service-type {
+  margin-left: 10px;
+}
+.freight-info {
+  border-top: 1px solid black;
+  grid-column: span 1;
+}
+.freight-detail {
+  border-top: 1px solid black;
+  grid-template-columns: 1fr 1fr;
+  display: grid;
+}
+.freight-amount {
+  border-right: 1px solid black;
+}
+.freight-payable {
+  margin-left: 10px;
+}
+.delivery-agent {
+  border-top: 1px solid black;
+  border-bottom: 1px solid black;
+  grid-column: span 1;
+}
+.footer-right-panel {
+  border-right: 1px solid black;
+  display: flex;
+  flex-direction: column;
+}
+.shipped-info {
+  padding-left: 10px;
+  padding-top: 10px;
+}
+.message {
+  padding-left: 10px;
+  padding-top: 10px;
+  border-top: 1px solid black;
+  flex-grow: 1;
+}
+.issue-info {
+  padding-left: 10px;
+  padding-bottom: 13px;
+  border-top: 1px solid black;
+  border-bottom: 1px solid black;
+}

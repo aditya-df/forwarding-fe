@@ -334,7 +334,7 @@ export class Data extends BaseData {
   firstTimeUpdate?: boolean;
   shipmentOrderStatus?: string;
   shipper?: null;
-  consignee?: null;
+  consignee?: DataContact | undefined;
   party?: null;
 
   shipmentVesselDetail?: ShipmentVesselDetail[];

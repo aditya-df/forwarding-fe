@@ -1,0 +1,96 @@
+body {
+  font-family: Arial, sans-serif;
+}
+
+.container {
+  margin: 10px;
+  padding: 30px;
+}
+
+.header {
+  padding: 20px;
+  text-align: center;
+}
+
+.logo {
+  max-width: 100px;
+  margin-bottom: 10px;
+}
+
+.address {
+  margin: 0;
+  padding: 0;
+}
+
+.divider {
+  border-top: 2px solid black;
+  margin: 10px 0;
+}
+
+.header-content {
+  text-align: center;
+  margin-bottom: 20px;
+}
+
+.header-content h3 {
+  text-decoration: underline;
+}
+
+.info {
+  display: flex;
+  justify-content: space-between;
+  margin-bottom: 20px;
+}
+
+.info p {
+  margin: 0;
+}
+
+.content {
+  margin-bottom: 20px;
+}
+
+.content p {
+  margin: 0;
+}
+
+table {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+td {
+  padding: 5px;
+  vertical-align: top;
+}
+
+.label {
+  width: 20%;
+  font-weight: bold;
+}
+
+.right-column {
+  font-weight: bold;
+}
+
+.signature-section {
+  margin-top: 20px;
+}
+
+.signature-space {
+  height: 75px;
+}
+
+.bold-text {
+  font-weight: bold;
+  text-decoration: underline;
+}
+
+.note {
+  margin-top: 20px;
+  font-size: 14px;
+}
+
+.note p {
+  margin: 5px 0;
+}
