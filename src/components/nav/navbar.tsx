@@ -205,7 +205,7 @@ export default function Component() {
         {
           name: "Permissions",
           // route: '/payments'
-          route: "/master",
+          route: "/master/acl",
         },
         {
           name: "Integrations",
