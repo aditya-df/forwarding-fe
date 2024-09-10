@@ -153,6 +153,7 @@ export default function PageComponent() {
 
         .body {
           font-family: Arial, sans-serif;
+          font-size: 75%;
         }
         p {
           margin: 0;

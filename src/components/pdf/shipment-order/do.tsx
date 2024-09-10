@@ -467,7 +467,10 @@ export default function PageComponent() {
               <div className="destination-detail">
                 <h4>Loaded in or Part of Container</h4>
                 <p>
-                  {mutatedData?.shipmentContainerDetail?.[0].containerNumber}
+                  {mutatedData.shipmentContainerDetail &&
+                  mutatedData.shipmentContainerDetail?.length > 0
+                    ? mutatedData.shipmentContainerDetail[0].containerNumber
+                    : ""}
                 </p>
               </div>
               <div className="service-type">

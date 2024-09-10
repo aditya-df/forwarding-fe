@@ -283,13 +283,11 @@ export default function PageComponent() {
       `}</style>
       <div className="content-header">
         <div>
-          <div className="shipment-content">
-            <h4>Shipper</h4>
+          <div className="shipment-content line-clamp-5">
             <p>{mutatedData?.bookingConfirmation?.shipper?.name}</p>
             <p>{mutatedData?.bookingConfirmation?.shipperAddress}</p>
           </div>
           <div className="consignee-content">
-            <h4>Consignee</h4>
             <p>{mutatedData?.bookingConfirmation?.consignee?.name}</p>
             <p className="break-words">
               {mutatedData?.bookingConfirmation?.consigneeAddress}
@@ -299,7 +297,7 @@ export default function PageComponent() {
             <h4>Notify Party</h4>
             <p>{mutatedData?.bookingConfirmation?.bookingParty.name}</p>
             <p className="break-words">
-              {mutatedData?.bookingConfirmation?.consigneeAddress}
+              {mutatedData?.bookingConfirmation?.bookingPartyAddress}
             </p>
           </div>
           <div className="vessel-info">
@@ -377,18 +375,18 @@ export default function PageComponent() {
             mutatedData.shipmentDescriptionDetail?.map((item: any) => {
               return (
                 <tr>
-                  <td>{item.markNumber}</td>
-                  <td>{item.typePackage}</td>
+                  <td style={{ width: "15%" }}>{item.markNumber}</td>
+                  <td style={{ width: "15%" }}>{item.typePackage}</td>
                   <td>{item.descriptionGoods}</td>
-                  <td>{item.grossWeight}</td>
-                  <td>{item.measurement}</td>
+                  <td style={{ width: "15%" }}>{item.grossWeight}</td>
+                  <td style={{ width: "15%" }}>{item.measurement}</td>
                 </tr>
               );
             })
           ) : (
             <tr>
               <td
-                colSpan={7}
+                colSpan={5}
                 style={{
                   textAlign: "center",
                 }}
@@ -412,7 +410,10 @@ export default function PageComponent() {
               <div className="destination-detail">
                 <h4>Loaded in or Part of Container</h4>
                 <p>
-                  {mutatedData?.shipmentContainerDetail?.[0].containerNumber}
+                  {mutatedData.shipmentContainerDetail &&
+                  mutatedData.shipmentContainerDetail?.length > 0
+                    ? mutatedData.shipmentContainerDetail[0].containerNumber
+                    : ""}
                 </p>
               </div>
               <div className="service-type">

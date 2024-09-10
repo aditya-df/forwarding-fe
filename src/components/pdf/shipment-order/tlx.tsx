@@ -153,6 +153,7 @@ export default function PageComponent() {
 
         .body {
           font-family: Arial, sans-serif;
+          font-size: 75%;
         }
         body {
           font-family: Arial, sans-serif;
@@ -357,7 +358,10 @@ export default function PageComponent() {
             <tr>
               <td className="label">Cntr / Seal No. </td>
               <td className="value" colSpan={2}>
-                : {mutatedData?.shipmentContainerDetail?.[0].containerNumber}
+                {mutatedData.shipmentContainerDetail &&
+                mutatedData.shipmentContainerDetail?.length > 0
+                  ? mutatedData.shipmentContainerDetail[0].containerNumber
+                  : ""}
               </td>
             </tr>
             <tr>
