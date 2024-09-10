@@ -1154,7 +1154,7 @@ export default function DetailShipmentOrder() {
                         (principle: DataPrinciples, index: number) => {
                           return (
                             <SelectItem key={index} value={principle?.id || ""}>
-                              {principle.name}
+                              {principle?.name || ""}
                             </SelectItem>
                           );
                         }
@@ -1327,7 +1327,8 @@ export default function DetailShipmentOrder() {
                     id="continent_name"
                     className="flex-1"
                     value={
-                      mutatedData?.bookingConfirmation?.marketingUser?.name
+                      mutatedData?.bookingConfirmation?.marketingUser?.name ||
+                      ""
                     }
                     disabled
                   />
@@ -1578,7 +1579,7 @@ export default function DetailShipmentOrder() {
                           <Input
                             id="name"
                             className="flex-1"
-                            value={mutatedData?.receipt?.name}
+                            value={mutatedData?.receipt?.name || ""}
                             disabled
                           />
                         </div>
@@ -1612,7 +1613,7 @@ export default function DetailShipmentOrder() {
                           />
                           <Input
                             className="flex-1"
-                            value={mutatedData?.delivery?.name}
+                            value={mutatedData?.delivery?.name || ""}
                             disabled
                           />
                         </div>
@@ -1916,8 +1917,9 @@ export default function DetailShipmentOrder() {
                                       <Input
                                         disabled
                                         className="flex-1"
-                                        value={shipmentVessel?.city?.name}
+                                        value={shipmentVessel?.city?.name || ""}
                                       />
+                                      -
                                     </div>
                                   </td>
                                   <td className="py-1 border px-2 flex justify-center">
@@ -2315,7 +2317,7 @@ export default function DetailShipmentOrder() {
                         <Input
                           disabled
                           className="flex-1"
-                          value={mutatedData?.payableOBLBy?.name}
+                          value={mutatedData?.payableOBLBy?.name || ""}
                         />
                       </div>
                     </div>
@@ -2414,7 +2416,7 @@ export default function DetailShipmentOrder() {
                         <Input
                           disabled
                           className="flex-1"
-                          value={mutatedData?.payableHBLBy?.name}
+                          value={mutatedData?.payableHBLBy?.name || ""}
                         />
                       </div>
                     </div>
@@ -2651,7 +2653,7 @@ export default function DetailShipmentOrder() {
                   className="flex-1"
                   value={
                     mutatedData?.bookingConfirmation?.bookingConfirmationDetail
-                      ?.carrier?.name
+                      ?.carrier?.name || ""
                   }
                 />
               </div>
@@ -2696,7 +2698,7 @@ export default function DetailShipmentOrder() {
                   className="flex-1"
                   value={
                     mutatedData?.bookingConfirmation?.bookingConfirmationDetail
-                      ?.emkl?.name
+                      ?.emkl?.name || ""
                   }
                 />
               </div>
@@ -2741,7 +2743,7 @@ export default function DetailShipmentOrder() {
                   className="flex-1"
                   value={
                     mutatedData?.bookingConfirmation?.bookingConfirmationDetail
-                      ?.depo?.name
+                      ?.depo?.name || ""
                   }
                 />
               </div>
@@ -2788,7 +2790,7 @@ export default function DetailShipmentOrder() {
                   className="flex-1"
                   value={
                     mutatedData?.bookingConfirmation?.bookingConfirmationDetail
-                      ?.transporter?.name
+                      ?.transporter?.name || ""
                   }
                 />
               </div>
@@ -2969,7 +2971,7 @@ export default function DetailShipmentOrder() {
                         className="flex-1"
                         value={
                           mutatedData?.bookingConfirmation
-                            ?.bookingConfirmationDetail?.agent?.name
+                            ?.bookingConfirmationDetail?.agent?.name || ""
                         }
                       />
                     </div>
@@ -3013,7 +3015,9 @@ export default function DetailShipmentOrder() {
                       <Input
                         disabled
                         className="flex-1"
-                        value={mutatedData?.bookingConfirmation?.shipper?.name}
+                        value={
+                          mutatedData?.bookingConfirmation?.shipper?.name || ""
+                        }
                       />
                     </div>
                   </div>
@@ -3056,7 +3060,8 @@ export default function DetailShipmentOrder() {
                         disabled
                         className="flex-1"
                         value={
-                          mutatedData?.bookingConfirmation?.consignee?.name
+                          mutatedData?.bookingConfirmation?.consignee?.name ||
+                          ""
                         }
                       />
                     </div>
@@ -3116,7 +3121,8 @@ export default function DetailShipmentOrder() {
                         disabled
                         className="flex-1"
                         value={
-                          mutatedData?.bookingConfirmation?.bookingParty?.name
+                          mutatedData?.bookingConfirmation?.bookingParty
+                            ?.name || ""
                         }
                       />
                     </div>
@@ -3371,7 +3377,7 @@ export default function DetailShipmentOrder() {
                             className="flex-1"
                             value={
                               mutatedData?.shipmentInstructionDetail?.shipper
-                                ?.name
+                                ?.name || ""
                             }
                           />
                         </div>
@@ -3431,7 +3437,7 @@ export default function DetailShipmentOrder() {
                             className="flex-1"
                             value={
                               mutatedData?.shipmentInstructionDetail?.consignee
-                                ?.name
+                                ?.name || ""
                             }
                           />
                         </div>
@@ -3489,7 +3495,7 @@ export default function DetailShipmentOrder() {
                             className="flex-1"
                             value={
                               mutatedData?.shipmentInstructionDetail?.party
-                                ?.name
+                                ?.name || ""
                             }
                           />
                         </div>
@@ -3833,7 +3839,7 @@ export default function DetailShipmentOrder() {
                     <Input
                       disabled
                       className="col-span-3"
-                      value={mutatedData?.receipt?.name}
+                      value={mutatedData?.receipt?.name || ""}
                     />
                   </div>
                   <div className="grid grid-cols-4 gap-x-2">
@@ -3872,7 +3878,7 @@ export default function DetailShipmentOrder() {
                     <Input
                       disabled
                       className="col-span-3"
-                      value={mutatedData?.delivery?.name}
+                      value={mutatedData?.delivery?.name || ""}
                     />
                   </div>
                   <div className="grid grid-cols-4 gap-x-2">
@@ -4106,11 +4112,11 @@ export default function DetailShipmentOrder() {
                 />
                 <Input
                   disabled
-                  value={inputShipmentContainerInfo?.city?.name}
+                  value={inputShipmentContainerInfo?.city?.name || ""}
                 />
                 <Input
                   disabled
-                  value={inputShipmentContainerInfo?.city?.country?.name}
+                  value={inputShipmentContainerInfo?.city?.country?.name || ""}
                 />
               </div>
             </td>
