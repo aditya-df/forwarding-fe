@@ -452,7 +452,7 @@ export default function DetailShipmentOrder() {
   };
 
   const [payableOblModal, setPayableOblModal] = useState(false);
-  const setPayableObl = (payable: DataPort) => {
+  const setPayableObl = (payable: DataContact) => {
     if (payable && payable.id !== undefined) {
       setMutatedData({
         ...mutatedData,
@@ -475,7 +475,7 @@ export default function DetailShipmentOrder() {
   };
 
   const [payableHblModal, setPayableHblModal] = useState(false);
-  const setPayableHbl = (shipper: DataPort) => {
+  const setPayableHbl = (shipper: DataContact) => {
     if (shipper && shipper.id !== undefined) {
       setMutatedData({
         ...mutatedData,
@@ -1102,7 +1102,7 @@ export default function DetailShipmentOrder() {
                   <Label htmlFor="booking-confirmation-no">
                     Booking Confirmation No.
                   </Label>
-                  <div className="flex items-center space-x-2 col-span-3">
+                  <div className="flex items-center space-x-0.5 col-span-3">
                     <Input
                       id="booking-confirmation-no"
                       value={mutatedData?.bookingConfirmation?.bookingNumber}
@@ -1159,7 +1159,7 @@ export default function DetailShipmentOrder() {
                     }
                   >
                     {Object.entries(LoadStatus).map(([key, label]) => (
-                      <div key={key} className="flex items-center space-x-2">
+                      <div key={key} className="flex items-center space-x-0.5">
                         <RadioGroupItem value={label} id={key} />
                         <Label htmlFor={key}>{label}</Label>
                       </div>
@@ -1179,7 +1179,7 @@ export default function DetailShipmentOrder() {
                       }
                     >
                       {Object.entries(TypeOfService).map(([key, label]) => (
-                        <div key={key} className="flex items-center space-x-2">
+                        <div key={key} className="flex items-center space-x-0.5">
                           <RadioGroupItem value={label} id={key} />
                           <Label htmlFor={key}>{label}</Label>
                         </div>
@@ -1199,7 +1199,7 @@ export default function DetailShipmentOrder() {
                     }
                   >
                     {Object.entries(ContainerStatus).map(([key, label]) => (
-                      <div key={key} className="flex items-center space-x-2">
+                      <div key={key} className="flex items-center space-x-0.5">
                         <RadioGroupItem value={label} id={key} />
                         <Label htmlFor={key}>{label}</Label>
                       </div>
@@ -1222,7 +1222,7 @@ export default function DetailShipmentOrder() {
                       }
                     >
                       {Object.entries(JobType).map(([key, label]) => (
-                        <div key={key} className="flex items-center space-x-2">
+                        <div key={key} className="flex items-center space-x-0.5">
                           <RadioGroupItem value={label} id={key} />
                           <Label htmlFor={key}>{label}</Label>
                         </div>
@@ -1236,7 +1236,7 @@ export default function DetailShipmentOrder() {
             <div className="grid grid-cols-3 gap-x-4">
               <TitleContainer title="Shipment Status">
                 <div className="flex gap-x-4">
-                  <div className="flex items-center space-x-2">
+                  <div className="flex items-center space-x-0.5">
                     <Checkbox
                       id="freehand"
                       checked={
@@ -1252,7 +1252,7 @@ export default function DetailShipmentOrder() {
                       Freehand
                     </label>
                   </div>
-                  <div className="flex items-center space-x-2">
+                  <div className="flex items-center space-x-0.5">
                     <Checkbox
                       id="nominate"
                       checked={
@@ -1268,7 +1268,7 @@ export default function DetailShipmentOrder() {
                       Nominate
                     </label>
                   </div>
-                  <div className="flex items-center space-x-2">
+                  <div className="flex items-center space-x-0.5">
                     <Checkbox
                       id="corporate"
                       checked={
@@ -1321,7 +1321,7 @@ export default function DetailShipmentOrder() {
                   }
                 >
                   {Object.entries(JobCategory).map(([key, label]) => (
-                    <div key={key} className="flex items-center space-x-2">
+                    <div key={key} className="flex items-center space-x-0.5">
                       <RadioGroupItem value={label} id={key} />
                       <Label htmlFor={key}>{label}</Label>
                     </div>
@@ -1329,312 +1329,6 @@ export default function DetailShipmentOrder() {
                 </RadioGroup>
               </TitleContainer>
             </div>
-
-            {/* <Tabs defaultValue="agent" className='border w-3/4'>
-                            <TabsList>
-                                <TabsTrigger value="agent">Agent</TabsTrigger>
-                                <TabsTrigger value="delivery">Delivery</TabsTrigger>
-                                <TabsTrigger value="transhipment">Transhipment</TabsTrigger>
-                                <TabsTrigger value="shipper">Shipper</TabsTrigger>
-                                <TabsTrigger value="consignee">Consignee</TabsTrigger>
-                                <TabsTrigger value="nparty">N' Party</TabsTrigger>
-                                <TabsTrigger value="bookingParty">Booking Party</TabsTrigger>
-                            </TabsList>
-                            <TabsContent value="agent">
-                                <div className="p-4">
-                                    <div className="grid grid-cols-4 gap-4 items-center mb-4">
-                                        <label htmlFor="name" className="text-sm font-medium">
-                                            Name
-                                        </label>
-                                        <div className="flex col-span-3 items-center gap-x-2">
-                                            <Input id="code" className="w-20" />
-                                            <ModalTable
-                                                title="List Agent"
-                                                trigger={':'}
-                                                open={openAgentModal}
-                                                columnDefs={agentColumn}
-                                                loading={false}
-                                                dataOnly
-                                                onOpenChange={setOpenAgentModal}
-                                                select={find}
-                                                close={close}
-                                            />
-                                            <Input id="name" className="flex-1" />
-                                        </div>
-                                    </div>
-                                    <div className="grid grid-cols-4 gap-4 items-start">
-                                        <label htmlFor="address" className="text-sm font-medium">
-                                            Address
-                                        </label>
-                                        <Textarea
-                                            id="address"
-                                            className="col-span-3 h-24"
-                                        />
-                                    </div>
-                                </div>
-                            </TabsContent>
-                            <TabsContent value="delivery">
-                                <div className="p-4">
-                                    <div className="grid grid-cols-4 gap-4 items-center mb-4">
-                                        <label htmlFor="name" className="text-sm font-medium">
-                                            Name
-                                        </label>
-                                        <div className="flex col-span-3 items-center gap-x-2">
-                                            <Input id="code" className="w-20" />
-                                            <ModalTable
-                                                title="List Delivery"
-                                                trigger={':'}
-                                                open={openAgentModal}
-                                                columnDefs={agentColumn}
-                                                loading={false}
-                                                dataOnly
-                                                onOpenChange={setOpenAgentModal}
-                                                select={find}
-                                                close={close}
-                                            />
-                                            <Input id="name" className="flex-1" />
-                                        </div>
-                                    </div>
-                                    <div className="grid grid-cols-4 gap-4 items-start">
-                                        <label htmlFor="address" className="text-sm font-medium">
-                                            Address
-                                        </label>
-                                        <Textarea
-                                            id="address"
-                                            className="col-span-3 h-24"
-                                        />
-                                    </div>
-                                </div>
-                            </TabsContent>
-                            <TabsContent value="transhipment">
-                                <div className="p-4">
-                                    <div className="grid grid-cols-4 gap-4 items-center mb-4">
-                                        <label htmlFor="name" className="text-sm font-medium">
-                                            Name
-                                        </label>
-                                        <div className="flex col-span-3 items-center gap-x-2">
-                                            <Input id="code" className="w-20" />
-                                            <ModalTable
-                                                title="List Delivery"
-                                                trigger={':'}
-                                                open={openAgentModal}
-                                                columnDefs={agentColumn}
-                                                loading={false}
-                                                dataOnly
-                                                onOpenChange={setOpenAgentModal}
-                                                select={find}
-                                                close={close}
-                                            />
-                                            <Input id="name" className="flex-1" />
-                                        </div>
-                                    </div>
-                                    <div className="grid grid-cols-4 gap-4 items-start">
-                                        <label htmlFor="address" className="text-sm font-medium">
-                                            Address
-                                        </label>
-                                        <Textarea
-                                            id="address"
-                                            className="col-span-3 h-24"
-                                        />
-                                    </div>
-                                </div>
-                            </TabsContent>
-                            <TabsContent value="shipper">
-                                <div className="p-4 space-y-4">
-                                    <div className="grid grid-cols-4 gap-4 items-center">
-                                        <label htmlFor="name" className="text-sm font-medium">
-                                            Name
-                                        </label>
-                                        <div className="flex col-span-3 items-center gap-x-2">
-                                            <Input id="code" className="w-20" />
-                                            <ModalTable
-                                                title="List Shipper"
-                                                trigger={':'}
-                                                open={openAgentModal}
-                                                columnDefs={shipperColumn}
-                                                loading={false}
-                                                dataOnly
-                                                onOpenChange={setOpenAgentModal}
-                                                select={find}
-                                                close={close}
-                                            />
-                                            <Input id="name" className="flex-1" />
-                                        </div>
-                                    </div>
-                                    <div className="grid grid-cols-4 gap-4 items-start">
-                                        <label htmlFor="address" className="text-sm font-medium">
-                                            Address
-                                        </label>
-                                        <Textarea
-                                            id="address"
-                                            className="col-span-3 h-24"
-                                        />
-                                    </div>
-                                    <div className="grid grid-cols-4 gap-4 items-center">
-                                        <label htmlFor="name" className="text-sm font-medium">
-                                            Bill to
-                                        </label>
-                                        <div className="col-span-3">
-                                            <div className="flex items-center gap-x-2">
-                                                <Input id="code" className="w-20" />
-                                                <ModalTable
-                                                    title="List Billto"
-                                                    trigger={':'}
-                                                    open={openAgentModal}
-                                                    columnDefs={shipperColumn}
-                                                    loading={false}
-                                                    dataOnly
-                                                    onOpenChange={setOpenAgentModal}
-                                                    select={find}
-                                                    close={close}
-                                                />
-                                                <Input id="name" className="flex-1" />
-                                            </div>
-                                            <a href="#" className="text-xs">Remove Billto</a>
-                                        </div>
-                                    </div>
-                                    <TitleContainer title="Credit Info - Shipper">
-                                        <div className="p-2 grid grid-cols-2 gap-x-2">
-                                            <div className="grid gap-y-2">
-                                                <div className="grid grid-cols-4 gap-2">
-                                                    <Label htmlFor="booking-confirmation-no">Credit Term: (In Days).</Label>
-                                                    <Input id="booking-confirmation-no" className="bg-gray-200  col-span-3" readOnly />
-                                                </div>
-                                                <div className="grid grid-cols-4 gap-2">
-                                                    <Label htmlFor="booking-confirmation-no">Credit Term: (In IDR)</Label>
-                                                    <Input id="booking-confirmation-no" className="bg-gray-200  col-span-3" readOnly />
-                                                </div>
-                                                <div className="grid grid-cols-4 gap-2">
-                                                    <Label htmlFor="booking-confirmation-no">Credit Term: (In USD)</Label>
-                                                    <Input id="booking-confirmation-no" className="bg-gray-200  col-span-3" readOnly />
-                                                </div>
-                                                <div className="grid grid-cols-4 gap-2">
-                                                    <Label htmlFor="booking-confirmation-no">Approval Credit:</Label>
-                                                    <p className="font-bold">NO</p>
-                                                </div>
-                                            </div>
-                                            <div className="grid gap-y-2">
-                                                <div className="grid grid-cols-4 gap-2">
-                                                    <Label htmlFor="booking-confirmation-no">Outstanding Invoice In IDR:</Label>
-                                                    <Input id="booking-confirmation-no" className="bg-gray-200  col-span-3" readOnly />
-                                                </div>
-                                                <div className="grid grid-cols-4 gap-2">
-                                                    <Label htmlFor="booking-confirmation-no">Outstanding Invoice In USD:</Label>
-                                                    <Input id="booking-confirmation-no" className="bg-gray-200  col-span-3" readOnly />
-                                                </div>
-                                                <div className="grid grid-cols-4 gap-2">
-                                                    <Label htmlFor="booking-confirmation-no">Freight Amount In IDR:</Label>
-                                                    <Input id="booking-confirmation-no" className="bg-gray-200  col-span-3" readOnly />
-                                                </div>
-                                                <div className="grid grid-cols-4 gap-2">
-                                                    <Label htmlFor="booking-confirmation-no">Freight Amount In USD:</Label>
-                                                    <Input id="booking-confirmation-no" className="bg-gray-200  col-span-3" readOnly />
-                                                </div>
-                                            </div>
-                                        </div>
-                                    </TitleContainer>
-                                </div>
-                            </TabsContent>
-                            <TabsContent value="consignee">
-                                <div className="p-4">
-                                    <div className="grid grid-cols-4 gap-4 items-center mb-4">
-                                        <label htmlFor="name" className="text-sm font-medium">
-                                            Name
-                                        </label>
-                                        <div className="flex col-span-3 items-center gap-x-2">
-                                            <Input id="code" className="w-20" />
-                                            <ModalTable
-                                                title="List Consignee"
-                                                trigger={':'}
-                                                open={openAgentModal}
-                                                columnDefs={shipperColumn}
-                                                loading={false}
-                                                dataOnly
-                                                onOpenChange={setOpenAgentModal}
-                                                select={find}
-                                                close={close}
-                                            />
-                                            <Input id="name" className="flex-1" />
-                                        </div>
-                                    </div>
-                                    <div className="grid grid-cols-4 gap-4 items-start">
-                                        <label htmlFor="address" className="text-sm font-medium">
-                                            Address
-                                        </label>
-                                        <Textarea
-                                            id="address"
-                                            className="col-span-3 h-24"
-                                        />
-                                    </div>
-                                </div>
-                            </TabsContent>
-                            <TabsContent value="nparty">
-                                <div className="p-4">
-                                    <div className="grid grid-cols-4 gap-4 items-center mb-4">
-                                        <label htmlFor="name" className="text-sm font-medium">
-                                            Name
-                                        </label>
-                                        <div className="flex col-span-3 items-center gap-x-2">
-                                            <Input id="code" className="w-20" />
-                                            <ModalTable
-                                                title="List Consignee"
-                                                trigger={':'}
-                                                open={openAgentModal}
-                                                columnDefs={shipperColumn}
-                                                loading={false}
-                                                dataOnly
-                                                onOpenChange={setOpenAgentModal}
-                                                select={find}
-                                                close={close}
-                                            />
-                                            <Input id="name" className="flex-1" />
-                                        </div>
-                                    </div>
-                                    <div className="grid grid-cols-4 gap-4 items-start">
-                                        <label htmlFor="address" className="text-sm font-medium">
-                                            Address
-                                        </label>
-                                        <Textarea
-                                            id="address"
-                                            className="col-span-3 h-24"
-                                        />
-                                    </div>
-                                </div>
-                            </TabsContent>
-                            <TabsContent value="bookingParty">
-                                <div className="p-4">
-                                    <div className="grid grid-cols-4 gap-4 items-center mb-4">
-                                        <label htmlFor="name" className="text-sm font-medium">
-                                            Name
-                                        </label>
-                                        <div className="flex col-span-3 items-center gap-x-2">
-                                            <Input id="code" className="w-20" />
-                                            <ModalTable
-                                                title="List Consignee"
-                                                trigger={':'}
-                                                open={openAgentModal}
-                                                columnDefs={shipperColumn}
-                                                loading={false}
-                                                dataOnly
-                                                onOpenChange={setOpenAgentModal}
-                                                select={find}
-                                                close={close}
-                                            />
-                                            <Input id="name" className="flex-1" />
-                                        </div>
-                                    </div>
-                                    <div className="grid grid-cols-4 gap-4 items-start">
-                                        <label htmlFor="address" className="text-sm font-medium">
-                                            Address
-                                        </label>
-                                        <Textarea
-                                            id="address"
-                                            className="col-span-3 h-24"
-                                        />
-                                    </div>
-                                </div>
-                            </TabsContent>
-                        </Tabs> */}
 
             <Tabs defaultValue="vessel" className="border">
               <TabsList>
@@ -1648,43 +1342,6 @@ export default function DetailShipmentOrder() {
                 <div className="p-4">
                   <div className="grid grid-cols-2 gap-x-4">
                     <section className="grid gap-y-2">
-                      <div className="grid grid-cols-4 gap-4 items-center mb-4">
-                        <label htmlFor="name" className="text-sm font-medium">
-                          Place of Receipt
-                        </label>
-                        <div className="flex col-span-3 items-center gap-x-2">
-                          <Input
-                            id="code"
-                            className="w-20"
-                            value={mutatedData?.receipt?.internationalCode}
-                            disabled
-                          />
-                          <ModalTable
-                            title="List City"
-                            trigger={":"}
-                            open={placeOfReceiptModal}
-                            columnDefs={cityColumn}
-                            loading={citiesPagination.loading}
-                            dataOnly
-                            onOpenChange={setPlaceOfReceiptModal}
-                            rowData={citiesData}
-                            setRowSelection={setPlaceOfReceipt}
-                            limit={citiesPagination.limit}
-                            setLimit={citiesPagination.setLimit}
-                            currentPage={citiesPagination.currentPage}
-                            totalData={citiesPagination.totalData}
-                            totalPages={citiesPagination.totalPages}
-                            setPage={citiesPagination.setPage}
-                          />
-                          <Input
-                            id="name"
-                            className="flex-1"
-                            value={mutatedData?.receipt?.name}
-                            disabled
-                          />
-                        </div>
-                      </div>
-
                       <div className="grid grid-cols-4 gap-4 items-center mb-4">
                         <label className="text-sm font-medium">
                           Port of Loading
@@ -1719,6 +1376,43 @@ export default function DetailShipmentOrder() {
                           />
                         </div>
                       </div>
+                      <div className="grid grid-cols-4 gap-4 items-center mb-4">
+                        <label htmlFor="name" className="text-sm font-medium">
+                          Port of Discharge
+                        </label>
+                        <div className="flex col-span-3 items-center gap-x-2">
+                          <Input
+                            id="code"
+                            className="w-20"
+                            value={mutatedData?.portDischarge?.code}
+                            disabled
+                          />
+                          <ModalTable
+                            title="List Port"
+                            trigger={":"}
+                            open={portOfDischargeModal}
+                            columnDefs={portColumn}
+                            rowData={portsData}
+                            loading={portsPagination.loading}
+                            dataOnly
+                            onOpenChange={setPortOfDischargeModal}
+                            setRowSelection={setPortOfDischarge}
+                            limit={portsPagination.limit}
+                            setLimit={portsPagination.setLimit}
+                            currentPage={portsPagination.currentPage}
+                            totalData={portsPagination.totalData}
+                            totalPages={portsPagination.totalPages}
+                            setPage={portsPagination.setPage}
+                          />
+                          <Input
+                            id="name"
+                            className="flex-1"
+                            value={mutatedData?.portDischarge?.portName}
+                            disabled
+                          />
+                        </div>
+                      </div>
+
                       <div className="grid grid-cols-4 gap-4 items-center mb-4">
                         <label htmlFor="name" className="text-sm font-medium">
                           ETD
@@ -1830,6 +1524,42 @@ export default function DetailShipmentOrder() {
 
                     <section className="grid gap-y-2">
                       <div className="grid grid-cols-4 gap-4 items-center mb-4">
+                        <label htmlFor="name" className="text-sm font-medium">
+                          Place of Receipt
+                        </label>
+                        <div className="flex col-span-3 items-center gap-x-2">
+                          <Input
+                            id="code"
+                            className="w-20"
+                            value={mutatedData?.receipt?.internationalCode}
+                            disabled
+                          />
+                          <ModalTable
+                            title="List City"
+                            trigger={":"}
+                            open={placeOfReceiptModal}
+                            columnDefs={cityColumn}
+                            loading={citiesPagination.loading}
+                            dataOnly
+                            onOpenChange={setPlaceOfReceiptModal}
+                            rowData={citiesData}
+                            setRowSelection={setPlaceOfReceipt}
+                            limit={citiesPagination.limit}
+                            setLimit={citiesPagination.setLimit}
+                            currentPage={citiesPagination.currentPage}
+                            totalData={citiesPagination.totalData}
+                            totalPages={citiesPagination.totalPages}
+                            setPage={citiesPagination.setPage}
+                          />
+                          <Input
+                            id="name"
+                            className="flex-1"
+                            value={mutatedData?.receipt?.name}
+                            disabled
+                          />
+                        </div>
+                      </div>
+                      <div className="grid grid-cols-4 gap-4 items-center mb-4">
                         <label className="text-sm font-medium">
                           Place of Delivery
                         </label>
@@ -1864,42 +1594,6 @@ export default function DetailShipmentOrder() {
                         </div>
                       </div>
 
-                      <div className="grid grid-cols-4 gap-4 items-center mb-4">
-                        <label htmlFor="name" className="text-sm font-medium">
-                          Port of Discharge
-                        </label>
-                        <div className="flex col-span-3 items-center gap-x-2">
-                          <Input
-                            id="code"
-                            className="w-20"
-                            value={mutatedData?.portDischarge?.code}
-                            disabled
-                          />
-                          <ModalTable
-                            title="List Port"
-                            trigger={":"}
-                            open={portOfDischargeModal}
-                            columnDefs={portColumn}
-                            rowData={portsData}
-                            loading={portsPagination.loading}
-                            dataOnly
-                            onOpenChange={setPortOfDischargeModal}
-                            setRowSelection={setPortOfDischarge}
-                            limit={portsPagination.limit}
-                            setLimit={portsPagination.setLimit}
-                            currentPage={portsPagination.currentPage}
-                            totalData={portsPagination.totalData}
-                            totalPages={portsPagination.totalPages}
-                            setPage={portsPagination.setPage}
-                          />
-                          <Input
-                            id="name"
-                            className="flex-1"
-                            value={mutatedData?.portDischarge?.portName}
-                            disabled
-                          />
-                        </div>
-                      </div>
                       <div className="grid grid-cols-4 gap-4 items-center mb-4">
                         <label htmlFor="name" className="text-sm font-medium">
                           ETA
@@ -2516,11 +2210,11 @@ export default function DetailShipmentOrder() {
                         })
                       }
                     >
-                      <div className="flex items-center space-x-2">
+                      <div className="flex items-center space-x-0.5">
                         <RadioGroupItem value="Prepaid" id="prepaidObl" />
                         <Label htmlFor="prepaidObl">Prepaid</Label>
                       </div>
-                      <div className="flex items-center space-x-2">
+                      <div className="flex items-center space-x-0.5">
                         <RadioGroupItem value="Collect" id="collectObl" />
                         <Label htmlFor="collectObl">Collect</Label>
                       </div>
@@ -2568,31 +2262,36 @@ export default function DetailShipmentOrder() {
                         <Input
                           disabled
                           className="w-20"
-                          value={mutatedData?.payableOBLBy?.code}
+                          value={mutatedData?.payableOBLBy?.id}
                         />
                         <ModalTable
-                          title="List Port"
+                          title="List Contact"
                           trigger={":"}
                           open={payableOblModal}
-                          columnDefs={portColumn}
+                          columnDefs={contactColumn}
                           loading={false}
                           dataOnly
                           onOpenChange={(open) => {
+                            contactsPagination.getList({
+                              limit: contactsPagination.limit,
+                              page: contactsPagination.page,
+                              searchByContactType: "agent,shipper,consginee",
+                            });
                             setPayableOblModal(open);
                           }}
-                          rowData={portsData}
+                          rowData={contactsData}
                           setRowSelection={setPayableObl}
-                          limit={portsPagination.limit}
-                          setLimit={portsPagination.setLimit}
-                          currentPage={portsPagination.currentPage}
-                          totalData={portsPagination.totalData}
-                          totalPages={portsPagination.totalPages}
-                          setPage={portsPagination.setPage}
+                          limit={contactsPagination.limit}
+                          setLimit={contactsPagination.setLimit}
+                          currentPage={contactsPagination.currentPage}
+                          totalData={contactsPagination.totalData}
+                          totalPages={contactsPagination.totalPages}
+                          setPage={contactsPagination.setPage}
                         />
                         <Input
                           disabled
                           className="flex-1"
-                          value={mutatedData?.payableOBLBy?.portName}
+                          value={mutatedData?.payableOBLBy?.name}
                         />
                       </div>
                     </div>
@@ -2609,11 +2308,11 @@ export default function DetailShipmentOrder() {
                         })
                       }
                     >
-                      <div className="flex items-center space-x-2">
+                      <div className="flex items-center space-x-0.5">
                         <RadioGroupItem value="Prepaid" id="prepaidObl" />
                         <Label htmlFor="prepaidObl">Prepaid</Label>
                       </div>
-                      <div className="flex items-center space-x-2">
+                      <div className="flex items-center space-x-0.5">
                         <RadioGroupItem value="Collect" id="collectObl" />
                         <Label htmlFor="collectObl">Collect</Label>
                       </div>
@@ -2661,31 +2360,37 @@ export default function DetailShipmentOrder() {
                         <Input
                           disabled
                           className="w-20"
-                          value={mutatedData?.payableHBLBy?.code}
+                          value={mutatedData?.payableHBLBy?.id}
                         />
                         <ModalTable
-                          title="List Contact"
+                          title="List Transporter"
                           trigger={":"}
                           open={payableHblModal}
-                          columnDefs={portColumn}
+                          columnDefs={contactColumn}
                           loading={false}
                           dataOnly
                           onOpenChange={(open) => {
+                            contactsPagination.getList({
+                              limit: contactsPagination.limit,
+                              page: contactsPagination.page,
+                              searchByContactType: "trucking",
+                            });
                             setPayableHblModal(open);
                           }}
-                          rowData={portsData}
+                          rowData={contactsData}
                           setRowSelection={setPayableHbl}
-                          limit={portsPagination.limit}
-                          setLimit={portsPagination.setLimit}
-                          currentPage={portsPagination.currentPage}
-                          totalData={portsPagination.totalData}
-                          totalPages={portsPagination.totalPages}
-                          setPage={portsPagination.setPage}
+                          limit={contactsPagination.limit}
+                          setLimit={contactsPagination.setLimit}
+                          currentPage={contactsPagination.currentPage}
+                          totalData={contactsPagination.totalData}
+                          totalPages={contactsPagination.totalPages}
+                          setPage={contactsPagination.setPage}
                         />
+
                         <Input
                           disabled
                           className="flex-1"
-                          value={mutatedData?.payableHBLBy?.portName}
+                          value={mutatedData?.payableHBLBy?.name}
                         />
                       </div>
                     </div>
@@ -3135,7 +2840,7 @@ export default function DetailShipmentOrder() {
                     }
                   >
                     {Object.entries(PrintSetting).map(([key, label]) => (
-                      <div key={key} className="flex items-center space-x-2">
+                      <div key={key} className="flex items-center space-x-0.5">
                         <RadioGroupItem value={label} id={key} />
                         <Label htmlFor={key}>{label}</Label>
                       </div>
@@ -3474,11 +3179,11 @@ export default function DetailShipmentOrder() {
                   })
                 }
               >
-                <div className="flex items-center space-x-2">
+                <div className="flex items-center space-x-0.5">
                   <RadioGroupItem value="Not covered" id="notCovered" />
                   <Label htmlFor="notCovered">Not Covered</Label>
                 </div>
-                <div className="flex items-center space-x-2">
+                <div className="flex items-center space-x-0.5">
                   <RadioGroupItem value="Full coverage" id="covered" />
                   <Label htmlFor="covered">Covered</Label>
                 </div>
@@ -3990,11 +3695,11 @@ export default function DetailShipmentOrder() {
                       })
                     }
                   >
-                    <div className="flex items-center space-x-2">
+                    <div className="flex items-center space-x-0.5">
                       <RadioGroupItem value="Original" id="original" />
                       <Label htmlFor="original">Original</Label>
                     </div>
-                    <div className="flex items-center space-x-2">
+                    <div className="flex items-center space-x-0.5">
                       <RadioGroupItem value="Copy" id="copy" />
                       <Label htmlFor="copy">Copy</Label>
                     </div>
@@ -4011,7 +3716,7 @@ export default function DetailShipmentOrder() {
                       })
                     }
                   >
-                    <div className="flex items-center space-x-2">
+                    <div className="flex items-center space-x-0.5">
                       <RadioGroupItem
                         value="Telex Release"
                         id="originalReleaseStatus"
@@ -4020,7 +3725,7 @@ export default function DetailShipmentOrder() {
                         Telex Release
                       </Label>
                     </div>
-                    <div className="flex items-center space-x-2">
+                    <div className="flex items-center space-x-0.5">
                       <RadioGroupItem
                         value="Seawaybill"
                         id="copyReleaseStatus"

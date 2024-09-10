@@ -585,6 +585,7 @@ function ModalCreate({ open, save, close, data }: modal) {
   };
 
   const marginIDR = useMemo(() => {
+    console.log(mutatedData);
     if (
       mutatedData.bookingConfirmationProfitloss?.incomeCost &&
       mutatedData.bookingConfirmationProfitloss?.incomeCost.length > 0
@@ -1072,12 +1073,12 @@ function ModalCreate({ open, save, close, data }: modal) {
                       open={customerModal}
                       onOpenChange={(open) => {
                         setCustomPagination({
-                          searchByContactType: "Agent,Shipper,Consignee",
+                          searchByContactType: "Agent",
                         });
                         contactsPagination.getList({
                           limit: 10,
                           page: 1,
-                          searchByContactType: "Agent,Shipper,Consignee",
+                          searchByContactType: "Agent",
                         });
                         setCustomerModal(open);
                       }}
@@ -1284,7 +1285,7 @@ function ModalCreate({ open, save, close, data }: modal) {
               <div className="p-2 overflow-y-auto space-y-2">
                 <div className="grid grid-cols-4 gap-4 items-center">
                   <div className="col-span-3 flex flex-wrap gap-x-4 gap-y-3">
-                    <div className="flex items-center space-x-2">
+                    <div className="flex items-center space-x-0.5">
                       <Checkbox
                         id="freehand"
                         checked={mutatedData.shipmentStatus == "Freehand"}
@@ -1309,7 +1310,7 @@ function ModalCreate({ open, save, close, data }: modal) {
                         Freehand
                       </label>
                     </div>
-                    <div className="flex items-center space-x-2">
+                    <div className="flex items-center space-x-0.5">
                       <Checkbox
                         id="nominate"
                         checked={mutatedData.shipmentStatus == "Nominate"}
@@ -1334,7 +1335,7 @@ function ModalCreate({ open, save, close, data }: modal) {
                         Nominate
                       </label>
                     </div>
-                    <div className="flex items-center space-x-2">
+                    <div className="flex items-center space-x-0.5">
                       <Checkbox
                         id="corporate"
                         checked={mutatedData.shipmentStatus == "Corporate"}
@@ -2128,12 +2129,12 @@ function ModalCreate({ open, save, close, data }: modal) {
                           open={carrierModal}
                           onOpenChange={(open) => {
                             setCustomPagination({
-                              searchByContactType: "Carrier",
+                              searchByContactType: "SSLine",
                             });
                             contactsPagination.getList({
                               limit: 10,
                               page: 1,
-                              searchByContactType: "Carrier",
+                              searchByContactType: "SSLine",
                             });
                             setCarrierModal(open);
                           }}
@@ -2180,23 +2181,23 @@ function ModalCreate({ open, save, close, data }: modal) {
                           })
                         }
                       >
-                        <div className="flex items-center space-x-2">
+                        <div className="flex items-center space-x-0.5">
                           <RadioGroupItem value="CY-CY" id="option-one" />
                           <Label htmlFor="option-one">CY-CY</Label>
                         </div>
-                        <div className="flex items-center space-x-2">
+                        <div className="flex items-center space-x-0.5">
                           <RadioGroupItem value="CY-DOOR" id="option-two" />
                           <Label htmlFor="option-two">CY-DOOR</Label>
                         </div>
-                        <div className="flex items-center space-x-2">
+                        <div className="flex items-center space-x-0.5">
                           <RadioGroupItem value="DOOR-CY" id="option-three" />
                           <Label htmlFor="option-three">DOOR-CY</Label>
                         </div>
-                        <div className="flex items-center space-x-2">
+                        <div className="flex items-center space-x-0.5">
                           <RadioGroupItem value="DOOR-DOOR" id="option-four" />
                           <Label htmlFor="option-four">DOOR-DOOR</Label>
                         </div>
-                        <div className="flex items-center space-x-2">
+                        <div className="flex items-center space-x-0.5">
                           <RadioGroupItem value="None" id="option-five" />
                           <Label htmlFor="option-five">None</Label>
                         </div>
@@ -2221,11 +2222,11 @@ function ModalCreate({ open, save, close, data }: modal) {
                           })
                         }
                       >
-                        <div className="flex items-center space-x-2">
+                        <div className="flex items-center space-x-0.5">
                           <RadioGroupItem value="Collect" id="option-one" />
                           <Label htmlFor="option-one">Collect</Label>
                         </div>
-                        <div className="flex items-center space-x-2">
+                        <div className="flex items-center space-x-0.5">
                           <RadioGroupItem value="Prepaid" id="option-two" />
                           <Label htmlFor="option-two">Prepaid</Label>
                         </div>
@@ -2252,15 +2253,15 @@ function ModalCreate({ open, save, close, data }: modal) {
                           })
                         }
                       >
-                        <div className="flex items-center space-x-2">
+                        <div className="flex items-center space-x-0.5">
                           <RadioGroupItem value="FCL" id="option-one" />
                           <Label htmlFor="option-one">FCL</Label>
                         </div>
-                        <div className="flex items-center space-x-2">
+                        <div className="flex items-center space-x-0.5">
                           <RadioGroupItem value="LCL" id="option-two" />
                           <Label htmlFor="option-two">LCL</Label>
                         </div>
-                        <div className="flex items-center space-x-2">
+                        <div className="flex items-center space-x-0.5">
                           <RadioGroupItem value="OTHER" id="option-three" />
                           <Label htmlFor="option-three">OTHER</Label>
                         </div>
@@ -2679,11 +2680,11 @@ function ModalCreate({ open, save, close, data }: modal) {
                           })
                         }
                       >
-                        <div className="flex items-center space-x-2">
+                        <div className="flex items-center space-x-0.5">
                           <RadioGroupItem value={"true"} id="option-one" />
                           <Label htmlFor="option-one">Yes</Label>
                         </div>
-                        <div className="flex items-center space-x-2">
+                        <div className="flex items-center space-x-0.5">
                           <RadioGroupItem value="false" id="option-two" />
                           <Label htmlFor="option-two">No</Label>
                         </div>
@@ -3260,7 +3261,7 @@ function ModalCreate({ open, save, close, data }: modal) {
                                       ([key, label]) => (
                                         <div
                                           key={key}
-                                          className="flex items-center space-x-2"
+                                          className="flex items-center space-x-0.5"
                                         >
                                           <RadioGroupItem
                                             value={key}
@@ -3272,7 +3273,7 @@ function ModalCreate({ open, save, close, data }: modal) {
                                     )}
                                   </RadioGroup>
 
-                                  <div className="flex items-center space-x-2 border p-2">
+                                  <div className="flex items-center space-x-0.5 border p-2">
                                     <Checkbox
                                       id="costToCost"
                                       checked={selectedIncomeCost?.costToCost}
@@ -3975,11 +3976,11 @@ export default function BookingConfirmationPage() {
                       defaultValue="option-one"
                       className="col-span-3 flex gap-x-4 gap-y-3"
                     >
-                      <div className="flex items-center space-x-2">
+                      <div className="flex items-center space-x-0.5">
                         <RadioGroupItem value="option-one" id="option-one" />
                         <Label htmlFor="option-one">Yes</Label>
                       </div>
-                      <div className="flex items-center space-x-2">
+                      <div className="flex items-center space-x-0.5">
                         <RadioGroupItem value="option-two" id="option-two" />
                         <Label htmlFor="option-two">No</Label>
                       </div>

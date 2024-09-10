@@ -24,7 +24,6 @@ export const createSlice: StateCreator<Slice, [], [], Slice> = (set, get) => ({
     );
   },
   getDetail: async (id: string) => {
-    console.log(id);
     return await getData(
       `${process.env.NEXT_PUBLIC_BACKEND_API_URL}/${endpoint}/item-list/${id}`,
       set,
@@ -34,7 +33,7 @@ export const createSlice: StateCreator<Slice, [], [], Slice> = (set, get) => ({
   create: async (obj: Data) => {
     return await postData<any>(
       `${process.env.NEXT_PUBLIC_BACKEND_API_URL}/${endpoint}/create-per-item`,
-      obj,
+      {...obj,},
       set,
       get
     );

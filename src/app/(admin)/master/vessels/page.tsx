@@ -65,8 +65,8 @@ function ModalCreate({ open, save, close, data }: modal) {
                         <Input
                             id="int_code"
                             className="col-span-3"
-                            value={mutatedData.code}
-                            onChange={(e) => setMutatedData({ ...mutatedData, code: e.target.value })}
+                            value={mutatedData.internationalCode}
+                            onChange={(e) => setMutatedData({ ...mutatedData, internationalCode: e.target.value })}
                         />
                     </div>
                     <div className="grid grid-cols-4 gap-4 items-center">

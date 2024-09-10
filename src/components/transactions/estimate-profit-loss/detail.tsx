@@ -1,7 +1,7 @@
 /* eslint-disable react/no-unescaped-entities */
 "use client";
 // import html2pdf from 'html2pdf.js/dist/html2pdf.min.js';
-import { useEffect, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { useParams, useRouter } from "next/navigation";
 import { ColDef } from "ag-grid-community";
 
@@ -51,7 +51,12 @@ import useStoreData from "@/hooks/general/useStoreData";
 import { toast } from "@/components/ui/use-toast";
 import { Toaster } from "@/components/ui/toaster";
 import { NumericFormat } from "react-number-format";
-import { formatCurrencyIDR, formatCurrencyUSD } from "@/lib/utils";
+import {
+  formatCurrencyIDR,
+  formatCurrencyUSD,
+  formatNumber,
+  removeCommas,
+} from "@/lib/utils";
 import ModalConfirmation from "@/components/widget/modal/modalConfirmation";
 
 export default function DetailShipmentOrder() {
@@ -151,9 +156,8 @@ export default function DetailShipmentOrder() {
       headerName: "Amount IDR",
       valueFormatter: (p) => formatCurrencyIDR(p.value),
     },
-    { field: "containerType", headerName: "" },
-    { field: "grossWeight", headerName: "Cost to Cost" },
-    { field: "netWeight", headerName: "Additional" },
+    { field: "costToCost", headerName: "Cost to Cost" },
+    { field: "costTrucking", headerName: "Cost Trucking" },
   ];
 
   const [containerInfoModal, setcontainerInfoModal] = useState(false);
@@ -193,6 +197,14 @@ export default function DetailShipmentOrder() {
     const groupedData: { [key: string]: { groupName: string; items: any[] } } =
       {};
 
+    // Initialize all groups from customGroupNameMapping
+    Object.values(groupNameMapping).forEach((groupName) => {
+      groupedData[groupName] = {
+        groupName: groupName,
+        items: [],
+      };
+    });
+
     data.forEach((item: any) => {
       const key = `${item.customerType}-${item.transactionType}`;
       const groupName = groupNameMapping[key] || key; // Use custom name if available, else fallback to default
@@ -229,9 +241,23 @@ export default function DetailShipmentOrder() {
 
   const selectShipmentOrder = async (data: DataShipmentOrder) => {
     const items = await getIncomeCostItem(
-      data.bookingConfirmation?.bookingConfirmationProfitloss?.id?.toString() ||
+      (id != "new" ? id.toString() : "") ||
+        data.bookingConfirmation?.bookingConfirmationProfitloss?.id?.toString() ||
         ""
     );
+
+    const count = countGroup(items);
+    setMutatedData({
+      ...mutatedData,
+      id: data.bookingConfirmation?.bookingConfirmationProfitloss.id?.toString(),
+      shipmentOrder: data,
+      items,
+      ...count,
+    });
+    setShipmentOrderModal(false);
+  };
+
+  const countGroup = (items: { groupName: string; items: any[] }[]) => {
     const estimateIncShipperIDR =
       items
         .find((x) => x.groupName === "Inc Shipper")
@@ -336,14 +362,27 @@ export default function DetailShipmentOrder() {
         return b.costToCost ? a + parseInt(b.convertedUSD) : a;
       }, 0);
 
-    // ?.items.reduce((a, b) => a + parseInt(b.convertedUSD), 0) || 0;
+    const totalIDR =
+      estimateIncShipperIDR +
+      estimateIncAgentIDR -
+      estimateCostSSLineIDR -
+      estimateCostEMKLIDR -
+      estimateCostShipperIDR -
+      estimateCostAgentIDR -
+      estimateCostDepoIDR;
 
-    setMutatedData({
-      ...mutatedData,
-      id: data.bookingConfirmation?.bookingConfirmationProfitloss.id?.toString(),
-      shipmentOrder: data,
-      items,
+    const totalUSD =
+      estimateIncShipperUSD +
+      estimateIncAgentUSD -
+      estimateCostSSLineUSD -
+      estimateCostEMKLUSD -
+      estimateCostShipperUSD -
+      estimateCostAgentUSD -
+      estimateCostDepoUSD;
 
+    const grandTotal = totalIDR + totalUSD;
+
+    return {
       estimateIncShipperIDR,
       estimateIncShipperUSD,
       estimateIncAgentIDR,
@@ -379,29 +418,15 @@ export default function DetailShipmentOrder() {
       totalIncomeIDR: estimateIncShipperIDR + estimateIncAgentIDR,
       totalIncomeUSD: estimateIncShipperUSD + estimateIncAgentUSD,
 
-      totalIDR:
-        estimateIncShipperIDR +
-        estimateIncAgentIDR -
-        estimateCostSSLineIDR -
-        estimateCostEMKLIDR -
-        estimateCostShipperIDR -
-        estimateCostAgentIDR -
-        estimateCostDepoIDR,
-      totalUSD:
-        estimateIncShipperUSD +
-        estimateIncAgentUSD -
-        estimateCostSSLineUSD -
-        estimateCostEMKLUSD -
-        estimateCostShipperUSD -
-        estimateCostAgentUSD -
-        estimateCostDepoUSD,
+      totalIDR,
+      totalUSD,
+      grandTotal,
 
       totalIncomeCTCIDR,
       totalIncomeCTCUSD,
       totalCostCTCIDR,
       totalCostCTCUSD,
-    });
-    setShipmentOrderModal(false);
+    };
   };
 
   const [invalidBLModal, setinvalidBLModal] = useState(false);
@@ -412,11 +437,27 @@ export default function DetailShipmentOrder() {
   };
 
   const handleSaveModal = async () => {
-    await storeEPL.update(mutatedData);
+    let title;
+    if (typeof id === "string" && id != "new") {
+      await storeEPL.update({
+        ...mutatedData,
+        id,
+        marginRatioProfit: (profit / margin) * 100,
+        marginRatioCost: (profit / cost) * 100,
+      });
+      title = "Updated Successfully";
+    } else {
+      await storeEPL.create({
+        ...mutatedData,
+        marginRatioProfit: (profit / margin) * 100,
+        marginRatioCost: (profit / cost) * 100,
+      });
+      title = "Created Successfully";
+    }
 
     if (!error) {
       toast({
-        title: "Updated Successfully",
+        title,
         description: "Your shipment order has been updated.",
       });
       close();
@@ -433,6 +474,8 @@ export default function DetailShipmentOrder() {
     if (selectedEPL && selectedEPL.shipmentOrder) {
       setMutatedData({
         ...selectedEPL,
+        sellingRate: parseInt(selectedEPL.sellingRate?.toString() || "0"),
+        buyingRate: parseInt(selectedEPL.buyingRate?.toString() || "0"),
       });
       selectShipmentOrder(selectedEPL.shipmentOrder);
     }
@@ -486,30 +529,45 @@ export default function DetailShipmentOrder() {
 
     if (obj.kursType === "USD") {
       obj.convertedUSD = obj.totalAmount;
+      obj.convertedIDR = 0;
     } else {
+      obj.convertedUSD = 0;
       obj.convertedIDR = obj.totalAmount;
     }
 
-    if (obj.id) {
-      await incomeCostStore.update(obj);
-    } else {
-      await incomeCostStore.create(obj);
-    }
+    const items = mutatedData.items.map((item: any) => {
+      if (item.groupName === inputIncomeCostItem.tabName) {
+        const items = item.items.map((existingItem: any) =>
+          existingItem.id === obj.id ? obj : existingItem
+        );
 
-    if (!errorIncomeCost && mutatedData.shipmentOrder) {
-      toast({
-        title: "Created Successfully",
-        description: "Created Income Cost Item.",
-      });
-      setInputIncomeCostItem({
-        ...IncomeCostItem.getInstance(),
-        customerType: inputIncomeCostItem.customerType,
-        transactionType: inputIncomeCostItem.transactionType,
-        tabName: inputIncomeCostItem.tabName,
-      });
-      setcontainerInfoModal(false);
-      selectShipmentOrder(mutatedData.shipmentOrder);
-    }
+        if (
+          !obj.id ||
+          !item.items.some((existingItem: any) => existingItem.id === obj.id)
+        ) {
+          items.push(obj);
+        }
+
+        return {
+          ...item,
+          items,
+        };
+      }
+      return item;
+    });
+    const count = countGroup(items);
+    setMutatedData({
+      ...mutatedData,
+      items,
+      ...count,
+    });
+    setInputIncomeCostItem({
+      ...IncomeCostItem.getInstance(),
+      customerType: inputIncomeCostItem.customerType,
+      transactionType: inputIncomeCostItem.transactionType,
+      tabName: inputIncomeCostItem.tabName,
+    });
+    setcontainerInfoModal(false);
   };
 
   const getRowDataItem = (groupName: string) => {
@@ -525,7 +583,24 @@ export default function DetailShipmentOrder() {
   };
   const handleDelete = async () => {
     if (inputIncomeCostItem?.id && mutatedData.shipmentOrder) {
-      await incomeCostStore.delete(inputIncomeCostItem.id);
+      const items = mutatedData.items.map((item: any) => {
+        if (item.groupName === inputIncomeCostItem.tabName) {
+          const items = item.items.filter(
+            (existingItem: any) => existingItem.id !== inputIncomeCostItem.id
+          );
+          return {
+            ...item,
+            items,
+          };
+        }
+        return item;
+      });
+      const count = countGroup(items);
+      setMutatedData({
+        ...mutatedData,
+        items,
+        ...count,
+      });
       setInputIncomeCostItem({
         ...IncomeCostItem.getInstance(),
         customerType: inputIncomeCostItem.customerType,
@@ -533,9 +608,32 @@ export default function DetailShipmentOrder() {
         tabName: inputIncomeCostItem.tabName,
       });
       closeModal();
-      selectShipmentOrder(mutatedData.shipmentOrder);
     }
   };
+
+  const margin = useMemo(() => {
+    return (
+      mutatedData.totalIncomeIDR / mutatedData.kursRate +
+        mutatedData.totalIncomeUSD || 0
+    );
+  }, [
+    mutatedData.totalIncomeIDR,
+    mutatedData.kursRate,
+    mutatedData.totalIncomeUSD,
+  ]);
+  const cost = useMemo(() => {
+    return (
+      mutatedData.totalCostIDR / mutatedData.kursRate +
+        mutatedData.totalCostUSD || 0
+    );
+  }, [
+    mutatedData.totalCostIDR,
+    mutatedData.kursRate,
+    mutatedData.totalCostUSD,
+  ]);
+  const profit = useMemo(() => {
+    return margin - cost;
+  }, [margin, cost]);
 
   return (
     <div className="p-4">
@@ -707,6 +805,94 @@ export default function DetailShipmentOrder() {
             </div>
           </div>
 
+          <div className="grid grid-cols-3 gap-4">
+            <div className="border rounded">
+              <h1 className="py-1 text-center bg-blue-50 text-blue-500 font-semibold">
+                Selling - Buying Rate (USD)
+              </h1>
+              <div className="p-2 space-y-2">
+                <div className="grid grid-cols-4 gap-x-2">
+                  <Label
+                    htmlFor="initial-company"
+                    className="text-right whitespace-nowrap"
+                  >
+                    Buying Rate<span className="text-red-500">*</span>
+                  </Label>
+                  <NumericFormat
+                    value={mutatedData.buyingRate}
+                    customInput={Input}
+                    className="w-64"
+                    thousandSeparator
+                    onValueChange={(values: any, sourceInfo) => {
+                      let kursRate = mutatedData.kursRate;
+                      if (mutatedData.sellingRate) {
+                        kursRate = (values.value + mutatedData.sellingRate) / 2;
+                      }
+
+                      setMutatedData({
+                        ...mutatedData,
+                        buyingRate: values.value,
+                        kursRate,
+                      });
+                    }}
+                  />
+                </div>
+                <div className="grid grid-cols-4 gap-x-2">
+                  <Label
+                    htmlFor="initial-company"
+                    className="text-right whitespace-nowrap"
+                  >
+                    Selling Rate<span className="text-red-500">*</span>
+                  </Label>
+                  <NumericFormat
+                    value={mutatedData.sellingRate}
+                    customInput={Input}
+                    className="w-64"
+                    thousandSeparator
+                    onValueChange={(values: any, sourceInfo) => {
+                      let kursRate = mutatedData.kursRate;
+                      if (mutatedData.buyingRate) {
+                        kursRate = (values.value + mutatedData.buyingRate) / 2;
+                      }
+
+                      setMutatedData({
+                        ...mutatedData,
+                        sellingRate: values.value,
+                        kursRate,
+                      });
+                    }}
+                  />
+                </div>
+              </div>
+            </div>
+            <div className="border rounded">
+              <h1 className="py-1 text-center bg-blue-50 text-blue-500 font-semibold">
+                Ratio Profit / Income
+              </h1>
+              <div className="p-2 overflow-y-auto space-y-2">
+                <NumericFormat
+                  customInput={Input}
+                  value={(profit / margin) * 100 || 0}
+                  decimalScale={2}
+                  disabled
+                />
+              </div>
+            </div>
+            <div className="border rounded">
+              <h1 className="py-1 text-center bg-blue-50 text-blue-500 font-semibold">
+                Ratio Profit / Cost
+              </h1>
+              <div className="p-2 overflow-y-auto space-y-2">
+                <NumericFormat
+                  customInput={Input}
+                  value={(profit / cost) * 100 || 0}
+                  decimalScale={2}
+                  disabled
+                />
+              </div>
+            </div>
+          </div>
+
           <Tabs defaultValue="incShipper" className="border">
             <TabsList>
               <TabsTrigger
@@ -801,9 +987,13 @@ export default function DetailShipmentOrder() {
                   loading={false}
                   dataOnly
                   rowData={getRowDataItem("Inc Shipper")}
-                  setRowSelection={(value) =>
-                    setInputIncomeCostItem({ ...inputIncomeCostItem, ...value })
-                  }
+                  setRowSelection={(value) => {
+                    setInputIncomeCostItem({
+                      ...inputIncomeCostItem,
+                      ...value,
+                      tabName: "Inc Shipper",
+                    });
+                  }}
                 />
 
                 <div className="flex justify-between">
@@ -847,7 +1037,11 @@ export default function DetailShipmentOrder() {
                   dataOnly
                   rowData={getRowDataItem("Inc Agent")}
                   setRowSelection={(value) =>
-                    setInputIncomeCostItem({ ...inputIncomeCostItem, ...value })
+                    setInputIncomeCostItem({
+                      ...inputIncomeCostItem,
+                      ...value,
+                      tabName: "Inc Agent",
+                    })
                   }
                 />
 
@@ -892,7 +1086,11 @@ export default function DetailShipmentOrder() {
                   dataOnly
                   rowData={getRowDataItem("Cost SSLine")}
                   setRowSelection={(value) =>
-                    setInputIncomeCostItem({ ...inputIncomeCostItem, ...value })
+                    setInputIncomeCostItem({
+                      ...inputIncomeCostItem,
+                      ...value,
+                      tabName: "Cost SSLine",
+                    })
                   }
                 />
 
@@ -936,9 +1134,14 @@ export default function DetailShipmentOrder() {
                   loading={false}
                   dataOnly
                   rowData={getRowDataItem("Cost EMKL")}
-                  setRowSelection={(value) =>
-                    setInputIncomeCostItem({ ...inputIncomeCostItem, ...value })
-                  }
+                  setRowSelection={(value) => {
+                    console.log({ ...inputIncomeCostItem, ...value });
+                    setInputIncomeCostItem({
+                      ...inputIncomeCostItem,
+                      ...value,
+                      tabName: "Cost EMKL",
+                    });
+                  }}
                 />
 
                 <div className="flex justify-between">
@@ -982,7 +1185,11 @@ export default function DetailShipmentOrder() {
                   dataOnly
                   rowData={getRowDataItem("Cost Discount")}
                   setRowSelection={(value) =>
-                    setInputIncomeCostItem({ ...inputIncomeCostItem, ...value })
+                    setInputIncomeCostItem({
+                      ...inputIncomeCostItem,
+                      ...value,
+                      tabName: "Cost Discount",
+                    })
                   }
                 />
 
@@ -1027,7 +1234,11 @@ export default function DetailShipmentOrder() {
                   dataOnly
                   rowData={getRowDataItem("Cost Agent")}
                   setRowSelection={(value) =>
-                    setInputIncomeCostItem({ ...inputIncomeCostItem, ...value })
+                    setInputIncomeCostItem({
+                      ...inputIncomeCostItem,
+                      ...value,
+                      tabName: "Cost Agent",
+                    })
                   }
                 />
 
@@ -1072,7 +1283,11 @@ export default function DetailShipmentOrder() {
                   dataOnly
                   rowData={getRowDataItem("Cost Depo")}
                   setRowSelection={(value) =>
-                    setInputIncomeCostItem({ ...inputIncomeCostItem, ...value })
+                    setInputIncomeCostItem({
+                      ...inputIncomeCostItem,
+                      ...value,
+                      tabName: "Cost Depo",
+                    })
                   }
                 />
 
@@ -1341,6 +1556,20 @@ export default function DetailShipmentOrder() {
                   />
                 </td>
               </tr>
+              <tr>
+                <td colSpan={7}></td>
+                <td className="text-right pr-2">Grand Total</td>
+                <td>
+                  <NumericFormat
+                    value={mutatedData?.grandTotal}
+                    customInput={Input}
+                    thousandSeparator
+                    disabled
+                    prefix={"Rp "}
+                    className="col-span-3"
+                  />
+                </td>
+              </tr>
             </table>
           </TitleContainer>
         </div>
@@ -1354,18 +1583,6 @@ export default function DetailShipmentOrder() {
         save={() => {
           saveIncomeCostItem();
         }}
-        customButton={
-          <>
-            <Button variant={"ghost"} size={"sm"} className="hover:bg-gray-200">
-              <MagnifyingGlassIcon className="mr-2 h-4 w-4" />
-              Margin Rate
-            </Button>
-            <Button variant={"ghost"} size={"sm"} className="hover:bg-gray-200">
-              <MagnifyingGlassIcon className="mr-2 h-4 w-4" />
-              SOC Rate
-            </Button>
-          </>
-        }
       >
         <table>
           <tr>
@@ -1449,29 +1666,29 @@ export default function DetailShipmentOrder() {
                     })
                   }
                 >
-                  <div className="flex items-center space-x-2">
+                  <div className="flex items-center space-x-0.5">
                     <RadioGroupItem value={"20"} id="20" />
                     <Label htmlFor="20">20</Label>
                   </div>
-                  <div className="flex items-center space-x-2">
+                  <div className="flex items-center space-x-0.5">
                     <RadioGroupItem value={"40"} id="40" />
                     <Label htmlFor="40">40</Label>
                   </div>
-                  <div className="flex items-center space-x-2">
+                  <div className="flex items-center space-x-0.5">
                     <RadioGroupItem value={"45"} id="45" />
                     <Label htmlFor="45">45</Label>
                   </div>
-                  <div className="flex items-center space-x-2">
+                  <div className="flex items-center space-x-0.5">
                     <RadioGroupItem value={"M3"} id="M3" />
                     <Label htmlFor="M3">M3</Label>
                   </div>
-                  <div className="flex items-center space-x-2">
+                  <div className="flex items-center space-x-0.5">
                     <RadioGroupItem value={"All"} id="All" />
                     <Label htmlFor="All">All</Label>
                   </div>
                 </RadioGroup>
 
-                <div className="flex items-center space-x-2">
+                <div className="flex items-center space-x-0.5">
                   <Checkbox id="freehand" disabled />
                   <label
                     htmlFor="freehand"
@@ -1521,18 +1738,26 @@ export default function DetailShipmentOrder() {
                     })
                   }
                 >
-                  <div className="flex items-center space-x-2">
+                  <div className="flex items-center space-x-0.5">
                     <RadioGroupItem value={"USD"} id="USD" />
                     <Label htmlFor="USD">USD</Label>
                   </div>
-                  <div className="flex items-center space-x-2">
+                  <div className="flex items-center space-x-0.5">
                     <RadioGroupItem value={"IDR"} id="IDR" />
                     <Label htmlFor="IDR">IDR</Label>
                   </div>
                 </RadioGroup>
 
-                <div className="flex items-center space-x-2">
-                  <Checkbox id="freehand" />
+                <div className="flex items-center space-x-0.5">
+                  <Checkbox
+                    checked={inputIncomeCostItem.costTrucking}
+                    onCheckedChange={(checked: boolean) => {
+                      setInputIncomeCostItem({
+                        ...inputIncomeCostItem,
+                        costTrucking: checked,
+                      });
+                    }}
+                  />
                   <label
                     htmlFor="freehand"
                     className="text-xs font-medium leading-none peer-disabled:cursor-not-allowed peer-disabled:opacity-70"
@@ -1540,7 +1765,7 @@ export default function DetailShipmentOrder() {
                     Additional
                   </label>
                 </div>
-                <div className="flex items-center space-x-2">
+                <div className="flex items-center space-x-0.5">
                   <Checkbox id="freehand" />
                   <label
                     htmlFor="freehand"
@@ -1549,7 +1774,7 @@ export default function DetailShipmentOrder() {
                     Cost Trucking
                   </label>
                 </div>
-                <div className="flex items-center space-x-2">
+                <div className="flex items-center space-x-0.5">
                   <Checkbox
                     checked={inputIncomeCostItem.costToCost}
                     onCheckedChange={(checked: boolean) => {

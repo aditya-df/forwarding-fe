@@ -32,7 +32,36 @@ export const createSlice: StateCreator<Slice, [], [], Slice> = (set, get) => ({
     );
   },
   create: async (obj: Data) => {
-    const body = { bookingConfirmationId: obj.id };
+    const body = {
+      ...obj,
+      shipmentOrderId: obj.shipmentOrder?.id,
+      incomeCost: obj.items
+        .flatMap((item: any) => item.items)
+        .map((item: any) => {
+          const {
+            account,
+            customer,
+            totalTax,
+            isIncludeVAT10,
+            isIncludeVAT11,
+            isIncludeVAT1,
+            isIncludeVAT,
+            fakturNumber,
+            fakturDate,
+            isDeleted,
+            createdAt,
+            updatedAt,
+            ...data
+          } = item;
+          return {
+            ...data,
+            accountId: account?.id,
+            customerId: customer?.id,
+          };
+        }),
+    };
+    delete body.id;
+    delete body.items;
     return await postData<any>(
       `${process.env.NEXT_PUBLIC_BACKEND_API_URL}/${endpoint}`,
       body,
@@ -41,7 +70,36 @@ export const createSlice: StateCreator<Slice, [], [], Slice> = (set, get) => ({
     );
   },
   update: async (obj: Data) => {
-    const body = { ...obj, id: parseInt(obj.id?.toString() || "0") };
+    const body = {
+      ...obj,
+      id: parseInt(obj.id?.toString() || ""),
+      shipmentOrderId: obj.shipmentOrder?.id,
+      incomeCost: obj.items
+        .flatMap((item: any) => item.items)
+        .map((item: any) => {
+          const {
+            account,
+            customer,
+            totalTax,
+            isIncludeVAT10,
+            isIncludeVAT11,
+            isIncludeVAT1,
+            isIncludeVAT,
+            fakturNumber,
+            fakturDate,
+            isDeleted,
+            createdAt,
+            updatedAt,
+            ...data
+          } = item;
+          return {
+            ...data,
+            accountId: account?.id,
+            customerId: customer?.id,
+          };
+        }),
+    };
+    delete body.items;
     return await putData<any>(
       `${process.env.NEXT_PUBLIC_BACKEND_API_URL}/${endpoint}/${body.id}`,
       body,

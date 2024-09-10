@@ -5,24 +5,25 @@ import { Data as DataAccount } from "../../master/accounts/model";
 
 export class Data extends BaseData {
   shipmentOrder?: DataShipmentOrder;
-  kursRate?: number;
+  kursRate!: number;
   marginRatioProfit?: number;
   marginRatioCost?: number;
   totalIDR?: number;
   totalUSD?: number;
-  buyingRate?: number;
-  sellingRate?: number;
+  grandTotal?: number;
+  buyingRate?: number | string;
+  sellingRate?: number | string;
 
   totalIncomeCTCIDR!: number;
   totalIncomeCTCUSD!: number;
   totalCostCTCIDR!: number;
   totalCostCTCUSD!: number;
 
-  totalIncomeIDR?: number;
-  totalIncomeUSD?: number;
+  totalIncomeIDR!: number;
+  totalIncomeUSD!: number;
 
-  totalCostIDR?: number;
-  totalCostUSD?: number;
+  totalCostIDR!: number;
+  totalCostUSD!: number;
 
   estimateShipperIDR!: number;
   estimateShipperUSD!: number;
@@ -79,6 +80,7 @@ export class IncomeCostItem {
   convertedUSD?: number | undefined;
   convertedIDR?: number | undefined;
   costToCost?: boolean;
+  costTrucking?: boolean;
 
   private constructor(
     eplId: number | undefined,

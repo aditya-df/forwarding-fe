@@ -284,14 +284,14 @@ export class Data extends BaseData {
   freightOBLCollectId?: string;
   freightOBLCollect?: DataPort;
   payableOBLById?: number;
-  payableOBLBy?: DataPort;
+  payableOBLBy?: DataContact;
 
   freightStatusHBL?: string;
   // perlu dibenerin
   freightHBLCollectId?: string;
   freightHBLCollect?: DataPort;
   payableHBLById?: number;
-  payableHBLBy?: DataPort;
+  payableHBLBy?: DataContact;
   currency?: string;
   handlingInformation?: string;
 

@@ -54,6 +54,7 @@ export enum CustomerType {
   SHIPPER = "Shipper",
   CONSIGNEE = "Consignee",
   EMKL = "EMKL",
+  SSLINE = "SSLine",
   DISCOUNT = "Discount",
   DEPO = "Depo",
 }
