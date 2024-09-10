@@ -362,7 +362,10 @@ export default function PageComponent() {
             <tr>
               <td className="label">Shipper</td>
               <td className="value">
-                : {mutatedData?.bookingConfirmation?.shipper?.name}
+                :{" "}
+                {mutatedData?.bookingConfirmation?.shipper
+                  ? mutatedData?.bookingConfirmation?.shipper?.name
+                  : ""}
               </td>
               <td className="label">etd</td>
               <td className="value">
@@ -375,7 +378,9 @@ export default function PageComponent() {
             </tr>
             <tr>
               <td className="label">Consignee</td>
-              <td className="value">: {mutatedData?.consignee?.name}</td>
+              <td className="value">
+                : {mutatedData?.consignee ? mutatedData?.consignee?.name : ""}
+              </td>
               <td className="label">etd </td>
               <td className="value">
                 :{" "}

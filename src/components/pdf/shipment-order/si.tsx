@@ -339,16 +339,28 @@ export default function PageComponent() {
           </tr>
           <tr>
             <td>
-              {mutatedData?.portLoading?.city?.name},{" "}
-              {mutatedData?.portLoading?.city?.country?.name}
+              {mutatedData?.portLoading?.city
+                ? mutatedData?.portLoading?.city?.name
+                : ""}
+              ,{" "}
+              {mutatedData?.portLoading?.city?.country
+                ? mutatedData?.portLoading?.city?.country?.name
+                : ""}
             </td>
             <td>
-              {mutatedData?.portDischarge?.city?.name},{" "}
-              {mutatedData?.portDischarge?.city?.country?.name}
+              {mutatedData?.portDischarge?.city
+                ? mutatedData?.portDischarge?.city?.name
+                : ""}
+              ,{" "}
+              {mutatedData?.portDischarge?.city?.country
+                ? mutatedData?.portDischarge?.city?.country?.name
+                : ""}
             </td>
             <td>
-              {mutatedData?.delivery?.name},{" "}
-              {mutatedData?.delivery?.country?.name}
+              {mutatedData?.delivery ? mutatedData?.delivery?.name : ""},{" "}
+              {mutatedData?.delivery?.country
+                ? mutatedData?.delivery?.country?.name
+                : ""}
             </td>
           </tr>
           <tr>

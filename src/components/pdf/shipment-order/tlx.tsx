@@ -300,13 +300,19 @@ export default function PageComponent() {
             <tr>
               <td className="label">Shipper</td>
               <td className="value" colSpan={3}>
-                : {mutatedData?.bookingConfirmation?.shipper?.name}
+                :{" "}
+                {mutatedData?.bookingConfirmation?.shipper
+                  ? mutatedData?.bookingConfirmation?.shipper?.name
+                  : ""}
               </td>
             </tr>
             <tr>
               <td className="label">Consignee</td>
               <td className="value" colSpan={3}>
-                : {mutatedData?.bookingConfirmation?.consignee?.name}
+                :{" "}
+                {mutatedData?.bookingConfirmation?.consignee
+                  ? mutatedData?.bookingConfirmation?.consignee?.name
+                  : ""}
               </td>
             </tr>
             <tr>
@@ -338,8 +344,10 @@ export default function PageComponent() {
             <tr>
               <td className="label">Destination</td>
               <td className="value">
-                : {mutatedData?.delivery?.name},{" "}
-                {mutatedData.delivery?.country?.name}
+                : {mutatedData?.delivery ? mutatedData?.delivery?.name : ""},{" "}
+                {mutatedData.delivery?.country
+                  ? mutatedData.delivery?.country?.name
+                  : ""}
               </td>
               <td className="right-column"></td>
             </tr>
@@ -367,7 +375,10 @@ export default function PageComponent() {
             <tr>
               <td className="label">Notify Party</td>
               <td className="value">
-                : {mutatedData?.bookingConfirmation?.bookingParty?.name}
+                :{" "}
+                {mutatedData?.bookingConfirmation?.bookingParty
+                  ? mutatedData?.bookingConfirmation?.bookingParty?.name
+                  : ""}
               </td>
               <td className="right-column"></td>
             </tr>

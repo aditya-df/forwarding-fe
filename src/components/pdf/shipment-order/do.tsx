@@ -297,12 +297,20 @@ export default function PageComponent() {
         <div>
           <div className="shipment-content">
             <h4>Shipper</h4>
-            <p>{mutatedData?.bookingConfirmation?.shipper?.name}</p>
+            <p>
+              {mutatedData?.bookingConfirmation?.shipper
+                ? mutatedData?.bookingConfirmation?.shipper?.name
+                : ""}
+            </p>
             <p>{mutatedData?.bookingConfirmation?.shipperAddress}</p>
           </div>
           <div className="consignee-content">
             <h4>Consignee</h4>
-            <p>{mutatedData?.bookingConfirmation?.consignee?.name}</p>
+            <p>
+              {mutatedData?.bookingConfirmation?.consignee
+                ? mutatedData?.bookingConfirmation?.consignee?.name
+                : ""}
+            </p>
             <p className="break-words">
               {mutatedData?.bookingConfirmation?.consigneeAddress}
             </p>
@@ -320,15 +328,25 @@ export default function PageComponent() {
               <div>
                 <h4>Port of Loading</h4>
                 <p>
-                  {mutatedData?.portLoading?.city?.name},{" "}
-                  {mutatedData?.portLoading?.city?.country?.name}
+                  {mutatedData?.portLoading?.city
+                    ? mutatedData?.portLoading?.city?.name
+                    : ""}
+                  ,{" "}
+                  {mutatedData?.portLoading?.city?.country
+                    ? mutatedData?.portLoading?.city?.country?.name
+                    : ""}
                 </p>
               </div>
               <div>
                 <h4>Port of Discharge</h4>
                 <p>
-                  {mutatedData?.portDischarge?.city?.name},{" "}
-                  {mutatedData?.portDischarge?.city?.country?.name}
+                  {mutatedData?.portDischarge?.city
+                    ? mutatedData?.portDischarge?.city?.name
+                    : ""}
+                  ,{" "}
+                  {mutatedData?.portDischarge?.city?.country
+                    ? mutatedData?.portDischarge?.city?.country?.name
+                    : ""}
                 </p>
               </div>
             </div>
@@ -376,15 +394,22 @@ export default function PageComponent() {
           <div>
             <h4>Place of Receipt</h4>
             <p>
-              {mutatedData?.portDischarge?.city?.name},{" "}
-              {mutatedData?.portDischarge?.city?.country?.name}
+              {mutatedData?.portDischarge?.city
+                ? mutatedData?.portDischarge?.city?.name
+                : ""}
+              ,{" "}
+              {mutatedData?.portDischarge?.city?.country
+                ? mutatedData?.portDischarge?.city?.country?.name
+                : ""}
             </p>
           </div>
           <div>
             <h4>Place of Receipt</h4>
             <p>
-              {mutatedData?.delivery?.name},{" "}
-              {mutatedData?.delivery?.country?.name}
+              {mutatedData?.delivery ? mutatedData?.delivery?.name : ""},{" "}
+              {mutatedData?.delivery?.country
+                ? mutatedData?.delivery?.country?.name
+                : ""}
             </p>
           </div>
           <div>
@@ -495,10 +520,11 @@ export default function PageComponent() {
             <div className="delivery-agent">
               <h4>Delivery Agent</h4>
               <p>
-                {
-                  mutatedData?.bookingConfirmation?.bookingConfirmationDetail
-                    ?.agent?.name
-                }
+                {mutatedData?.bookingConfirmation?.bookingConfirmationDetail
+                  ?.agent
+                  ? mutatedData?.bookingConfirmation?.bookingConfirmationDetail
+                      ?.agent?.name
+                  : ""}
               </p>
               <p>
                 {
