@@ -873,9 +873,7 @@ export default function DetailShipmentOrder() {
                     Print BL
                   </Button>
                   <Button
-                    onClick={() =>
-                      generatePDF1("si-print")
-                    }
+                    onClick={() => generatePDF1("si-print")}
                     variant={"ghost"}
                     size={"sm"}
                     className="hover:bg-gray-200"
@@ -884,9 +882,7 @@ export default function DetailShipmentOrder() {
                     Print SI
                   </Button>
                   <Button
-                    onClick={() =>
-                      generatePDF1("sa-print")
-                    }
+                    onClick={() => generatePDF1("sa-print")}
                     variant={"ghost"}
                     size={"sm"}
                     className="hover:bg-gray-200"
@@ -904,9 +900,7 @@ export default function DetailShipmentOrder() {
                     Print DO
                   </Button>
                   <Button
-                    onClick={() =>
-                      generatePDF1("tlx-print")
-                    }
+                    onClick={() => generatePDF1("tlx-print")}
                     variant={"ghost"}
                     size={"sm"}
                     className="hover:bg-gray-200"
@@ -2064,7 +2058,7 @@ export default function DetailShipmentOrder() {
                         <Input
                           id="containerNo"
                           className="w-20 bg-white"
-                          value={inputShipmentContainer.containerNumber}
+                          value={inputShipmentContainer?.containerNumber}
                           onChange={(e) =>
                             setInputShipmentContainer({
                               ...inputShipmentContainer,
