@@ -104,153 +104,152 @@ export default function PageComponent() {
   }, [selectedShipmentOrder]);
   return (
     <div id="tlx-print" className="customStyle body">
-      <style>{`
-      p {
-  margin: 0;
-  padding: 0;
-  line-height: 1;
-}
+      <style jsx>{`
+        p {
+          margin: 0;
+          padding: 0;
+          line-height: 1;
+        }
 
-h1,
-h2,
-h3,
-h4,
-h5,
-h6 {
-  margin-top: 0;
-  margin-bottom: 0.5em;
-  font-weight: bold;
-  line-height: 1.2;
-}
+        h1,
+        h2,
+        h3,
+        h4,
+        h5,
+        h6 {
+          margin-top: 0;
+          margin-bottom: 0.5em;
+          font-weight: bold;
+          line-height: 1.2;
+        }
 
-h1 {
-  font-size: 2.1em;
-}
+        h1 {
+          font-size: 2.1em;
+        }
 
-h2 {
-  font-size: 1.7em;
-}
+        h2 {
+          font-size: 1.7em;
+        }
 
-h3 {
-  font-size: 1.5em;
-}
+        h3 {
+          font-size: 1.5em;
+        }
 
-h4 {
-  font-size: 1.3em;
-}
+        h4 {
+          font-size: 1.3em;
+        }
 
-h5 {
-  font-size: 1.1em;
-}
+        h5 {
+          font-size: 1.1em;
+        }
 
-h6 {
-  font-size: 1em;
-}
+        h6 {
+          font-size: 1em;
+        }
 
-.customStyle {
-  all: unset; /* Unsets most styles */
-}
+        .customStyle {
+          all: unset; /* Unsets most styles */
+        }
 
-.body {
-  font-family: Arial, sans-serif;
-}
-body {
-  font-family: Arial, sans-serif;
-}
+        .body {
+          font-family: Arial, sans-serif;
+        }
+        body {
+          font-family: Arial, sans-serif;
+        }
 
-.container {
-  margin: 10px;
-  padding: 30px;
-}
+        .container {
+          margin: 10px;
+          padding: 30px;
+        }
 
-.header {
-  padding: 20px;
-  text-align: center;
-}
+        .header {
+          padding: 20px;
+          text-align: center;
+        }
 
-.logo {
-  max-width: 100px;
-  margin-bottom: 10px;
-}
+        .logo {
+          max-width: 100px;
+          margin-bottom: 10px;
+        }
 
-.address {
-  margin: 0;
-  padding: 0;
-}
+        .address {
+          margin: 0;
+          padding: 0;
+        }
 
-.divider {
-  border-top: 2px solid black;
-  margin: 10px 0;
-}
+        .divider {
+          border-top: 2px solid black;
+          margin: 10px 0;
+        }
 
-.header-content {
-  text-align: center;
-  margin-bottom: 20px;
-}
+        .header-content {
+          text-align: center;
+          margin-bottom: 20px;
+        }
 
-.header-content h3 {
-  text-decoration: underline;
-}
+        .header-content h3 {
+          text-decoration: underline;
+        }
 
-.info {
-  display: flex;
-  justify-content: space-between;
-  margin-bottom: 20px;
-}
+        .info {
+          display: flex;
+          justify-content: space-between;
+          margin-bottom: 20px;
+        }
 
-.info p {
-  margin: 0;
-}
+        .info p {
+          margin: 0;
+        }
 
-.content {
-  margin-bottom: 20px;
-}
+        .content {
+          margin-bottom: 20px;
+        }
 
-.content p {
-  margin: 0;
-}
+        .content p {
+          margin: 0;
+        }
 
-table {
-  width: 100%;
-  border-collapse: collapse;
-}
+        table {
+          width: 100%;
+          border-collapse: collapse;
+        }
 
-td {
-  padding: 5px;
-  vertical-align: top;
-}
+        td {
+          padding: 5px;
+          vertical-align: top;
+        }
 
-.label {
-  width: 20%;
-  font-weight: bold;
-}
+        .label {
+          width: 20%;
+          font-weight: bold;
+        }
 
-.right-column {
-  font-weight: bold;
-}
+        .right-column {
+          font-weight: bold;
+        }
 
-.signature-section {
-  margin-top: 20px;
-}
+        .signature-section {
+          margin-top: 20px;
+        }
 
-.signature-space {
-  height: 75px;
-}
+        .signature-space {
+          height: 75px;
+        }
 
-.bold-text {
-  font-weight: bold;
-  text-decoration: underline;
-}
+        .bold-text {
+          font-weight: bold;
+          text-decoration: underline;
+        }
 
-.note {
-  margin-top: 20px;
-  font-size: 14px;
-}
+        .note {
+          margin-top: 20px;
+          font-size: 14px;
+        }
 
-.note p {
-  margin: 5px 0;
-}
-
+        .note p {
+          margin: 5px 0;
+        }
       `}</style>
       <div className="container">
         <div className="header">

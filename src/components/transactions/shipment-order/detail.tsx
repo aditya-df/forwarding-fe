@@ -95,10 +95,10 @@ import { toast } from "@/components/ui/use-toast";
 import { Toaster } from "@/components/ui/toaster";
 
 import BL from "@/components/pdf/shipment-order/bl";
-// import SI from "@/components/pdf/shipment-order/si";
-// import DO from "@/components/pdf/shipment-order/do";
-// import SA from "@/components/pdf/shipment-order/sa";
-// import TLX from "@/components/pdf/shipment-order/tlx";
+import SI from "@/components/pdf/shipment-order/si";
+import DO from "@/components/pdf/shipment-order/do";
+import SA from "@/components/pdf/shipment-order/sa";
+import TLX from "@/components/pdf/shipment-order/tlx";
 
 export default function DetailShipmentOrder() {
   const params = useParams();
@@ -4189,10 +4189,10 @@ export default function DetailShipmentOrder() {
       /> */}
       <div className="hidden print:block">
         <BL />
-        {/* <SI />
+        <SI />
         <SA />
         <DO />
-        <TLX /> */}
+        <TLX />
       </div>
     </div>
   );
