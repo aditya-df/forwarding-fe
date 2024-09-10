@@ -317,7 +317,7 @@ export default function PageComponent() {
                 To :{" "}
                 {
                   mutatedData?.bookingConfirmation?.bookingConfirmationDetail
-                    ?.agent.name
+                    ?.agent?.name
                 }
               </p>
               <p>Attn :</p>
