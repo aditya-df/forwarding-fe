@@ -555,7 +555,7 @@ export default function DetailShipmentOrder() {
     if (shipper) {
       setInputShipmentContainerInfo({
         ...inputShipmentContainerInfo,
-        containerNumber: shipper.containerNumber,
+        containerNumber: shipper?.containerNumber,
         sealNumber: shipper.sealNumber,
         size: shipper.containerSize?.toString(),
         quantity: shipper.numberOfPieces,
