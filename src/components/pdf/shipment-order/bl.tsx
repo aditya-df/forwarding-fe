@@ -1,7 +1,7 @@
 "use client";
 import { useParams } from "next/navigation";
-import "./style.css";
-import "./blStyle.css";
+// import "./style.css";
+// import "./blStyle.css";
 
 import { useStore as useStoreShipmentOrder } from "@/stores/transactions/shipment-order/useStore";
 import {
@@ -92,7 +92,7 @@ export default function PageComponent() {
   const feederVessel = useMemo(() => {
     return mutatedData?.shipmentVesselDetail?.find(
       (item: any) => item.vesselType === "Feeder"
-    )?.vessel.vesselName;
+    );
   }, [selectedShipmentOrder]);
   const connectingVessel = useMemo(() => {
     return mutatedData?.shipmentVesselDetail?.find(
@@ -105,7 +105,182 @@ export default function PageComponent() {
     )?.vessel.vesselName;
   }, [selectedShipmentOrder]);
   return (
-    <div className="customStyle body">
+    <div id="bl-print" className="customStyle body">
+      <style jsx>{`
+        p {
+          margin: 0;
+          padding: 0;
+          line-height: 1;
+        }
+
+        h1,
+        h2,
+        h3,
+        h4,
+        h5,
+        h6 {
+          margin-top: 0;
+          margin-bottom: 0.5em;
+          font-weight: bold;
+          line-height: 1.2;
+        }
+
+        h1 {
+          font-size: 2.1em;
+        }
+
+        h2 {
+          font-size: 1.7em;
+        }
+
+        h3 {
+          font-size: 1.5em;
+        }
+
+        h4 {
+          font-size: 1.3em;
+        }
+
+        h5 {
+          font-size: 1.1em;
+        }
+
+        h6 {
+          font-size: 1em;
+        }
+
+        .customStyle {
+          all: unset; /* Unsets most styles */
+        }
+
+        .body {
+          font-family: Arial, sans-serif;
+          font-size: 75%;
+        }
+
+        body {
+          font-family: Arial, sans-serif;
+          font-size: 12px;
+          margin: 20px;
+        }
+        h1,
+        h2,
+        h3,
+        h4,
+        h5,
+        h6,
+        p {
+          margin: 0;
+        }
+        .content-header {
+          width: 100%;
+          display: grid;
+          grid-template-columns: 1fr 1fr;
+          grid-gap: 10px;
+        }
+        .shipment-content,
+        .consignee-content,
+        .nparty-content,
+        .vessel-info,
+        .source-info {
+          margin-bottom: 10px;
+        }
+        .shipment-content h4,
+        .consignee-content h4,
+        .nparty-content h4,
+        .vessel-info h4,
+        .source-info h4,
+        .content-primary h4 {
+          margin-bottom: 8px;
+          margin-top: 8px;
+        }
+        .bl-information {
+          display: flex;
+          justify-content: end;
+        }
+        .bl-information table {
+          width: 100%;
+        }
+        .bl-title {
+          margin-top: 15px;
+          text-align: center;
+        }
+        .source-detail {
+          display: grid;
+          grid-template-columns: 1fr 1fr;
+          grid-gap: 10px;
+        }
+        .container-info {
+          display: grid;
+          grid-template-columns: 1fr 1fr 1fr;
+          grid-gap: 10px;
+        }
+        .content-primary {
+          margin-top: 10px;
+        }
+        .port-information {
+          display: grid;
+          grid-template-columns: 1fr 1fr 1fr;
+        }
+        .table-description {
+          margin-top: 10px;
+
+          width: 100%;
+        }
+        .container-info-title {
+        }
+        .container-info-body {
+          grid-column: span 2;
+        }
+        .footer {
+          display: grid;
+          grid-template-columns: 1fr 1fr;
+        }
+        .footer-left-panel {
+        }
+        .destination-info {
+          display: grid;
+          grid-template-columns: 1fr 1fr;
+        }
+        .destination-detail {
+        }
+        .service-type {
+          margin-left: 10px;
+        }
+        .freight-info {
+          grid-column: span 1;
+        }
+        .freight-detail {
+          grid-template-columns: 1fr 1fr;
+          display: grid;
+        }
+        .freight-amount {
+        }
+        .freight-payable {
+          margin-left: 10px;
+        }
+        .delivery-agent {
+          grid-column: span 1;
+        }
+        .footer-right-panel {
+          display: flex;
+          flex-direction: column;
+        }
+        .shipped-info {
+          padding-left: 10px;
+          padding-top: 10px;
+        }
+        .message {
+          padding-left: 10px;
+          padding-top: 10px;
+
+          flex-grow: 1;
+        }
+        .issue-info {
+          padding-left: 10px;
+          padding-bottom: 13px;
+        }
+      `}</style>
       <div className="content-header">
         <div>
           <div className="shipment-content">
@@ -123,10 +298,15 @@ export default function PageComponent() {
           <div className="nparty-content">
             <h4>Notify Party</h4>
             <p>{mutatedData?.bookingConfirmation?.bookingParty.name}</p>
+            <p className="break-words">
+              {mutatedData?.bookingConfirmation?.consigneeAddress}
+            </p>
           </div>
           <div className="vessel-info">
             <h4>Ocean Vessel/Voy.No</h4>
-            <p>{feederVessel}</p>
+            <p>
+              {feederVessel?.vessel.vesselName}/{feederVessel?.voyage}
+            </p>
           </div>
           <div className="source-info">
             <div className="source-detail">
@@ -138,10 +318,10 @@ export default function PageComponent() {
                 </p>
               </div>
               <div>
-                <h4>Port of Discharge</h4>
+                <h4>Place of Receipt</h4>
                 <p>
-                  {mutatedData?.portDischarge?.city?.name},{" "}
-                  {mutatedData?.portDischarge?.city?.country?.name}
+                  {mutatedData?.receipt?.name},{" "}
+                  {mutatedData?.receipt?.country?.name}
                 </p>
               </div>
             </div>
@@ -149,7 +329,7 @@ export default function PageComponent() {
         </div>
         <div>
           <div className="bl-information">
-            <table border={1} cellSpacing={0} cellPadding={5}>
+            <table cellSpacing={0} cellPadding={5}>
               <tr>
                 <td style={{ width: "150px" }}>Bill of Lading</td>
                 <td>{mutatedData?.blNumber}</td>
@@ -160,101 +340,53 @@ export default function PageComponent() {
               </tr>
             </table>
           </div>
-          <div className="bl-title">
-            <h1>Bill of Lading</h1>
-            <p>
-              RECEIVED by the carier from the shipper in apparent good oders and
-              condition unless otherwise indicated herein ,the goods or the
-              container(s) or package(s) said to contain the cargo herein
-              mentioned, to be carried subject to all the terms and conditions
-              provides for on the face and back of this Bill of Lading by the
-              vessel named herein or any subsitute at Carrier's option and/or
-              other means of transport, from the place or receipt or the port of
-              loading to the port of dischange or the place of delivery shown
-              herein and there to be delivered unto order or assigns If required
-              by carrier this Bill of Lading duly endorsed must be surrendered
-              in exchange for the goods or delivery order. In accepting this
-              Bill of Lading , the Merchant agrees to be bound by all the
-              stipulations exceptions,terms and conditions on the face and back
-              hereof whether, typed,stamped or printed as fully as it signed by
-              merchant , any local custom or privilege to the contrary not with
-              standing the carriage of the goods are superseded by this Bill of
-              Lading.
-            </p>
-          </div>
+          <div className="bl-title"></div>
         </div>
       </div>
       <div className="content-primary">
         <div className="port-information">
           <div>
-            <h4>Place of Receipt</h4>
+            <h4>Port of Discharge</h4>
             <p>
               {mutatedData?.portDischarge?.city?.name},{" "}
               {mutatedData?.portDischarge?.city?.country?.name}
             </p>
           </div>
           <div>
-            <h4>Place of Receipt</h4>
+            <h4>Place of Delivery</h4>
             <p>
               {mutatedData?.delivery?.name},{" "}
               {mutatedData?.delivery?.country?.name}
             </p>
           </div>
           <div>
-            <h4></h4>
+            <h4 style={{ color: "white" }}>-</h4>
             <p>{mutatedData?.printSetting}</p>
           </div>
         </div>
-        <table
-          border={1}
-          cellPadding={5}
-          cellSpacing={0}
-          className="table-description"
-        >
+        <table cellPadding={5} cellSpacing={0} className="table-description">
           <tr>
-            <th style={{ borderRight: "1px solid black" }}>Marks and Number</th>
-            <th style={{ borderRight: "1px solid black" }}>
-              Number and Type of Package
-            </th>
-            <th style={{ borderRight: "1px solid black" }}>
-              Description of Goods
-            </th>
-            <th style={{ borderRight: "1px solid black" }}>Gross Weight KGS</th>
+            <th>Marks and Number</th>
+            <th>Number and Type of Package</th>
+            <th>Description of Goods</th>
+            <th>Gross Weight KGS</th>
             <th>Measurement M3</th>
           </tr>
           {mutatedData.shipmentDescriptionDetail &&
           mutatedData.shipmentDescriptionDetail?.length > 0 ? (
             mutatedData.shipmentDescriptionDetail?.map((item: any) => {
               return (
-                <tr
-                  style={{
-                    borderTop: "1px solid black",
-                    borderBottom: "1px solid black",
-                  }}
-                >
-                  <td style={{ borderRight: "1px solid black" }}>
-                    {item.markNumber}
-                  </td>
-                  <td style={{ borderRight: "1px solid black" }}>
-                    {item.typePackage}
-                  </td>
-                  <td style={{ borderRight: "1px solid black" }}>
-                    {item.descriptionGoods}
-                  </td>
-                  <td style={{ borderRight: "1px solid black" }}>
-                    {item.grossWeight}
-                  </td>
+                <tr>
+                  <td>{item.markNumber}</td>
+                  <td>{item.typePackage}</td>
+                  <td>{item.descriptionGoods}</td>
+                  <td>{item.grossWeight}</td>
                   <td>{item.measurement}</td>
                 </tr>
               );
             })
           ) : (
-            <tr
-              style={{
-                borderTop: "1px solid black",
-                borderBottom: "1px solid black",
-              }}
-            >
+            <tr>
               <td
                 colSpan={7}
                 style={{

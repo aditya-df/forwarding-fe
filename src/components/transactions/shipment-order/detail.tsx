@@ -1,5 +1,6 @@
 /* eslint-disable react/no-unescaped-entities */
 "use client";
+import html2pdf from "html2pdf.js";
 import { useEffect, useMemo, useState } from "react";
 import { useParams, useRouter } from "next/navigation";
 import { format } from "date-fns";
@@ -92,6 +93,12 @@ import useStoreData from "@/hooks/general/useStoreData";
 import { NumericFormat } from "react-number-format";
 import { toast } from "@/components/ui/use-toast";
 import { Toaster } from "@/components/ui/toaster";
+
+import BL from "@/components/pdf/shipment-order/bl";
+// import SI from "@/components/pdf/shipment-order/si";
+// import DO from "@/components/pdf/shipment-order/do";
+// import SA from "@/components/pdf/shipment-order/sa";
+// import TLX from "@/components/pdf/shipment-order/tlx";
 
 export default function DetailShipmentOrder() {
   const params = useParams();
@@ -803,6 +810,22 @@ export default function DetailShipmentOrder() {
     }
   }, [error]);
 
+  const generatePDF1 = async (id: string) => {
+    const element = document.getElementById(id);
+    if (!element) return;
+
+    html2pdf()
+      .from(element)
+      .set({
+        margin: 0.2,
+        filename: id.split("-")[0] + ".pdf",
+        html2canvas: { scale: 2 },
+        jsPDF: { unit: "in", format: "a4", orientation: "portrait" },
+      })
+      .toPdf()
+      .save();
+  };
+
   async function generatePDF(url: string) {
     try {
       const response = await fetch(
@@ -839,7 +862,8 @@ export default function DetailShipmentOrder() {
                 <>
                   <Button
                     onClick={() =>
-                      generatePDF(appUrl + "/pdf/shipment-order/" + id + "/bl")
+                      // generatePDF(appUrl + "/pdf/shipment-order/" + id + "/bl")
+                      generatePDF1("bl-print")
                     }
                     variant={"ghost"}
                     size={"sm"}
@@ -850,7 +874,7 @@ export default function DetailShipmentOrder() {
                   </Button>
                   <Button
                     onClick={() =>
-                      generatePDF(appUrl + "/pdf/shipment-order/" + id + "/si")
+                      generatePDF1("si-print")
                     }
                     variant={"ghost"}
                     size={"sm"}
@@ -861,7 +885,7 @@ export default function DetailShipmentOrder() {
                   </Button>
                   <Button
                     onClick={() =>
-                      generatePDF(appUrl + "/pdf/shipment-order/" + id + "/sa")
+                      generatePDF1("sa-print")
                     }
                     variant={"ghost"}
                     size={"sm"}
@@ -881,7 +905,7 @@ export default function DetailShipmentOrder() {
                   </Button>
                   <Button
                     onClick={() =>
-                      generatePDF(appUrl + "/pdf/shipment-order/" + id + "/tlx")
+                      generatePDF1("tlx-print")
                     }
                     variant={"ghost"}
                     size={"sm"}
@@ -1179,7 +1203,10 @@ export default function DetailShipmentOrder() {
                       }
                     >
                       {Object.entries(TypeOfService).map(([key, label]) => (
-                        <div key={key} className="flex items-center space-x-0.5">
+                        <div
+                          key={key}
+                          className="flex items-center space-x-0.5"
+                        >
                           <RadioGroupItem value={label} id={key} />
                           <Label htmlFor={key}>{label}</Label>
                         </div>
@@ -1222,7 +1249,10 @@ export default function DetailShipmentOrder() {
                       }
                     >
                       {Object.entries(JobType).map(([key, label]) => (
-                        <div key={key} className="flex items-center space-x-0.5">
+                        <div
+                          key={key}
+                          className="flex items-center space-x-0.5"
+                        >
                           <RadioGroupItem value={label} id={key} />
                           <Label htmlFor={key}>{label}</Label>
                         </div>
@@ -4153,6 +4183,17 @@ export default function DetailShipmentOrder() {
       </Modal>
 
       <Toaster />
+      {/* <BLPdf
+        mutatedData={mutatedData}
+        selectedShipmentOrder={selectedShipmentOrder}
+      /> */}
+      <div className="hidden print:block">
+        <BL />
+        {/* <SI />
+        <SA />
+        <DO />
+        <TLX /> */}
+      </div>
     </div>
   );
 }

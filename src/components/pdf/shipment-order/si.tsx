@@ -1,7 +1,5 @@
 "use client";
 import { useParams } from "next/navigation";
-import "./style.css";
-import "./siStyle.css";
 
 import { useStore as useStoreShipmentOrder } from "@/stores/transactions/shipment-order/useStore";
 import {
@@ -105,7 +103,175 @@ export default function PageComponent() {
     )?.vessel.vesselName;
   }, [selectedShipmentOrder]);
   return (
-    <div className="customStyle body">
+    <div id="si-print" className="customStyle body">
+      <style>{`
+      p {
+  margin: 0;
+  padding: 0;
+  line-height: 1;
+}
+
+h1,
+h2,
+h3,
+h4,
+h5,
+h6 {
+  margin-top: 0;
+  margin-bottom: 0.5em;
+  font-weight: bold;
+  line-height: 1.2;
+}
+
+h1 {
+  font-size: 2.1em;
+}
+
+h2 {
+  font-size: 1.7em;
+}
+
+h3 {
+  font-size: 1.5em;
+}
+
+h4 {
+  font-size: 1.3em;
+}
+
+h5 {
+  font-size: 1.1em;
+}
+
+h6 {
+  font-size: 1em;
+}
+
+.customStyle {
+  all: unset; /* Unsets most styles */
+}
+
+.body {
+  font-family: Arial, sans-serif;
+}
+body {
+  font-family: Arial, sans-serif;
+  margin: 0;
+  padding: 0;
+  background-color: #fff;
+}
+
+.container {
+  margin: 10px;
+  padding: 20px;
+}
+
+.header {
+  display: flex;
+  justify-content: space-between;
+}
+
+.company-info {
+  width: 65%;
+}
+
+.company-info h3 {
+  margin-bottom: 10px;
+  font-size: 1.2em;
+}
+
+.company-info p {
+  margin: 5px 0;
+}
+
+.logo-content {
+  width: 30%;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+}
+
+.logo {
+  width: 100%;
+  text-align: center;
+}
+
+.logo img {
+  width: 150px;
+  height: 100px;
+  background-color: #ddd;
+}
+
+.content {
+  margin-top: 20px;
+  text-align: left;
+  width: 100%;
+}
+
+.logo-content .section {
+  text-align: center;
+}
+
+.content p {
+  margin: 5px 0;
+}
+
+.content p strong {
+  font-size: 1.2em;
+}
+
+.divider {
+  border-bottom: 1px solid #000;
+  margin: 10px 0;
+}
+
+table {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+table,
+th,
+td {
+  border: 1px solid #000;
+}
+
+th,
+td {
+  padding: 8px;
+  text-align: left;
+}
+
+th {
+  font-weight: bold;
+}
+
+.section-title {
+  font-weight: bold;
+  text-align: center;
+  padding: 10px 0;
+}
+
+.special-instruction {
+  margin-bottom: 20px;
+}
+
+.footer {
+  text-align: right;
+  margin-top: 20px;
+}
+
+.signature-space {
+  height: 50px;
+  /* Adjust as needed for signature space */
+}
+
+.person-name {
+  text-decoration: underline;
+}
+
+      `}</style>
       <div className="container">
         <div className="header">
           <div className="company-info">
