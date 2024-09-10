@@ -31,6 +31,8 @@ export class TableComponentProps extends SubHeaderProps {
     limit?: number = 10;
     setLimit?: (limit: number) => void;
 
+    frameworkComponents?: { [key: string]: React.ComponentType<any> };
+
     currentPage?: number;
     totalPages?: number;
     totalData?: number;
@@ -54,6 +56,8 @@ const TableComponent: React.FC<TableComponentProps> = (props) => {
         setPage,
 
         rightSection,
+
+        frameworkComponents,
 
         ...subHeaderProps
     } = props;
@@ -84,11 +88,6 @@ const TableComponent: React.FC<TableComponentProps> = (props) => {
     };
 
     const onFilterChanged = useCallback((e: FilterChangedEvent) => {
-        // console.log("onFilterChanged", e);
-        // console.log(
-        //     "gridRef.current!.api.getFilterModel() =>",
-        //     e.api.getFilterModel(),
-        // );
         const filter = {
             [e.columns[0].getColId()]: e.api.getFilterModel()[e.columns[0].getColId()].filter,
         }
@@ -129,6 +128,7 @@ const TableComponent: React.FC<TableComponentProps> = (props) => {
                     onSelectionChanged={onSelectionChanged}
                     onFilterChanged={onFilterChanged}
                     suppressPaginationPanel
+                    components={frameworkComponents}
                 />
             </div>
 
