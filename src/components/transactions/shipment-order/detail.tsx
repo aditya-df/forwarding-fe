@@ -817,10 +817,10 @@ export default function DetailShipmentOrder() {
     html2pdf()
       .from(element)
       .set({
-        margin: 0.2,
+        margin: 0.5,
         filename: id.split("-")[0] + ".pdf",
         html2canvas: { scale: 2 },
-        jsPDF: { unit: "in", format: "a4", orientation: "portrait" },
+        jsPDF: { unit: "in", format: "legal", orientation: "portrait" },
       })
       .toPdf()
       .save();
