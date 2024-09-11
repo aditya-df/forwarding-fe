@@ -24,6 +24,13 @@ export const useTable = () => {
   const closeModal = () => {
     setModalType("");
   };
+  const addNewPR = () => {
+    openDetailPage();
+  };
+
+  const openDetailPage = async (id?: any) => {
+    router.push(`/transactions/payment-request/${id ?? "new"}`);
+  };
 
   const find = () => {
     setModalType("find");
@@ -91,6 +98,9 @@ export const useTable = () => {
     loading,
     reload,
     find,
+
+    addNewPR,
+    openDetailPage,
 
     selectedData,
     setSelectedData,

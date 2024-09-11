@@ -585,7 +585,6 @@ function ModalCreate({ open, save, close, data }: modal) {
   };
 
   const marginIDR = useMemo(() => {
-    console.log(mutatedData);
     if (
       mutatedData.bookingConfirmationProfitloss?.incomeCost &&
       mutatedData.bookingConfirmationProfitloss?.incomeCost.length > 0
@@ -1073,12 +1072,12 @@ function ModalCreate({ open, save, close, data }: modal) {
                       open={customerModal}
                       onOpenChange={(open) => {
                         setCustomPagination({
-                          searchByContactType: "Agent",
+                          searchByContactType: "Agent,Shipper,Consignee",
                         });
                         contactsPagination.getList({
                           limit: 10,
                           page: 1,
-                          searchByContactType: "Agent",
+                          searchByContactType: "Agent,Shipper,Consignee",
                         });
                         setCustomerModal(open);
                       }}
@@ -2821,18 +2820,20 @@ function ModalCreate({ open, save, close, data }: modal) {
                         Gross Weight (KG){" "}
                         <span className="text-red-500">*</span>
                       </Label>
-                      <Input
+                      <NumericFormat
                         id="grossWeight"
-                        className="col-span-3"
                         value={
                           mutatedData.bookingConfirmationCargo?.grossWeight
                         }
-                        onChange={(e) => {
+                        customInput={Input}
+                        className="col-span-3"
+                        thousandSeparator
+                        onValueChange={(values: any, sourceInfo) => {
                           setMutatedData({
                             ...mutatedData,
                             bookingConfirmationCargo: {
                               ...mutatedData.bookingConfirmationCargo,
-                              grossWeight: parseInt(e.target.value),
+                              grossWeight: parseInt(values.value),
                             },
                           });
                         }}
@@ -2843,16 +2844,19 @@ function ModalCreate({ open, save, close, data }: modal) {
                       <Label htmlFor="volume" className="text-right">
                         Volume (CBM) <span className="text-red-500">*</span>
                       </Label>
-                      <Input
+
+                      <NumericFormat
                         id="volume"
-                        className="col-span-3"
                         value={mutatedData.bookingConfirmationCargo?.volume}
-                        onChange={(e) => {
+                        customInput={Input}
+                        className="col-span-3"
+                        thousandSeparator
+                        onValueChange={(values: any, sourceInfo) => {
                           setMutatedData({
                             ...mutatedData,
                             bookingConfirmationCargo: {
                               ...mutatedData.bookingConfirmationCargo,
-                              volume: parseInt(e.target.value),
+                              volume: parseInt(values.value),
                             },
                           });
                         }}
@@ -3294,14 +3298,10 @@ function ModalCreate({ open, save, close, data }: modal) {
 
                                   <div className="col-span-4 border rounded">
                                     <div className="p-2 overflow-y-auto space-y-2">
-                                      <Label
-                                        htmlFor="initial-company"
-                                        className="text-right"
-                                      >
+                                      <Label className="text-right">
                                         Original USD
                                       </Label>
                                       <Input
-                                        id="int-name"
                                         className="col-span-3"
                                         disabled
                                         defaultValue={
@@ -3316,16 +3316,19 @@ function ModalCreate({ open, save, close, data }: modal) {
                                   </div>
                                   <div className="col-span-4 border rounded">
                                     <div className="p-2 overflow-y-auto space-y-2">
-                                      <Label
-                                        htmlFor="initial-company"
-                                        className="text-right"
-                                      >
+                                      <Label className="text-right">
                                         Original Rate
                                       </Label>
                                       <Input
-                                        id="int-name"
                                         className="col-span-3"
                                         disabled
+                                        defaultValue={
+                                          formatCurrencyIDR(
+                                            parseFloat(
+                                              mutatedData.bookingConfirmationProfitloss?.kursRate?.toString()
+                                            )
+                                          ) || 0
+                                        }
                                       />
                                     </div>
                                   </div>
@@ -3348,27 +3351,6 @@ function ModalCreate({ open, save, close, data }: modal) {
                                       setQuantity(values.value);
                                     }}
                                   />
-
-                                  <div className="flex items-center gap-x-2 p-2 border">
-                                    <div className="flex items-center gap-x-2">
-                                      <Checkbox id="plus" />
-                                      <label
-                                        htmlFor="plus"
-                                        className="text-xs font-medium leading-none peer-disabled:cursor-not-allowed peer-disabled:opacity-70"
-                                      >
-                                        +
-                                      </label>
-                                    </div>
-                                    <div className="flex items-center gap-x-2">
-                                      <Checkbox id="minus" />
-                                      <label
-                                        htmlFor="minus"
-                                        className="text-xs font-medium leading-none peer-disabled:cursor-not-allowed peer-disabled:opacity-70"
-                                      >
-                                        -
-                                      </label>
-                                    </div>
-                                  </div>
                                 </div>
                               </td>
                             </tr>
@@ -3691,15 +3673,18 @@ export default function BookingConfirmationPage() {
 
   const { toast } = useToast();
   const handleSaveModal = async (data: any) => {
+    console.log(pagination);
     if (modalType === "edit") {
       await store.update(data);
     } else {
       await store.create(data);
     }
 
+    console.log(pagination);
     if (!pagination.error) {
       closeModal();
       setSelectedData(new Data());
+      loadData();
     }
   };
   useEffect(() => {

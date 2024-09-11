@@ -81,6 +81,11 @@ export class IncomeCostItem {
   convertedIDR?: number | undefined;
   costToCost?: boolean;
   costTrucking?: boolean;
+  isIncludeVAT10?: boolean;
+  isIncludeVAT11?: boolean;
+  isIncludeVAT1?: boolean;
+  isIncludeVAT?: boolean;
+  paidStatus?: string;
 
   private constructor(
     eplId: number | undefined,
@@ -117,8 +122,8 @@ export class IncomeCostItem {
         undefined,
         undefined,
         undefined,
-        undefined,
-        undefined,
+        1,
+        1,
         undefined,
         undefined
       ))

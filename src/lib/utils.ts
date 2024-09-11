@@ -71,6 +71,7 @@ export interface Action<T> {
     forced?: boolean;
     departmentName?: string;
     searchByContactType?: string;
+    estimateType?: string;
   }) => void;
   getDetail: (id: string) => any;
   create: (obj: T) => any;
@@ -83,7 +84,7 @@ export async function getData<T>(
   set: (state: Partial<State<T>>) => void,
   get: () => State<T>
 ): Promise<T> {
-  set({ loading: true });
+  set({ loading: true, error: false, errorData: null, success: false });
 
   return await fetch(url, {
     method: "GET",
@@ -97,6 +98,7 @@ export async function getData<T>(
       return data;
     })
     .catch((err) => {
+      console.log(err);
       set({ error: true, errorData: err });
       throw err;
     })
@@ -139,7 +141,7 @@ export async function putData<T>(
   set?: (state: Partial<State<T>>) => void,
   get?: () => State<T>
 ): Promise<T> {
-  set && set({ loading: true });
+  set && set({ loading: true, error: false, errorData: null, success: false });
 
   try {
     const response = await fetch(url, {
@@ -159,6 +161,7 @@ export async function putData<T>(
     set && set({ loading: false, data: updatedData });
     return data;
   } catch (err) {
+    console.log(err)
     set && set({ error: true, errorData: err });
     throw err;
   } finally {
@@ -172,6 +175,7 @@ export async function deleteData<T>(
   set: (state: Partial<State<T>>) => void,
   get: () => State<T>
 ): Promise<T> {
+  set({ loading: true, error: false, errorData: null, success: false });
   return await fetch(url, {
     method: "DELETE",
     headers: {
@@ -186,6 +190,7 @@ export async function deleteData<T>(
       return updatedData;
     })
     .catch((err) => {
+      console.log(err)
       set({ error: true, errorData: err });
       return err;
     })

@@ -125,12 +125,12 @@ export default function Component() {
           route: "/transactions/estimate-profit-loss",
         },
         {
-          name: "Invoice",
-          route: "/master",
-        },
-        {
           name: "Payment Request",
           route: "/transactions/payment-request",
+        },
+        {
+          name: "Invoice",
+          route: "/master",
         },
         {
           name: "Faktur Pajak",

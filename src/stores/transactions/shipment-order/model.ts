@@ -1,15 +1,11 @@
 import { BaseData } from "../../basemodel";
-import { Data as DataJob } from "../../master/jobs/model";
 import { Data as DataContact } from "../../master/contacts/model";
-import { Data as DataPrinciple } from "../../master/principles/model";
-import { Data as DataUser } from "../../master/users/model";
-import { Data as DataAccount } from "../../master/accounts/model";
 import { Data as DataCity } from "../../master/cities/model";
 import { Data as DataPort } from "../../master/ports/model";
 import { Data as DataAirport } from "../../master/airports/model";
-import { Data as DataAirline } from "../../master/airlines/model";
 import { Data as DataVessel } from "../../master/vessels/model";
 import { Data as DataBillOfLading } from "../../master/billOfLadings/model";
+import { Data as DataEPL } from "../estimate-profit-loss/model";
 
 import { Data as DataBookingConfirmation } from "../booking-confirmation/model";
 import {
@@ -349,6 +345,7 @@ export class Data extends BaseData {
 
   delivery?: DataCity;
   deliveryId?: string;
+  estimateProfitloss?: DataEPL;
 
   shipmentInstructionDetail!: {
     shippingInstructionRef: string;

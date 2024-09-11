@@ -826,28 +826,6 @@ export default function DetailShipmentOrder() {
       .save();
   };
 
-  async function generatePDF(url: string) {
-    try {
-      const response = await fetch(
-        `/zenith/api/generate-pdf?url=${encodeURIComponent(url)}`
-      );
-      if (!response.ok) {
-        throw new Error("Network response was not ok");
-      }
-      const blob = await response.blob();
-      const downloadUrl = window.URL.createObjectURL(blob);
-      const link = document.createElement("a");
-      link.href = downloadUrl;
-      link.download = "document.pdf";
-      document.body.appendChild(link);
-      link.click();
-      document.body.removeChild(link);
-    } catch (error) {
-      console.error("Error calling API:", error);
-    }
-  }
-  const appUrl = process.env.NEXT_PUBLIC_APP_URL;
-
   return (
     <div className="p-4">
       <TitleContainer

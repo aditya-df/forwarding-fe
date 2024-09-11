@@ -7,7 +7,15 @@ const endpoint = "estimate-profitloss";
 
 const initialState: State<Data> = State.getInstance();
 
-export interface Slice extends State<Data>, Action<Data> {}
+interface customAction {
+  getFilterBy: (obj: {
+    shipmentOrderId: number;
+    customerType: string;
+    transactionType: string;
+    customerId: number;
+  }) => any;
+}
+export interface Slice extends State<Data>, Action<Data>, customAction {}
 
 export const createSlice: StateCreator<Slice, [], [], Slice> = (set, get) => ({
   ...initialState,
@@ -20,6 +28,18 @@ export const createSlice: StateCreator<Slice, [], [], Slice> = (set, get) => ({
     // if (get().data.length > 0) return get().data;
     return await getData(
       `${process.env.NEXT_PUBLIC_BACKEND_API_URL}/${endpoint}?page=${page}&limit=${limit}`,
+      set,
+      get
+    );
+  },
+  getFilterBy: async ({
+    shipmentOrderId,
+    customerId,
+    customerType,
+    transactionType,
+  }) => {
+    return await getData(
+      `${process.env.NEXT_PUBLIC_BACKEND_API_URL}/${endpoint}/shipment-order-settlement/filter?shipmentOrderId=${shipmentOrderId}&customerId=${customerId}&customerType=${customerType}&transactionType=${transactionType}`,
       set,
       get
     );
