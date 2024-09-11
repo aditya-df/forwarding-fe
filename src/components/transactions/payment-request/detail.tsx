@@ -142,7 +142,7 @@ export default function DetailShipmentOrder() {
 
   const router = useRouter();
   const close = () => {
-    router.push(`/transactions/estimate-profit-loss`);
+    router.push(`/transactions/payment-request`);
   };
   const handleSaveModal = async () => {
     let title;
@@ -163,6 +163,7 @@ export default function DetailShipmentOrder() {
           ""
       ),
     };
+
     if (typeof id === "string" && id != "new") {
       await paymentRequestPagination.update({ ...data, id });
       title = "Updated Successfully";
@@ -180,6 +181,21 @@ export default function DetailShipmentOrder() {
       close();
     }
   };
+  useEffect(() => {
+    if (typeof id === "string" && id != "new") {
+      paymentRequestPagination.getDetail(id);
+    }
+  }, [id]);
+  useEffect(() => {
+    if (
+      paymentRequestPagination.selectedData &&
+      paymentRequestPagination.selectedData.id
+    ) {
+      setMutatedData({
+        ...paymentRequestPagination.selectedData,
+      });
+    }
+  }, [paymentRequestPagination.selectedData]);
   const [beingPaymentModal, setbeingPaymentModal] = useState(false);
 
   const shipmentColumn: ColDef[] = [
@@ -372,7 +388,7 @@ export default function DetailShipmentOrder() {
           <div>
             <ModalSubHeader
               save={handleSaveModal}
-              close={find}
+              close={close}
               approvalByAccMgr={find}
               openApprovalByAccMgr={find}
               approvalGeneralPR={find}

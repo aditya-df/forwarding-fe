@@ -6,19 +6,20 @@ import { useStore } from "@/stores/master/airlines/useStore";
 import { Data } from "@/stores/master/airlines/model";
 import { ColDef } from "ag-grid-community";
 import { dateFormat } from "@/lib/utils";
+import useStoreData from "@/hooks/general/useStoreData";
+import { useStore as useStorePaymentRequest } from "@/stores/transactions/payment-request/useStore";
 
 export const useTable = () => {
   const store = useStore();
   const router = useRouter();
+  const storePaymentRequest = useStorePaymentRequest();
+  const {
+    data: dataPaymentRequest,
+    pagination,
+    loadData,
+  } = useStoreData(storePaymentRequest);
 
-  const [loading, setLoading] = useState(false);
   const [selectedData, setSelectedData] = useState<any>();
-  const [page, setPage] = useState(1);
-  const [limit, setLimit] = useState(100);
-
-  const reload = () => {
-    store.getList({ page, limit });
-  };
 
   const [modalType, setModalType] = useState("");
   const closeModal = () => {
@@ -34,17 +35,6 @@ export const useTable = () => {
 
   const find = () => {
     setModalType("find");
-  };
-  const handleSaveModal = (data: any) => {
-    router.push(`/transactions/shipment-order/${data.id ?? "abc"}`);
-
-    // if (modalType === "edit") {
-    //   store.update(data);
-    // } else {
-    //   store.create(data);
-    // }
-    // closeModal();
-    // setSelectedData(new Data());
   };
 
   const handleDelete = () => {
@@ -67,20 +57,27 @@ export const useTable = () => {
       headerName: "del",
       width: 100,
     },
-    { field: "id", headerName: "Type", cellStyle: { textAlign: "center" } },
-    { field: "airlineCode", headerName: "Ctc" },
+    {
+      field: "paymentRequestType",
+      headerName: "Type",
+      cellStyle: { textAlign: "center" },
+    },
+    { field: "costToCost", headerName: "Ctc" },
     { field: "airlineName", headerName: "PR no" },
-    { field: "airlineName", headerName: "Reference" },
-    { field: "airlineName", headerName: "Shipment No" },
-    { field: "airlineName", headerName: "Principle" },
-    { field: "airlineName", headerName: "Sts" },
+    { field: "referenceNumber", headerName: "Reference" },
+    { field: "shipmentOrder.id", headerName: "Shipment No" },
+    {
+      field: "shipmentOrder.bookingConfirmation.principle.name",
+      headerName: "Principle",
+    },
+    { field: "paidStatus", headerName: "Sts" },
     { field: "airlineName", headerName: "Appr By ACC" },
     { field: "airlineName", headerName: "Desc Cancel / Edit" },
-    { field: "airlineName", headerName: "Payment To" },
-    { field: "airlineName", headerName: "Payment USD" },
-    { field: "airlineName", headerName: "Payment IDR" },
+    { field: "paymentTo", headerName: "Payment To" },
+    { field: "totalPaymentUSD", headerName: "Payment USD" },
+    { field: "totalPaymentIDR", headerName: "Payment IDR" },
     { field: "airlineName", headerName: "Date Print" },
-    { field: "airlineName", headerName: "Customer" },
+    { field: "shipmentOrder.name", headerName: "Customer" },
     { field: "airlineName", headerName: "Rate" },
     { field: "airlineName", headerName: "Date Rate" },
     {
@@ -93,12 +90,11 @@ export const useTable = () => {
   ]);
 
   return {
-    data: store.data,
+    data: dataPaymentRequest,
     columnDefs,
-    loading,
-    reload,
+    pagination,
+    loadData,
     find,
-
     addNewPR,
     openDetailPage,
 
@@ -110,6 +106,5 @@ export const useTable = () => {
     closeModal,
 
     handleDelete,
-    handleSaveModal,
   };
 };

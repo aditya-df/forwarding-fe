@@ -23,8 +23,8 @@ export default function ShipmentOrderTable() {
   const {
     data,
     columnDefs,
-    loading,
-    reload,
+    pagination,
+    loadData,
     selectedData,
     setSelectedData,
 
@@ -36,7 +36,6 @@ export default function ShipmentOrderTable() {
     closeModal,
 
     handleDelete,
-    handleSaveModal,
   } = useTable();
 
   return (
@@ -44,15 +43,15 @@ export default function ShipmentOrderTable() {
       <Table
         rowData={data}
         columnDefs={columnDefs}
-        loading={loading}
+        loading={pagination.loading}
         add={addNewPR}
         edit={() => openDetailPage(selectedData.id)}
-        reload={reload}
-        print={reload}
-        approvalByAccMgr={reload}
-        openApprovalByAccMgr={reload}
-        approvalGeneralPR={reload}
-        approvalMKT={reload}
+        reload={loadData}
+        print={loadData}
+        approvalByAccMgr={loadData}
+        openApprovalByAccMgr={loadData}
+        approvalGeneralPR={loadData}
+        approvalMKT={loadData}
         setModalType={setModalType}
         setRowSelection={setSelectedData}
         rightSection={
@@ -83,7 +82,7 @@ export default function ShipmentOrderTable() {
       <ModalFind
         open={modalType === "find"}
         close={closeModal}
-        save={handleSaveModal}
+        save={loadData}
         data={selectedData}
       />
       <Modal

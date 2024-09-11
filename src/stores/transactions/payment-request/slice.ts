@@ -41,9 +41,14 @@ export const createSlice: StateCreator<Slice, [], [], Slice> = (set, get) => ({
     );
   },
   update: async (obj: Data) => {
-    const body = { ...obj };
+    const body = {
+      ...obj,
+      id: parseInt(obj.id?.toString() || ""),
+      customerId: parseInt(obj.customer?.id?.toString() || ""),
+      personalId: parseInt(obj.personal?.id?.toString() || ""),
+    };
     return await putData<any>(
-      `${process.env.NEXT_PUBLIC_BACKEND_API_URL}/${endpoint}/${body.id}`,
+      `${process.env.NEXT_PUBLIC_BACKEND_API_URL}/${endpoint}/header/${body.id}`,
       body,
       set,
       get

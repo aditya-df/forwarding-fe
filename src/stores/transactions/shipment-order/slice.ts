@@ -21,7 +21,11 @@ export const createSlice: StateCreator<Slice, [], [], Slice> = (set, get) => ({
   ) => {
     // if (get().data.length > 0) return get().data;
     return await getData(
-      `${process.env.NEXT_PUBLIC_BACKEND_API_URL}/${endpoint}?page=${page}&limit=${limit}&estimateType=${estimateType}`,
+      `${
+        process.env.NEXT_PUBLIC_BACKEND_API_URL
+      }/${endpoint}?page=${page}&limit=${limit}&estimateType=${
+        estimateType || ""
+      }`,
       set,
       get
     );
