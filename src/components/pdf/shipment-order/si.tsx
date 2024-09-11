@@ -277,7 +277,7 @@ export default function PageComponent() {
           <div className="company-info">
             <div className="section">
               <h3>Shipper</h3>
-              <p>{mutatedData?.bookingConfirmation?.shipper.name}</p>
+              <p>{mutatedData?.bookingConfirmation?.shipper?.name}</p>
               <p className="break-words">
                 {mutatedData?.bookingConfirmation?.shipperAddress}
               </p>
@@ -287,7 +287,7 @@ export default function PageComponent() {
 
             <div className="section">
               <h3>Consignee</h3>
-              <p>{mutatedData?.bookingConfirmation?.consignee.name}</p>
+              <p>{mutatedData?.bookingConfirmation?.consignee?.name}</p>
               <p className="break-words">
                 {mutatedData?.bookingConfirmation?.consigneeAddress}
               </p>
@@ -297,7 +297,7 @@ export default function PageComponent() {
 
             <div className="section">
               <h3>Notify Party</h3>
-              <p>{mutatedData?.bookingConfirmation?.bookingParty.name}</p>
+              <p>{mutatedData?.bookingConfirmation?.bookingParty?.name}</p>
             </div>
           </div>
 

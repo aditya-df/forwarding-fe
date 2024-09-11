@@ -317,7 +317,7 @@ export default function PageComponent() {
           </div>
           <div className="nparty-content">
             <h4>Notify Party</h4>
-            <p>{mutatedData?.bookingConfirmation?.bookingParty.name}</p>
+            <p>{mutatedData?.bookingConfirmation?.bookingParty?.name}</p>
           </div>
           <div className="vessel-info">
             <h4>Ocean Vessel/Voy.No</h4>

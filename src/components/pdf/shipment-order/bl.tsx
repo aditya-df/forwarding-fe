@@ -299,7 +299,7 @@ export default function PageComponent() {
           </div>
           <div className="nparty-content">
             <h4>Notify Party</h4>
-            <p>{mutatedData?.bookingConfirmation?.bookingParty.name}</p>
+            <p>{mutatedData?.bookingConfirmation?.bookingParty?.name}</p>
             <p className="break-words">
               {mutatedData?.bookingConfirmation?.bookingPartyAddress}
             </p>
