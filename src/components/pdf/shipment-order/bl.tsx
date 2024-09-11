@@ -97,12 +97,12 @@ export default function PageComponent() {
   const connectingVessel = useMemo(() => {
     return mutatedData?.shipmentVesselDetail?.find(
       (item: any) => item.vesselType === "Connecting"
-    )?.vessel.vesselName;
+    )?.vessel?.vesselName;
   }, [selectedShipmentOrder]);
   const motherVessel = useMemo(() => {
     return mutatedData?.shipmentVesselDetail?.find(
       (item: any) => item.vesselType === "Mother"
-    )?.vessel.vesselName;
+    )?.vessel?.vesselName;
   }, [selectedShipmentOrder]);
   return (
     <div id="bl-print" className="customStyle body">
@@ -307,7 +307,7 @@ export default function PageComponent() {
           <div className="vessel-info">
             <h4>Ocean Vessel/Voy.No</h4>
             <p>
-              {feederVessel?.vessel.vesselName}/{feederVessel?.voyage}
+              {feederVessel?.vessel?.vesselName}/{feederVessel?.voyage}
             </p>
           </div>
           <div className="source-info">

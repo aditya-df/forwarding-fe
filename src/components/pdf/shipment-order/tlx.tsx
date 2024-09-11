@@ -95,7 +95,7 @@ export default function PageComponent() {
   const connectingVessel = useMemo(() => {
     return mutatedData?.shipmentVesselDetail?.find(
       (item: any) => item.vesselType === "Connecting"
-    )?.vessel.vesselName;
+    )?.vessel?.vesselName;
   }, [selectedShipmentOrder]);
   const motherVessel = useMemo(() => {
     return mutatedData?.shipmentVesselDetail?.find(
@@ -317,7 +317,7 @@ export default function PageComponent() {
             </tr>
             <tr>
               <td className="label">Feeder Vsl</td>
-              <td className="value">: {feederVessel?.vessel.vesselName}</td>
+              <td className="value">: {feederVessel?.vessel?.vesselName}</td>
               <td className="label">ETD </td>
               <td className="value" colSpan={2}>
                 :{" "}
@@ -330,7 +330,7 @@ export default function PageComponent() {
             </tr>
             <tr>
               <td className="label">Mother Vsl</td>
-              <td className="value">: {motherVessel?.vessel.vesselName}</td>
+              <td className="value">: {motherVessel?.vessel?.vesselName}</td>
               <td className="label">ETA </td>
               <td className="value" colSpan={2}>
                 :{" "}

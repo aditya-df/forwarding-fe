@@ -90,17 +90,17 @@ export default function PageComponent() {
   const feederVessel = useMemo(() => {
     return mutatedData?.shipmentVesselDetail?.find(
       (item: any) => item.vesselType === "Feeder"
-    )?.vessel.vesselName;
+    )?.vessel?.vesselName;
   }, [selectedShipmentOrder]);
   const connectingVessel = useMemo(() => {
     return mutatedData?.shipmentVesselDetail?.find(
       (item: any) => item.vesselType === "Connecting"
-    )?.vessel.vesselName;
+    )?.vessel?.vesselName;
   }, [selectedShipmentOrder]);
   const motherVessel = useMemo(() => {
     return mutatedData?.shipmentVesselDetail?.find(
       (item: any) => item.vesselType === "Mother"
-    )?.vessel.vesselName;
+    )?.vessel?.vesselName;
   }, [selectedShipmentOrder]);
   return (
     <div id="do-print" className="customStyle body">
