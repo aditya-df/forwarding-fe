@@ -858,10 +858,7 @@ export default function DetailShipmentOrder() {
               customButton={
                 <>
                   <Button
-                    onClick={() =>
-                      // generatePDF(appUrl + "/pdf/shipment-order/" + id + "/bl")
-                      generatePDF1("bl-print")
-                    }
+                    onClick={() => generatePDF1("bl-print")}
                     variant={"ghost"}
                     size={"sm"}
                     className="hover:bg-gray-200"
