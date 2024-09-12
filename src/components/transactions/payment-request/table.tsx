@@ -24,6 +24,8 @@ export default function ShipmentOrderTable() {
     data,
     columnDefs,
     pagination,
+    customPagination,
+    setCustomPagination,
     loadData,
     selectedData,
     setSelectedData,
@@ -77,6 +79,15 @@ export default function ShipmentOrderTable() {
             </Select>
           </div>
         }
+        limit={pagination.limit}
+        setLimit={pagination.setLimit}
+        currentPage={pagination.currentPage}
+        totalData={pagination.totalData}
+        totalPages={pagination.totalPages}
+        setPage={pagination.setPage}
+        addCustomPagination={(data) => {
+          setCustomPagination({ ...customPagination, ...data });
+        }}
       />
 
       <ModalFind

@@ -105,32 +105,54 @@ interface modal {
 function ModalCreate({ open, save, close, data }: modal) {
   const { data: jobsData } = useStoreData(useStoreJobs());
   const { data: principlesData } = useStoreData(useStorePrinciples());
-  const { data: usersData, pagination: usersPagination } = useStoreData(
-    useStoreUser()
-  );
+  const {
+    data: usersData,
+    pagination: usersPagination,
+    customPagination: userCustomPagination,
+    setCustomPagination: userSetCustomPagination,
+  } = useStoreData(useStoreUser());
   const {
     data: contactsData,
     pagination: contactsPagination,
-    setCustomPagination,
+    customPagination: contactCustomPagination,
+    setCustomPagination: contactSetCustomPagination,
   } = useStoreData(useStoreContact());
-  const { data: citiesData, pagination: citiesPagination } = useStoreData(
-    useStoreCities()
-  );
-  const { data: portsData, pagination: portsPagination } = useStoreData(
-    useStorePorts()
-  );
-  const { data: airportsData, pagination: airportsPagination } = useStoreData(
-    useStoreAirports()
-  );
-  const { data: vesselsData, pagination: vesselsPagination } = useStoreData(
-    useStoreVessels()
-  );
-  const { data: airlinesData, pagination: airlinesPagination } = useStoreData(
-    useStoreAirlines()
-  );
-  const { data: accountsData, pagination: accountsPagination } = useStoreData(
-    useStoreAccounts()
-  );
+  const {
+    data: citiesData,
+    pagination: citiesPagination,
+    customPagination: citiesCustomPagination,
+    setCustomPagination: citiesSetCustomPagination,
+  } = useStoreData(useStoreCities());
+  const {
+    data: portsData,
+    pagination: portsPagination,
+    customPagination: portsCustomPagination,
+    setCustomPagination: portsSetCustomPagination,
+  } = useStoreData(useStorePorts());
+  const {
+    data: airportsData,
+    pagination: airportsPagination,
+    customPagination: aiportsCustomPagination,
+    setCustomPagination: airportsSetCustomPagination,
+  } = useStoreData(useStoreAirports());
+  const {
+    data: vesselsData,
+    pagination: vesselsPagination,
+    customPagination: vesselsCustomPagination,
+    setCustomPagination: vesselsSetCustomPagination,
+  } = useStoreData(useStoreVessels());
+  const {
+    data: airlinesData,
+    pagination: airlinesPagination,
+    customPagination: airlinesCustomPagination,
+    setCustomPagination: airlinesSetCustomPagination,
+  } = useStoreData(useStoreAirlines());
+  const {
+    data: accountsData,
+    pagination: accountsPagination,
+    customPagination: accountsCustomPagination,
+    setCustomPagination: accountsSetCustomPagination,
+  } = useStoreData(useStoreAccounts());
 
   const [mutatedData, setMutatedData] = useState(new Data());
 
@@ -1071,7 +1093,7 @@ function ModalCreate({ open, save, close, data }: modal) {
                       trigger={":"}
                       open={customerModal}
                       onOpenChange={(open) => {
-                        setCustomPagination({
+                        contactSetCustomPagination({
                           searchByContactType: "Agent,Shipper,Consignee",
                         });
                         contactsPagination.getList({
@@ -1092,6 +1114,12 @@ function ModalCreate({ open, save, close, data }: modal) {
                       totalData={contactsPagination.totalData}
                       totalPages={contactsPagination.totalPages}
                       setPage={contactsPagination.setPage}
+                      addCustomPagination={(data) => {
+                        contactSetCustomPagination({
+                          ...contactCustomPagination,
+                          ...data,
+                        });
+                      }}
                     />
                     <Input
                       id="customer_name"
@@ -1203,7 +1231,7 @@ function ModalCreate({ open, save, close, data }: modal) {
                       trigger={":"}
                       open={bookingPartyModal}
                       onOpenChange={(open) => {
-                        setCustomPagination({});
+                        contactSetCustomPagination({});
                         contactsPagination.getList({ limit: 10, page: 1 });
                         setBookingPartyModal(open);
                       }}
@@ -1218,6 +1246,12 @@ function ModalCreate({ open, save, close, data }: modal) {
                       totalData={contactsPagination.totalData}
                       totalPages={contactsPagination.totalPages}
                       setPage={contactsPagination.setPage}
+                      addCustomPagination={(data) => {
+                        contactSetCustomPagination({
+                          ...contactCustomPagination,
+                          ...data,
+                        });
+                      }}
                     />
                     <Input
                       id="booking_party_name"
@@ -1404,6 +1438,12 @@ function ModalCreate({ open, save, close, data }: modal) {
                     totalData={usersPagination.totalData}
                     totalPages={usersPagination.totalPages}
                     setPage={usersPagination.setPage}
+                    addCustomPagination={(data) => {
+                      userSetCustomPagination({
+                        ...userCustomPagination,
+                        ...data,
+                      });
+                    }}
                   />
                 </div>
               </div>
@@ -1432,7 +1472,9 @@ function ModalCreate({ open, save, close, data }: modal) {
                     trigger={":"}
                     open={shipperModal}
                     onOpenChange={(open) => {
-                      setCustomPagination({ searchByContactType: "Shipper" });
+                      contactSetCustomPagination({
+                        searchByContactType: "Shipper",
+                      });
                       contactsPagination.getList({
                         limit: 10,
                         page: 1,
@@ -1451,6 +1493,12 @@ function ModalCreate({ open, save, close, data }: modal) {
                     totalData={contactsPagination.totalData}
                     totalPages={contactsPagination.totalPages}
                     setPage={contactsPagination.setPage}
+                    addCustomPagination={(data) => {
+                      contactSetCustomPagination({
+                        ...contactCustomPagination,
+                        ...data,
+                      });
+                    }}
                   />
                   <Input
                     id="continent_name"
@@ -1499,7 +1547,9 @@ function ModalCreate({ open, save, close, data }: modal) {
                     trigger={":"}
                     open={consigneeModal}
                     onOpenChange={(open) => {
-                      setCustomPagination({ searchByContactType: "Consignee" });
+                      contactSetCustomPagination({
+                        searchByContactType: "Consignee",
+                      });
                       contactsPagination.getList({
                         limit: 10,
                         page: 1,
@@ -1518,6 +1568,12 @@ function ModalCreate({ open, save, close, data }: modal) {
                     totalData={contactsPagination.totalData}
                     totalPages={contactsPagination.totalPages}
                     setPage={contactsPagination.setPage}
+                    addCustomPagination={(data) => {
+                      contactSetCustomPagination({
+                        ...contactCustomPagination,
+                        ...data,
+                      });
+                    }}
                   />
                   <Input
                     id="consignee_name"
@@ -1586,6 +1642,12 @@ function ModalCreate({ open, save, close, data }: modal) {
                         totalData={citiesPagination.totalData}
                         totalPages={citiesPagination.totalPages}
                         setPage={citiesPagination.setPage}
+                        addCustomPagination={(data) => {
+                          citiesSetCustomPagination({
+                            ...citiesCustomPagination,
+                            ...data,
+                          });
+                        }}
                       />
                       <Input
                         id="receipt_name"
@@ -1628,6 +1690,12 @@ function ModalCreate({ open, save, close, data }: modal) {
                         totalData={citiesPagination.totalData}
                         totalPages={citiesPagination.totalPages}
                         setPage={citiesPagination.setPage}
+                        addCustomPagination={(data) => {
+                          citiesSetCustomPagination({
+                            ...citiesCustomPagination,
+                            ...data,
+                          });
+                        }}
                       />
                       <Input
                         id="continent_name"
@@ -1670,6 +1738,12 @@ function ModalCreate({ open, save, close, data }: modal) {
                         totalData={portsPagination.totalData}
                         totalPages={portsPagination.totalPages}
                         setPage={portsPagination.setPage}
+                        addCustomPagination={(data) => {
+                          portsSetCustomPagination({
+                            ...portsCustomPagination,
+                            ...data,
+                          });
+                        }}
                       />
                       <Input
                         id="port_loading_name"
@@ -1713,6 +1787,12 @@ function ModalCreate({ open, save, close, data }: modal) {
                         totalData={portsPagination.totalData}
                         totalPages={portsPagination.totalPages}
                         setPage={portsPagination.setPage}
+                        addCustomPagination={(data) => {
+                          portsSetCustomPagination({
+                            ...portsCustomPagination,
+                            ...data,
+                          });
+                        }}
                       />
                       <Input
                         id="continent_name"
@@ -1756,6 +1836,12 @@ function ModalCreate({ open, save, close, data }: modal) {
                         totalData={airportsPagination.totalData}
                         totalPages={airportsPagination.totalPages}
                         setPage={airportsPagination.setPage}
+                        addCustomPagination={(data) => {
+                          airportsSetCustomPagination({
+                            ...aiportsCustomPagination,
+                            ...data,
+                          });
+                        }}
                       />
                       <Input
                         id="airport_departure_name"
@@ -1799,6 +1885,12 @@ function ModalCreate({ open, save, close, data }: modal) {
                         totalData={airportsPagination.totalData}
                         totalPages={airportsPagination.totalPages}
                         setPage={airportsPagination.setPage}
+                        addCustomPagination={(data) => {
+                          airportsSetCustomPagination({
+                            ...aiportsCustomPagination,
+                            ...data,
+                          });
+                        }}
                       />
                       <Input
                         id="airport_destination_name"
@@ -1971,7 +2063,7 @@ function ModalCreate({ open, save, close, data }: modal) {
                           trigger={":"}
                           open={agentModal}
                           onOpenChange={(open) => {
-                            setCustomPagination({
+                            contactSetCustomPagination({
                               searchByContactType: "Agent",
                             });
                             contactsPagination.getList({
@@ -1992,6 +2084,12 @@ function ModalCreate({ open, save, close, data }: modal) {
                           totalData={contactsPagination.totalData}
                           totalPages={contactsPagination.totalPages}
                           setPage={contactsPagination.setPage}
+                          addCustomPagination={(data) => {
+                            contactSetCustomPagination({
+                              ...contactCustomPagination,
+                              ...data,
+                            });
+                          }}
                         />
                         <Input
                           id="agent_name"
@@ -2023,7 +2121,7 @@ function ModalCreate({ open, save, close, data }: modal) {
                           trigger={":"}
                           open={emklModal}
                           onOpenChange={(open) => {
-                            setCustomPagination({
+                            contactSetCustomPagination({
                               searchByContactType: "EMKL",
                             });
                             contactsPagination.getList({
@@ -2044,6 +2142,12 @@ function ModalCreate({ open, save, close, data }: modal) {
                           totalData={contactsPagination.totalData}
                           totalPages={contactsPagination.totalPages}
                           setPage={contactsPagination.setPage}
+                          addCustomPagination={(data) => {
+                            contactSetCustomPagination({
+                              ...contactCustomPagination,
+                              ...data,
+                            });
+                          }}
                         />
                         <Input
                           id="emkl_name"
@@ -2075,7 +2179,7 @@ function ModalCreate({ open, save, close, data }: modal) {
                           trigger={":"}
                           open={depoModal}
                           onOpenChange={(open) => {
-                            setCustomPagination({
+                            contactSetCustomPagination({
                               searchByContactType: "Depo",
                             });
                             contactsPagination.getList({
@@ -2096,6 +2200,12 @@ function ModalCreate({ open, save, close, data }: modal) {
                           totalData={contactsPagination.totalData}
                           totalPages={contactsPagination.totalPages}
                           setPage={contactsPagination.setPage}
+                          addCustomPagination={(data) => {
+                            contactSetCustomPagination({
+                              ...contactCustomPagination,
+                              ...data,
+                            });
+                          }}
                         />
                         <Input
                           id="depo_name"
@@ -2127,7 +2237,7 @@ function ModalCreate({ open, save, close, data }: modal) {
                           trigger={":"}
                           open={carrierModal}
                           onOpenChange={(open) => {
-                            setCustomPagination({
+                            contactSetCustomPagination({
                               searchByContactType: "SSLine",
                             });
                             contactsPagination.getList({
@@ -2148,6 +2258,12 @@ function ModalCreate({ open, save, close, data }: modal) {
                           totalData={contactsPagination.totalData}
                           totalPages={contactsPagination.totalPages}
                           setPage={contactsPagination.setPage}
+                          addCustomPagination={(data) => {
+                            contactSetCustomPagination({
+                              ...contactCustomPagination,
+                              ...data,
+                            });
+                          }}
                         />
                         <Input
                           id="carrier_name"
@@ -2475,6 +2591,12 @@ function ModalCreate({ open, save, close, data }: modal) {
                             totalData={vesselsPagination.totalData}
                             totalPages={vesselsPagination.totalPages}
                             setPage={vesselsPagination.setPage}
+                            addCustomPagination={(data) => {
+                              vesselsSetCustomPagination({
+                                ...vesselsCustomPagination,
+                                ...data,
+                              });
+                            }}
                           />
                         </div>
                       </div>
@@ -2508,6 +2630,12 @@ function ModalCreate({ open, save, close, data }: modal) {
                             totalData={airlinesPagination.totalData}
                             totalPages={airlinesPagination.totalPages}
                             setPage={airlinesPagination.setPage}
+                            addCustomPagination={(data) => {
+                              airlinesSetCustomPagination({
+                                ...airlinesCustomPagination,
+                                ...data,
+                              });
+                            }}
                           />
                         </div>
                       </div>
@@ -3154,7 +3282,7 @@ function ModalCreate({ open, save, close, data }: modal) {
                                     trigger={":"}
                                     open={customerIncomeModal}
                                     onOpenChange={(open) => {
-                                      setCustomPagination({
+                                      contactSetCustomPagination({
                                         searchByContactType:
                                           selectedIncomeCost?.customerType ===
                                           "Customer"
@@ -3183,6 +3311,12 @@ function ModalCreate({ open, save, close, data }: modal) {
                                     totalData={contactsPagination.totalData}
                                     totalPages={contactsPagination.totalPages}
                                     setPage={contactsPagination.setPage}
+                                    addCustomPagination={(data) => {
+                                      contactSetCustomPagination({
+                                        ...contactCustomPagination,
+                                        ...data,
+                                      });
+                                    }}
                                   />
                                   <Input
                                     id="continent_name"
@@ -3219,6 +3353,12 @@ function ModalCreate({ open, save, close, data }: modal) {
                                     totalData={accountsPagination.totalData}
                                     totalPages={accountsPagination.totalPages}
                                     setPage={accountsPagination.setPage}
+                                    addCustomPagination={(data) => {
+                                      accountsSetCustomPagination({
+                                        ...accountsCustomPagination,
+                                        ...data,
+                                      });
+                                    }}
                                   />
                                   <Input
                                     id="account_name"
@@ -3604,7 +3744,13 @@ function ModalCreate({ open, save, close, data }: modal) {
 export default function BookingConfirmationPage() {
   const store = useStore();
   // const { data: dataStore, loading, error, errorData } = store;
-  const { data: dataStore, pagination, loadData } = useStoreData(useStore());
+  const {
+    data: dataStore,
+    pagination,
+    loadData,
+    customPagination,
+    setCustomPagination,
+  } = useStoreData(useStore());
 
   const [columnDefs, setColumnDefs] = useState<ColDef[]>([
     {
@@ -3990,6 +4136,9 @@ export default function BookingConfirmationPage() {
           totalData={pagination.totalData}
           totalPages={pagination.totalPages}
           setPage={pagination.setPage}
+          addCustomPagination={(data) => {
+            setCustomPagination({ ...customPagination, ...data });
+          }}
         />
       </div>
       <ModalCreate

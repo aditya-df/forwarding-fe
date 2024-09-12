@@ -17,6 +17,8 @@ export const useTable = () => {
     data: dataPaymentRequest,
     pagination,
     loadData,
+    customPagination,
+    setCustomPagination,
   } = useStoreData(storePaymentRequest);
 
   const [selectedData, setSelectedData] = useState<any>();
@@ -93,6 +95,8 @@ export const useTable = () => {
     data: dataPaymentRequest,
     columnDefs,
     pagination,
+    customPagination,
+    setCustomPagination,
     loadData,
     find,
     addNewPR,

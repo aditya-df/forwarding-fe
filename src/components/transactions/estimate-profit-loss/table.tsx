@@ -23,6 +23,8 @@ export default function ShipmentOrderTable() {
     data,
     columnDefs,
     pagination,
+    customPagination,
+    setCustomPagination,
     loadData,
     openDetailPage,
 
@@ -88,6 +90,9 @@ export default function ShipmentOrderTable() {
             </Select>
           </div>
         }
+        addCustomPagination={(data) => {
+          setCustomPagination({ ...customPagination, ...data });
+        }}
       />
 
       <ModalConfirmation

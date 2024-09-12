@@ -115,9 +115,12 @@ export default function DetailShipmentOrder() {
   const principlesStore = useStorePrinciples();
   const { data: principlesData } = principlesStore;
 
-  const { data: portsData, pagination: portsPagination } = useStoreData(
-    useStorePorts()
-  );
+  const {
+    data: portsData,
+    pagination: portsPagination,
+    customPagination: portsCustomPagination,
+    setCustomPagination: portsSetCustomPagination,
+  } = useStoreData(useStorePorts());
   const [portOfDischargeModal, setPortOfDischargeModal] = useState(false);
   const [portOfLoadingModal, setPortOfLoadingModal] = useState(false);
   const [portColumn, setPortColumn] = useState<ColDef[]>([
@@ -146,9 +149,12 @@ export default function DetailShipmentOrder() {
     }
   };
 
-  const { data: citiesData, pagination: citiesPagination } = useStoreData(
-    useStoreCities()
-  );
+  const {
+    data: citiesData,
+    pagination: citiesPagination,
+    customPagination: citiesCustomPagination,
+    setCustomPagination: citiesSetCustomPagination,
+  } = useStoreData(useStoreCities());
   const [placeOfReceiptModal, setPlaceOfReceiptModal] = useState(false);
   const [placeOfDeliveryModal, setPlaceOfDeliveryModal] = useState(false);
   const [cityColumn, setCityColumn] = useState<ColDef[]>([
@@ -229,9 +235,12 @@ export default function DetailShipmentOrder() {
       shipmentVesselDetail: newData,
     });
   };
-  const { data: vesselsData, pagination: vesselsPagination } = useStoreData(
-    useStoreVessel()
-  );
+  const {
+    data: vesselsData,
+    pagination: vesselsPagination,
+    customPagination: vesselsCustomPagination,
+    setCustomPagination: vesselsSetCustomPagination,
+  } = useStoreData(useStoreVessel());
   const [vesselModal, setVesselModal] = useState(false);
   const [vesselColumn, setVesselColumn] = useState<ColDef[]>([
     { field: "code", headerName: "Code", cellStyle: { textAlign: "center" } },
@@ -333,8 +342,12 @@ export default function DetailShipmentOrder() {
     { field: "fromCode", headerName: "BLFormCode" },
     { field: "fromName", headerName: "BLFormName" },
   ]);
-  const { data: billOfLadingData, pagination: billOfLadingPagination } =
-    useStoreData(useStoreBillOfLading());
+  const {
+    data: billOfLadingData,
+    pagination: billOfLadingPagination,
+    customPagination: billOfLadingCustomPagination,
+    setCustomPagination: billOfLadingSetCustomPagination,
+  } = useStoreData(useStoreBillOfLading());
   const setBillOfLading = (billOfLading: DataBillOfLading) => {
     if (billOfLading && billOfLading.id !== undefined) {
       setMutatedData({
@@ -364,9 +377,12 @@ export default function DetailShipmentOrder() {
     },
   ]);
   const [shipperInstructionModal, setShipperInstructionModal] = useState(false);
-  const { data: contactsData, pagination: contactsPagination } = useStoreData(
-    useStoreContact()
-  );
+  const {
+    data: contactsData,
+    pagination: contactsPagination,
+    customPagination: contactsCustomPagination,
+    setCustomPagination: contactsSetCustomPagination,
+  } = useStoreData(useStoreContact());
   const setShipperInstruction = (shipper: DataContact) => {
     if (shipper && shipper.id !== undefined) {
       setMutatedData({
@@ -587,9 +603,12 @@ export default function DetailShipmentOrder() {
     }
   };
 
-  const { data: airportsData, pagination: airportsPagination } = useStoreData(
-    useStoreBillOfLading()
-  );
+  const {
+    data: airportsData,
+    pagination: airportsPagination,
+    customPagination: airportsCustomPagination,
+    setCustomPagination: airportsSetCustomPagination,
+  } = useStoreData(useStoreBillOfLading());
   const [airportColumn, setAirportColumn] = useState<ColDef[]>([
     {
       field: "code",
@@ -875,7 +894,7 @@ export default function DetailShipmentOrder() {
                     className="hover:bg-gray-200"
                   >
                     <IoMdPrint className="mr-2 h-4 w-4" />
-                    Print DO
+                    Print SJ
                   </Button>
                   <Button
                     onClick={() => generatePDF1("tlx-print")}
@@ -1372,6 +1391,12 @@ export default function DetailShipmentOrder() {
                             totalData={portsPagination.totalData}
                             totalPages={portsPagination.totalPages}
                             setPage={portsPagination.setPage}
+                            addCustomPagination={(data) => {
+                              portsSetCustomPagination({
+                                ...portsCustomPagination,
+                                ...data,
+                              });
+                            }}
                           />
                           <Input
                             className="flex-1"
@@ -1407,6 +1432,12 @@ export default function DetailShipmentOrder() {
                             totalData={portsPagination.totalData}
                             totalPages={portsPagination.totalPages}
                             setPage={portsPagination.setPage}
+                            addCustomPagination={(data) => {
+                              portsSetCustomPagination({
+                                ...portsCustomPagination,
+                                ...data,
+                              });
+                            }}
                           />
                           <Input
                             id="name"
@@ -1554,6 +1585,12 @@ export default function DetailShipmentOrder() {
                             totalData={citiesPagination.totalData}
                             totalPages={citiesPagination.totalPages}
                             setPage={citiesPagination.setPage}
+                            addCustomPagination={(data) => {
+                              citiesSetCustomPagination({
+                                ...citiesCustomPagination,
+                                ...data,
+                              });
+                            }}
                           />
                           <Input
                             id="name"
@@ -1593,6 +1630,12 @@ export default function DetailShipmentOrder() {
                             totalData={citiesPagination.totalData}
                             totalPages={citiesPagination.totalPages}
                             setPage={citiesPagination.setPage}
+                            addCustomPagination={(data) => {
+                              citiesSetCustomPagination({
+                                ...citiesCustomPagination,
+                                ...data,
+                              });
+                            }}
                           />
                           <Input
                             className="flex-1"
@@ -1776,6 +1819,12 @@ export default function DetailShipmentOrder() {
                                           vesselsPagination.totalPages
                                         }
                                         setPage={vesselsPagination.setPage}
+                                        addCustomPagination={(data) => {
+                                          vesselsSetCustomPagination({
+                                            ...vesselsCustomPagination,
+                                            ...data,
+                                          });
+                                        }}
                                       />
                                     </div>
                                   </td>
@@ -1900,6 +1949,12 @@ export default function DetailShipmentOrder() {
                                         totalData={citiesPagination.totalData}
                                         totalPages={citiesPagination.totalPages}
                                         setPage={citiesPagination.setPage}
+                                        addCustomPagination={(data) => {
+                                          citiesSetCustomPagination({
+                                            ...citiesCustomPagination,
+                                            ...data,
+                                          });
+                                        }}
                                       />
                                       <Input
                                         disabled
@@ -2263,6 +2318,12 @@ export default function DetailShipmentOrder() {
                           totalData={portsPagination.totalData}
                           totalPages={portsPagination.totalPages}
                           setPage={portsPagination.setPage}
+                          addCustomPagination={(data) => {
+                            citiesSetCustomPagination({
+                              ...citiesCustomPagination,
+                              ...data,
+                            });
+                          }}
                         />
                         <Input
                           disabled
@@ -2304,6 +2365,12 @@ export default function DetailShipmentOrder() {
                           totalData={contactsPagination.totalData}
                           totalPages={contactsPagination.totalPages}
                           setPage={contactsPagination.setPage}
+                          addCustomPagination={(data) => {
+                            contactsSetCustomPagination({
+                              ...contactsCustomPagination,
+                              ...data,
+                            });
+                          }}
                         />
                         <Input
                           disabled
@@ -2365,6 +2432,12 @@ export default function DetailShipmentOrder() {
                           totalData={portsPagination.totalData}
                           totalPages={portsPagination.totalPages}
                           setPage={portsPagination.setPage}
+                          addCustomPagination={(data) => {
+                            portsSetCustomPagination({
+                              ...portsCustomPagination,
+                              ...data,
+                            });
+                          }}
                         />
                         <Input
                           disabled
@@ -2406,6 +2479,12 @@ export default function DetailShipmentOrder() {
                           totalData={contactsPagination.totalData}
                           totalPages={contactsPagination.totalPages}
                           setPage={contactsPagination.setPage}
+                          addCustomPagination={(data) => {
+                            contactsSetCustomPagination({
+                              ...contactsCustomPagination,
+                              ...data,
+                            });
+                          }}
                         />
 
                         <Input
@@ -2646,6 +2725,12 @@ export default function DetailShipmentOrder() {
                   totalData={contactsPagination.totalData}
                   totalPages={contactsPagination.totalPages}
                   setPage={contactsPagination.setPage}
+                  addCustomPagination={(data) => {
+                    contactsSetCustomPagination({
+                      ...contactsCustomPagination,
+                      ...data,
+                    });
+                  }}
                 />
                 <Input
                   disabled
@@ -2694,6 +2779,12 @@ export default function DetailShipmentOrder() {
                   totalData={contactsPagination.totalData}
                   totalPages={contactsPagination.totalPages}
                   setPage={contactsPagination.setPage}
+                  addCustomPagination={(data) => {
+                    contactsSetCustomPagination({
+                      ...contactsCustomPagination,
+                      ...data,
+                    });
+                  }}
                 />
                 <Input
                   disabled
@@ -2742,6 +2833,12 @@ export default function DetailShipmentOrder() {
                   totalData={contactsPagination.totalData}
                   totalPages={contactsPagination.totalPages}
                   setPage={contactsPagination.setPage}
+                  addCustomPagination={(data) => {
+                    contactsSetCustomPagination({
+                      ...contactsCustomPagination,
+                      ...data,
+                    });
+                  }}
                 />
                 <Input
                   disabled
@@ -2792,6 +2889,12 @@ export default function DetailShipmentOrder() {
                   totalData={contactsPagination.totalData}
                   totalPages={contactsPagination.totalPages}
                   setPage={contactsPagination.setPage}
+                  addCustomPagination={(data) => {
+                    contactsSetCustomPagination({
+                      ...contactsCustomPagination,
+                      ...data,
+                    });
+                  }}
                 />
                 <Input
                   disabled
@@ -2908,6 +3011,12 @@ export default function DetailShipmentOrder() {
                       totalData={billOfLadingPagination.totalData}
                       totalPages={billOfLadingPagination.totalPages}
                       setPage={billOfLadingPagination.setPage}
+                      addCustomPagination={(data) => {
+                        billOfLadingSetCustomPagination({
+                          ...billOfLadingCustomPagination,
+                          ...data,
+                        });
+                      }}
                     />
                     <Input
                       disabled
@@ -3133,6 +3242,12 @@ export default function DetailShipmentOrder() {
                         totalData={contactsPagination.totalData}
                         totalPages={contactsPagination.totalPages}
                         setPage={contactsPagination.setPage}
+                        addCustomPagination={(data) => {
+                          contactsSetCustomPagination({
+                            ...contactsCustomPagination,
+                            ...data,
+                          });
+                        }}
                       />
                       <Input
                         disabled
@@ -3390,6 +3505,12 @@ export default function DetailShipmentOrder() {
                             totalData={contactsPagination.totalData}
                             totalPages={contactsPagination.totalPages}
                             setPage={contactsPagination.setPage}
+                            addCustomPagination={(data) => {
+                              contactsSetCustomPagination({
+                                ...contactsCustomPagination,
+                                ...data,
+                              });
+                            }}
                           />
                           <Input
                             disabled
@@ -3452,6 +3573,12 @@ export default function DetailShipmentOrder() {
                             totalData={contactsPagination.totalData}
                             totalPages={contactsPagination.totalPages}
                             setPage={contactsPagination.setPage}
+                            addCustomPagination={(data) => {
+                              contactsSetCustomPagination({
+                                ...contactsCustomPagination,
+                                ...data,
+                              });
+                            }}
                           />
                           <Input
                             disabled
@@ -3512,6 +3639,12 @@ export default function DetailShipmentOrder() {
                             totalData={contactsPagination.totalData}
                             totalPages={contactsPagination.totalPages}
                             setPage={contactsPagination.setPage}
+                            addCustomPagination={(data) => {
+                              contactsSetCustomPagination({
+                                ...contactsCustomPagination,
+                                ...data,
+                              });
+                            }}
                           />
                           <Input
                             disabled
@@ -4106,6 +4239,12 @@ export default function DetailShipmentOrder() {
                   totalData={vesselsPagination.totalData}
                   totalPages={vesselsPagination.totalPages}
                   setPage={vesselsPagination.setPage}
+                  addCustomPagination={(data) => {
+                    vesselsSetCustomPagination({
+                      ...vesselsCustomPagination,
+                      ...data,
+                    });
+                  }}
                 />
               </div>
             </td>
@@ -4138,6 +4277,12 @@ export default function DetailShipmentOrder() {
                   totalData={citiesPagination.totalData}
                   totalPages={citiesPagination.totalPages}
                   setPage={citiesPagination.setPage}
+                  addCustomPagination={(data) => {
+                    citiesSetCustomPagination({
+                      ...citiesCustomPagination,
+                      ...data,
+                    });
+                  }}
                 />
                 <Input
                   disabled
@@ -4183,6 +4328,12 @@ export default function DetailShipmentOrder() {
                   totalData={airportsPagination.totalData}
                   totalPages={airportsPagination.totalPages}
                   setPage={airportsPagination.setPage}
+                  addCustomPagination={(data) => {
+                    airportsSetCustomPagination({
+                      ...airportsCustomPagination,
+                      ...data,
+                    });
+                  }}
                 />
                 <Input
                   disabled

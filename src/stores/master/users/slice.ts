@@ -18,13 +18,15 @@ export const createSlice: StateCreator<Slice, [], [], Slice> = (set, get) => ({
   setLimit: (limit) => set(() => ({ limit })),
   setPage: (page) => set(() => ({ page })),
 
-  getList: async (
-    { page, limit, departmentName } = { page: 0, limit: 10, departmentName: "" }
-  ) => {
-    if (!departmentName) departmentName = "";
+  getList: async (payload) => {
+    let { page, limit, ...filter } = payload;
     // if (get().data.length > 0) return get().data;
     return await getData(
-      `${process.env.NEXT_PUBLIC_BACKEND_API_URL}/${endpoint}?page=${page}&limit=${limit}&departmentName=${departmentName}`,
+      `${
+        process.env.NEXT_PUBLIC_BACKEND_API_URL
+      }/${endpoint}?page=${page}&limit=${limit}${Object.entries(filter)
+        .map(([key, value]) => `&${key}=${value}`)
+        .join("")}`,
       set,
       get
     );

@@ -241,7 +241,8 @@ export default function DetailShipmentOrder() {
   const {
     data: shipmentOrderData,
     pagination: shipmentOrderPagination,
-    setCustomPagination: setCustomPaginationShipmentOrder,
+    setCustomPagination: shipmentOrderSetCustomPagination,
+    customPagination: shipmentOrderCustomPagination,
   } = useStoreData(useStoreShipmentOrder());
   const [openAgentModal, setOpenAgentModal] = useState(false);
   const selectShipmentOrder = async (data: DataShipmentOrder) => {
@@ -257,7 +258,8 @@ export default function DetailShipmentOrder() {
   const {
     data: contactsData,
     pagination: contactsPagination,
-    setCustomPagination,
+    setCustomPagination: contactsSetCustomPagination,
+    customPagination: contactsCustomPagination,
   } = useStoreData(useStoreContact());
   const [customerModal, setcustomerModal] = useState(false);
   const setCustomerSelected = async (customer: DataContact) => {
@@ -330,9 +332,12 @@ export default function DetailShipmentOrder() {
     console.log(selectedIncomeCost);
   }, [selectedIncomeCost]);
 
-  const { data: accountsData, pagination: accountsPagination } = useStoreData(
-    useStoreAccounts()
-  );
+  const {
+    data: accountsData,
+    pagination: accountsPagination,
+    customPagination: accountsCustomPagination,
+    setCustomPagination: accountsSetCustomPagination,
+  } = useStoreData(useStoreAccounts());
   const [accountModal, setaccountModal] = useState(false);
   const [accountColumn, setaccountColumn] = useState<ColDef[]>([
     { field: "code", headerName: "Code", cellStyle: { textAlign: "center" } },
@@ -366,9 +371,12 @@ export default function DetailShipmentOrder() {
   //   }
   // }, [selectedIncomeCost.quantity, selectedIncomeCost.perUnitCost]);
 
-  const { data: usersData, pagination: usersPagination } = useStoreData(
-    useStoreUser()
-  );
+  const {
+    data: usersData,
+    pagination: usersPagination,
+    customPagination: usersCustomPagination,
+    setCustomPagination: usersSetCustomPagination,
+  } = useStoreData(useStoreUser());
   const [personalModal, setpersonalModal] = useState(false);
   const setMarketingSelected = (marketing: DataUser) => {
     if (marketing && marketing.id !== undefined) {
@@ -525,7 +533,7 @@ export default function DetailShipmentOrder() {
                         loading={false}
                         dataOnly
                         onOpenChange={(open) => {
-                          setCustomPaginationShipmentOrder({
+                          shipmentOrderSetCustomPagination({
                             estimateType: "Estimate",
                           });
                           shipmentOrderPagination.getList({
@@ -543,6 +551,12 @@ export default function DetailShipmentOrder() {
                         totalData={shipmentOrderPagination.totalData}
                         totalPages={shipmentOrderPagination.totalPages}
                         setPage={shipmentOrderPagination.setPage}
+                        addCustomPagination={(data) => {
+                          shipmentOrderSetCustomPagination({
+                            ...shipmentOrderCustomPagination,
+                            ...data,
+                          });
+                        }}
                       />
                     </div>
                   </div>
@@ -693,7 +707,7 @@ export default function DetailShipmentOrder() {
                           mutatedData.paymentTo === "Discount"
                             ? ""
                             : mutatedData.paymentTo;
-                        setCustomPagination({
+                        contactsSetCustomPagination({
                           searchByContactType,
                         });
                         contactsPagination.getList({
@@ -714,6 +728,12 @@ export default function DetailShipmentOrder() {
                       totalData={contactsPagination.totalData}
                       totalPages={contactsPagination.totalPages}
                       setPage={contactsPagination.setPage}
+                      addCustomPagination={(data) => {
+                        contactsSetCustomPagination({
+                          ...contactsCustomPagination,
+                          ...data,
+                        });
+                      }}
                     />
                     <Input
                       disabled
@@ -755,6 +775,12 @@ export default function DetailShipmentOrder() {
                       totalData={usersPagination.totalData}
                       totalPages={usersPagination.totalPages}
                       setPage={usersPagination.setPage}
+                      addCustomPagination={(data) => {
+                        usersSetCustomPagination({
+                          ...usersCustomPagination,
+                          ...data,
+                        });
+                      }}
                     />
                     <Input
                       disabled
@@ -908,6 +934,12 @@ export default function DetailShipmentOrder() {
                       totalData={accountsPagination.totalData}
                       totalPages={accountsPagination.totalPages}
                       setPage={accountsPagination.setPage}
+                      addCustomPagination={(data) => {
+                        accountsSetCustomPagination({
+                          ...accountsCustomPagination,
+                          ...data,
+                        });
+                      }}
                     />
                   </div>
 

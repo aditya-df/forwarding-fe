@@ -21,7 +21,8 @@ export default function ModalCreate({ open, close, save, data }: any) {
   const {
     data: bookingConfirmationData,
     pagination: bookingConfirmationPagination,
-    setCustomPagination,
+    customPagination: bookingConfirmationCustomPagination,
+    setCustomPagination: bookingConfirmationSetCustomPagination,
   } = useStoreData(useStoreBookingConfirmation());
 
   const [mutatedData, setMutatedData] = useState(new Data());
@@ -105,6 +106,12 @@ export default function ModalCreate({ open, close, save, data }: any) {
             totalData={bookingConfirmationPagination.totalData}
             totalPages={bookingConfirmationPagination.totalPages}
             setPage={bookingConfirmationPagination.setPage}
+            addCustomPagination={(data) => {
+              bookingConfirmationSetCustomPagination({
+                ...bookingConfirmationCustomPagination,
+                ...data,
+              });
+            }}
           />
         </div>
         <div className="grid grid-cols-5 gap-x-2">

@@ -51,9 +51,24 @@ interface modal {
   data?: any;
 }
 function ModalCreate({ open, save, close, data }: modal) {
-  const { data: citiesData, pagination: citiesPagination } = useStoreData(useStoreCities());
-  const { data: marketingData, pagination: marketingPagination } = useStoreData(useStoreUsers());
-  const { data: groupsData, pagination: groupsPagination } = useStoreData(useStoreGroups());
+  const {
+    data: citiesData,
+    pagination: citiesPagination,
+    customPagination: citiesCustomPagination,
+    setCustomPagination: citiesSetCustomPagination,
+  } = useStoreData(useStoreCities());
+  const {
+    data: marketingData,
+    pagination: marketingPagination,
+    customPagination: marketingCustomPagination,
+    setCustomPagination: marketingSetCustomPagination,
+  } = useStoreData(useStoreUsers());
+  const {
+    data: groupsData,
+    pagination: groupsPagination,
+    customPagination: groupCustomPagination,
+    setCustomPagination: groupSetCustomPagination,
+  } = useStoreData(useStoreGroups());
 
   const principlesStore = useStorePrinciples();
   const { data: principlesData } = principlesStore;
@@ -522,13 +537,18 @@ function ModalCreate({ open, save, close, data }: modal) {
                 rowData={citiesData}
                 dataOnly
                 setRowSelection={setCitySelected}
-
                 limit={citiesPagination.limit}
                 setLimit={citiesPagination.setLimit}
                 currentPage={citiesPagination.currentPage}
                 totalData={citiesPagination.totalData}
                 totalPages={citiesPagination.totalPages}
                 setPage={citiesPagination.setPage}
+                addCustomPagination={(data) => {
+                  citiesSetCustomPagination({
+                    ...citiesCustomPagination,
+                    ...data,
+                  });
+                }}
               />
               <Input
                 id="continent_name"
@@ -598,13 +618,18 @@ function ModalCreate({ open, save, close, data }: modal) {
                 rowData={marketingData}
                 dataOnly
                 setRowSelection={setMarketingSelected}
-
                 limit={marketingPagination.limit}
                 setLimit={marketingPagination.setLimit}
                 currentPage={marketingPagination.currentPage}
                 totalData={marketingPagination.totalData}
                 totalPages={marketingPagination.totalPages}
                 setPage={marketingPagination.setPage}
+                addCustomPagination={(data) => {
+                  marketingSetCustomPagination({
+                    ...marketingCustomPagination,
+                    ...data,
+                  });
+                }}
               />
               <Input
                 id="marketing_name"
@@ -929,13 +954,18 @@ function ModalCreate({ open, save, close, data }: modal) {
                     rowData={groupsData}
                     dataOnly
                     setRowSelection={setGroupSelected}
-
                     limit={groupsPagination.limit}
                     setLimit={groupsPagination.setLimit}
                     currentPage={groupsPagination.currentPage}
                     totalData={groupsPagination.totalData}
                     totalPages={groupsPagination.totalPages}
                     setPage={groupsPagination.setPage}
+                    addCustomPagination={(data) => {
+                      groupSetCustomPagination({
+                        ...groupCustomPagination,
+                        ...data,
+                      });
+                    }}
                   />
                   <Input
                     id="continent_name"
@@ -1130,8 +1160,14 @@ function ModalCreate({ open, save, close, data }: modal) {
 }
 
 export default function ContactPage() {
-  const store = useStore()
-  const { data: dataStore, pagination, loadData } = useStoreData(store);
+  const store = useStore();
+  const {
+    data: dataStore,
+    pagination,
+    loadData,
+    customPagination,
+    setCustomPagination,
+  } = useStoreData(store);
 
   const [columnDefs, setColumnDefs] = useState<ColDef[]>([
     {
@@ -1204,6 +1240,9 @@ export default function ContactPage() {
           totalData={pagination.totalData}
           totalPages={pagination.totalPages}
           setPage={pagination.setPage}
+          addCustomPagination={(data) => {
+            setCustomPagination({ ...customPagination, ...data });
+          }}
         />
       </div>
       <ModalCreate

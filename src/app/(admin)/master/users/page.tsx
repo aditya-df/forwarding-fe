@@ -48,7 +48,12 @@ interface modal {
 }
 function ModalCreate({ open, save, close, data }: modal) {
   const companiesStore = useStoreCompany();
-  const { data: companiesData, pagination } = useStoreData(companiesStore);
+  const {
+    data: companiesData,
+    pagination,
+    customPagination,
+    setCustomPagination,
+  } = useStoreData(companiesStore);
 
   const departmentStore = useStoreDepartment();
   const { data: departmentData } = departmentStore;
@@ -219,13 +224,15 @@ function ModalCreate({ open, save, close, data }: modal) {
                 rowData={companiesData}
                 dataOnly
                 setRowSelection={setCitySelected}
-
                 limit={pagination.limit}
                 setLimit={pagination.setLimit}
                 currentPage={pagination.currentPage}
                 totalData={pagination.totalData}
                 totalPages={pagination.totalPages}
                 setPage={pagination.setPage}
+                addCustomPagination={(data) => {
+                  setCustomPagination({ ...customPagination, ...data });
+                }}
               />
               <Input
                 id="company_name"
@@ -397,8 +404,14 @@ function ModalCreate({ open, save, close, data }: modal) {
 }
 
 export default function UserPage() {
-  const store = useStore();  
-  const { data: dataStore, pagination, loadData } = useStoreData(store);
+  const store = useStore();
+  const {
+    data: dataStore,
+    pagination,
+    loadData,
+    customPagination,
+    setCustomPagination,
+  } = useStoreData(store);
 
   const [columnDefs, setColumnDefs] = useState<ColDef[]>([
     {
@@ -460,13 +473,15 @@ export default function UserPage() {
           setModalType={setModalType}
           reload={loadData}
           setRowSelection={setSelectedData}
-
           limit={pagination.limit}
           setLimit={pagination.setLimit}
           currentPage={pagination.currentPage}
           totalData={pagination.totalData}
           totalPages={pagination.totalPages}
           setPage={pagination.setPage}
+          addCustomPagination={(data) => {
+            setCustomPagination({ ...customPagination, ...data });
+          }}
         />
       </div>
 

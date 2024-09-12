@@ -26,9 +26,9 @@ function useStoreData<T>(store: Slice<T>) {
 
   useEffect(() => {
     loadData();
-  }, [pagination.limit, pagination.page]);
+  }, [pagination.limit, pagination.page, customPagination]);
 
-  return { data, pagination, loadData, setCustomPagination };
+  return { data, pagination, loadData, customPagination, setCustomPagination };
 }
 
 export default useStoreData;

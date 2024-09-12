@@ -64,9 +64,12 @@ export default function DetailShipmentOrder() {
   const { id } = params;
 
   const [incomeCostCustomer, setincomeCostCustomer] = useState(false);
-  const { data: contactsData, pagination: contactsPagination } = useStoreData(
-    useStoreContact()
-  );
+  const {
+    data: contactsData,
+    pagination: contactsPagination,
+    customPagination: contactsCustomPagination,
+    setCustomPagination: contactsSetCustomPagination,
+  } = useStoreData(useStoreContact());
   const contactColumn: ColDef[] = [
     {
       field: "id",
@@ -86,9 +89,12 @@ export default function DetailShipmentOrder() {
   ];
 
   const [accountModal, setaccountModal] = useState(false);
-  const { data: accountsData, pagination: accountsPagination } = useStoreData(
-    useStoreAccounts()
-  );
+  const {
+    data: accountsData,
+    pagination: accountsPagination,
+    customPagination: accountsCustomPagination,
+    setCustomPagination: accountsSetCustomPagination,
+  } = useStoreData(useStoreAccounts());
   const accountColumn: ColDef[] = [
     {
       field: "code",
@@ -168,8 +174,12 @@ export default function DetailShipmentOrder() {
 
   const principlesStore = useStorePrinciples();
 
-  const { data: shipmentOrderData, pagination: shipmentOrderPagination } =
-    useStoreData(useStoreShipmentOrder());
+  const {
+    data: shipmentOrderData,
+    pagination: shipmentOrderPagination,
+    customPagination: shipmentOrderCustomPagination,
+    setCustomPagination: shipmentOrderSetCustomPagination,
+  } = useStoreData(useStoreShipmentOrder());
   const [shipmentOrderModal, setShipmentOrderModal] = useState(false);
   const shipmentOrderColumn: ColDef[] = [
     {
@@ -700,6 +710,12 @@ export default function DetailShipmentOrder() {
                     totalData={shipmentOrderPagination.totalData}
                     totalPages={shipmentOrderPagination.totalPages}
                     setPage={shipmentOrderPagination.setPage}
+                    addCustomPagination={(data) => {
+                      shipmentOrderSetCustomPagination({
+                        ...shipmentOrderCustomPagination,
+                        ...data,
+                      });
+                    }}
                   />
                 </div>
               </div>
@@ -1135,7 +1151,6 @@ export default function DetailShipmentOrder() {
                   dataOnly
                   rowData={getRowDataItem("Cost EMKL")}
                   setRowSelection={(value) => {
-                    console.log({ ...inputIncomeCostItem, ...value });
                     setInputIncomeCostItem({
                       ...inputIncomeCostItem,
                       ...value,
@@ -1623,6 +1638,12 @@ export default function DetailShipmentOrder() {
                   totalData={contactsPagination.totalData}
                   totalPages={contactsPagination.totalPages}
                   setPage={contactsPagination.setPage}
+                  addCustomPagination={(data) => {
+                    contactsSetCustomPagination({
+                      ...contactsCustomPagination,
+                      ...data,
+                    });
+                  }}
                 />
                 <Input disabled value={inputIncomeCostItem?.customer?.name} />
               </div>
@@ -1654,6 +1675,12 @@ export default function DetailShipmentOrder() {
                     totalData={accountsPagination.totalData}
                     totalPages={accountsPagination.totalPages}
                     setPage={accountsPagination.setPage}
+                    addCustomPagination={(data) => {
+                      accountsSetCustomPagination({
+                        ...accountsCustomPagination,
+                        ...data,
+                      });
+                    }}
                   />
                 </div>
                 <RadioGroup
@@ -1845,11 +1872,7 @@ export default function DetailShipmentOrder() {
       </Modal>
 
       <ModalConfirmation
-        open={
-          modalType === "delete" &&
-          inputIncomeCostItem?.id != null &&
-          "id" in inputIncomeCostItem
-        }
+        open={modalType === "delete"}
         close={closeModal}
         save={handleDelete}
       />

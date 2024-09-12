@@ -1,212 +1,296 @@
-"use client"
+"use client";
 
-import { useEffect, useState } from 'react'
+import { useEffect, useState } from "react";
 import { ColDef } from "ag-grid-community";
 
-import { useStore } from '@/stores/master/countries/useStore'
-import { dateFormat } from '@/lib/utils'
-import { Data } from '@/stores/master/countries/model';
-import { useStore as useStoreContinent } from '@/stores/master/continents/useStore'
-import { Data as DataContinent } from '@/stores/master/continents/model'
+import { useStore } from "@/stores/master/countries/useStore";
+import { dateFormat } from "@/lib/utils";
+import { Data } from "@/stores/master/countries/model";
+import { useStore as useStoreContinent } from "@/stores/master/continents/useStore";
+import { Data as DataContinent } from "@/stores/master/continents/model";
 
-import Table from '@/components/layouts/table'
-import { Button } from '@/components/ui/button';
+import Table from "@/components/layouts/table";
+import { Button } from "@/components/ui/button";
 import {
-    Dialog,
-    DialogContent,
-    DialogHeader,
-    DialogTitle,
-    DialogDescription,
-    DialogTrigger
-} from "@/components/ui/dialog"
-import { Label } from "@/components/ui/label"
-import { Input } from "@/components/ui/input"
-import { Cross2Icon, FilePlusIcon } from '@radix-ui/react-icons';
+  Dialog,
+  DialogContent,
+  DialogHeader,
+  DialogTitle,
+  DialogDescription,
+  DialogTrigger,
+} from "@/components/ui/dialog";
+import { Label } from "@/components/ui/label";
+import { Input } from "@/components/ui/input";
+import { Cross2Icon, FilePlusIcon } from "@radix-ui/react-icons";
 
-import ModalConfirmation from '@/components/widget/modal/modalConfirmation';
-import ModalNotification from '@/components/widget/modal/modalNotification';
-import useStoreData from '@/hooks/general/useStoreData';
+import ModalConfirmation from "@/components/widget/modal/modalConfirmation";
+import ModalNotification from "@/components/widget/modal/modalNotification";
+import useStoreData from "@/hooks/general/useStoreData";
 
 interface modal {
-    open: boolean
-    save: (data: any) => void
-    close: () => void
-    data?: any
+  open: boolean;
+  save: (data: any) => void;
+  close: () => void;
+  data?: any;
 }
 function ModalCreate({ open, save, close, data }: modal) {
-    const continentsStore = useStoreContinent()
-    const { data: continentsData } = useStoreData(continentsStore);
+  const continentsStore = useStoreContinent();
+  const { data: continentsData } = useStoreData(continentsStore);
 
-    const [mutatedData, setMutatedData] = useState(new Data())
-    useEffect(() => {
-        setMutatedData({ ...data })
-    }, [data])
+  const [mutatedData, setMutatedData] = useState(new Data());
+  useEffect(() => {
+    setMutatedData({ ...data });
+  }, [data]);
 
-    const [columnDefs, setColumnDefs] = useState<ColDef[]>([
-        { field: "code", headerName: 'Int. Continent', cellStyle: { textAlign: 'center' } },
-        { field: "name", headerName: 'Continent Name' },
-    ])
+  const [columnDefs, setColumnDefs] = useState<ColDef[]>([
+    {
+      field: "code",
+      headerName: "Int. Continent",
+      cellStyle: { textAlign: "center" },
+    },
+    { field: "name", headerName: "Continent Name" },
+  ]);
 
-    const [continentModal, setContinentModal] = useState(false)
-    const setContinentSelected = (continent: DataContinent) => {
-        if (continent && continent.id !== undefined) {
-            setContinentModal(false)
-            setMutatedData({ ...mutatedData, continent: { name: continent.name, id: continent.id, code: continent.code } })
-        }
+  const [continentModal, setContinentModal] = useState(false);
+  const setContinentSelected = (continent: DataContinent) => {
+    if (continent && continent.id !== undefined) {
+      setContinentModal(false);
+      setMutatedData({
+        ...mutatedData,
+        continent: {
+          name: continent.name,
+          id: continent.id,
+          code: continent.code,
+        },
+      });
     }
+  };
 
-    return (
-        <Dialog open={open} onOpenChange={close}>
-            <DialogContent className="sm:max-w-[800px] max-h-[90vh] overflow-y-auto pt-0">
-                <DialogHeader className='sticky top-0 bg-background pt-6 pb-2 border-b'>
-                    <DialogTitle>Master Country</DialogTitle>
-                    <DialogDescription className='mt-2'>
-                        <Button onClick={() => save(mutatedData)} variant={'ghost'} size={'sm'} type='submit' className='hover:bg-gray-200'>
-                            <FilePlusIcon className="mr-2 h-4 w-4" />Save
-                        </Button>
-                        <Button onClick={close} variant={'ghost'} size={'sm'} className='hover:bg-gray-200'>
-                            <Cross2Icon className="mr-2 h-4 w-4" />Close
-                        </Button>
-                    </DialogDescription>
-                </DialogHeader>
+  return (
+    <Dialog open={open} onOpenChange={close}>
+      <DialogContent className="sm:max-w-[800px] max-h-[90vh] overflow-y-auto pt-0">
+        <DialogHeader className="sticky top-0 bg-background pt-6 pb-2 border-b">
+          <DialogTitle>Master Country</DialogTitle>
+          <DialogDescription className="mt-2">
+            <Button
+              onClick={() => save(mutatedData)}
+              variant={"ghost"}
+              size={"sm"}
+              type="submit"
+              className="hover:bg-gray-200"
+            >
+              <FilePlusIcon className="mr-2 h-4 w-4" />
+              Save
+            </Button>
+            <Button
+              onClick={close}
+              variant={"ghost"}
+              size={"sm"}
+              className="hover:bg-gray-200"
+            >
+              <Cross2Icon className="mr-2 h-4 w-4" />
+              Close
+            </Button>
+          </DialogDescription>
+        </DialogHeader>
 
-                <div className="grid gap-4 py-4">
-                    <div className="grid grid-cols-4 gap-4 items-center">
-                        <Label htmlFor="code" className="text-right">
-                            Code
-                        </Label>
-                        <Input id="code" className="col-span-3" disabled value={mutatedData.id?.toString()?.padStart(6, '0')} />
-                    </div>
-                    <div className="grid grid-cols-4 gap-4 items-center">
-                        <Label htmlFor="int-name" className="text-right">
-                            International Code
-                        </Label>
-                        <Input
-                            id="int-name"
-                            className="col-span-3"
-                            value={mutatedData.internationalCode}
-                            onChange={(e) => setMutatedData({ ...mutatedData, internationalCode: e.target.value })}
-                        />
-                    </div>
-                    <div className="grid grid-cols-4 gap-4 items-center">
-                        <Label htmlFor="initial-company" className="text-right">
-                            Name
-                        </Label>
-                        <Input
-                            id="initial-company"
-                            className="col-span-3"
-                            value={mutatedData.name}
-                            onChange={(e) => setMutatedData({ ...mutatedData, name: e.target.value })}
-                        />
-                    </div>
-                    <div className="grid grid-cols-4 gap-4 items-center">
-                        <Label htmlFor="city" className="text-right">
-                            Continent
-                        </Label>
-                        <div className="col-span-3 flex gap-2">
-                            <Input id="continent_code" className="w-16" disabled value={mutatedData.continent?.name} />
-                            <Dialog open={continentModal} onOpenChange={setContinentModal}>
-                                <DialogTrigger>
-                                    <Button variant={'outline'}>:</Button>
-                                </DialogTrigger>
-                                <DialogContent>
-                                    <div className="mb-2 flex items-center justify-between">
-                                        <h1 className="text-2xl font-bold">Continents</h1>
-                                    </div>
-                                    <Table
-                                        rowData={continentsData}
-                                        columnDefs={columnDefs}
-                                        dataOnly
-                                        setRowSelection={setContinentSelected}
-                                    />
-                                </DialogContent>
-                            </Dialog>
-                            <Input id="continent_name" className="flex-1" value={mutatedData.continent?.name} disabled />
-                        </div>
-                    </div>
-                </div>
-            </DialogContent>
-        </Dialog>
-    )
+        <div className="grid gap-4 py-4">
+          <div className="grid grid-cols-4 gap-4 items-center">
+            <Label htmlFor="code" className="text-right">
+              Code
+            </Label>
+            <Input
+              id="code"
+              className="col-span-3"
+              disabled
+              value={mutatedData.id?.toString()?.padStart(6, "0")}
+            />
+          </div>
+          <div className="grid grid-cols-4 gap-4 items-center">
+            <Label htmlFor="int-name" className="text-right">
+              International Code
+            </Label>
+            <Input
+              id="int-name"
+              className="col-span-3"
+              value={mutatedData.internationalCode}
+              onChange={(e) =>
+                setMutatedData({
+                  ...mutatedData,
+                  internationalCode: e.target.value,
+                })
+              }
+            />
+          </div>
+          <div className="grid grid-cols-4 gap-4 items-center">
+            <Label htmlFor="initial-company" className="text-right">
+              Name
+            </Label>
+            <Input
+              id="initial-company"
+              className="col-span-3"
+              value={mutatedData.name}
+              onChange={(e) =>
+                setMutatedData({ ...mutatedData, name: e.target.value })
+              }
+            />
+          </div>
+          <div className="grid grid-cols-4 gap-4 items-center">
+            <Label htmlFor="city" className="text-right">
+              Continent
+            </Label>
+            <div className="col-span-3 flex gap-2">
+              <Input
+                id="continent_code"
+                className="w-16"
+                disabled
+                value={mutatedData.continent?.name}
+              />
+              <Dialog open={continentModal} onOpenChange={setContinentModal}>
+                <DialogTrigger>
+                  <Button variant={"outline"}>:</Button>
+                </DialogTrigger>
+                <DialogContent>
+                  <div className="mb-2 flex items-center justify-between">
+                    <h1 className="text-2xl font-bold">Continents</h1>
+                  </div>
+                  <Table
+                    rowData={continentsData}
+                    columnDefs={columnDefs}
+                    dataOnly
+                    setRowSelection={setContinentSelected}
+                  />
+                </DialogContent>
+              </Dialog>
+              <Input
+                id="continent_name"
+                className="flex-1"
+                value={mutatedData.continent?.name}
+                disabled
+              />
+            </div>
+          </div>
+        </div>
+      </DialogContent>
+    </Dialog>
+  );
 }
 
 export default function CountryPage() {
-    const store = useStore()
-    const { data: dataStore, pagination, loadData } = useStoreData(store);
+  const store = useStore();
+  const {
+    data: dataStore,
+    pagination,
+    loadData,
+    customPagination,
+    setCustomPagination,
+  } = useStoreData(store);
 
-    const [columnDefs, setColumnDefs] = useState<ColDef[]>([
-        {
-            field: "isDeleted",
-            headerName: 'del', width: 100,
-        },
-        { field: "internationalCode", headerName: 'Int. Code', cellStyle: { textAlign: 'center' } },
-        { field: "name", headerName: 'Country Name', initialWidth: 300 },
-        { field: "continent.code", headerName: 'Int. Continent', cellStyle: { textAlign: 'center' } },
-        { field: "continent.name", headerName: 'Continent Name' },
-        { field: "createdAt", headerName: 'Entry Date', valueFormatter: p => dateFormat(p.value) },
-    ])
+  const [columnDefs, setColumnDefs] = useState<ColDef[]>([
+    {
+      field: "isDeleted",
+      headerName: "del",
+      width: 100,
+    },
+    {
+      field: "internationalCode",
+      headerName: "Int. Code",
+      cellStyle: { textAlign: "center" },
+    },
+    { field: "name", headerName: "Country Name", initialWidth: 300 },
+    {
+      field: "continent.code",
+      headerName: "Int. Continent",
+      cellStyle: { textAlign: "center" },
+    },
+    { field: "continent.name", headerName: "Continent Name" },
+    {
+      field: "createdAt",
+      headerName: "Entry Date",
+      valueFormatter: (p) => dateFormat(p.value),
+    },
+  ]);
 
-    const [selectedData, setSelectedData] = useState<Data>()
-    const [modalType, setModalType] = useState('')
-    const closeModal = () => {
-        setModalType('')
+  const [selectedData, setSelectedData] = useState<Data>();
+  const [modalType, setModalType] = useState("");
+  const closeModal = () => {
+    setModalType("");
+  };
+
+  const handleSaveModal = (data: any) => {
+    if (modalType === "edit") {
+      store.update(data);
+    } else {
+      store.create(data);
     }
-
-    const handleSaveModal = (data: any) => {
-        if (modalType === 'edit') {
-            store.update(data)
-        } else {
-            store.create(data)
-        }
-        closeModal()
-        setSelectedData(new Data())
+    closeModal();
+    setSelectedData(new Data());
+  };
+  const handleDelete = () => {
+    if (selectedData?.id) {
+      store.delete(selectedData.id);
+      closeModal();
+      setSelectedData(new Data());
     }
-    const handleDelete = () => {
-        if (selectedData?.id) {
-            store.delete(selectedData.id)
-            closeModal()
-            setSelectedData(new Data())
-        }
+  };
+  useEffect(() => {
+    if (modalType === "create") {
+      setSelectedData(new Data());
     }
-    useEffect(() => {
-        if (modalType === 'create') {
-            setSelectedData(new Data())
+  }, [modalType]);
+
+  return (
+    <div className="p-4 sm:p-6 md:p-8">
+      <div className="mb-2 flex items-center justify-between">
+        <h1 className="text-2xl font-bold">Master Countries</h1>
+      </div>
+      <div>
+        <Table
+          loading={pagination.loading}
+          rowData={dataStore}
+          columnDefs={columnDefs}
+          setModalType={setModalType}
+          reload={loadData}
+          setRowSelection={setSelectedData}
+          limit={pagination.limit}
+          setLimit={pagination.setLimit}
+          currentPage={pagination.currentPage}
+          totalData={pagination.totalData}
+          totalPages={pagination.totalPages}
+          setPage={pagination.setPage}
+          addCustomPagination={(data) => {
+            setCustomPagination({ ...customPagination, ...data });
+          }}
+        />
+      </div>
+      <ModalCreate
+        open={
+          modalType === "create" ||
+          (modalType === "edit" &&
+            selectedData?.name != null &&
+            "name" in selectedData)
         }
-    }, [modalType])
-
-    return (
-        <div className="p-4 sm:p-6 md:p-8">
-            <div className="mb-2 flex items-center justify-between">
-                <h1 className="text-2xl font-bold">Master Countries</h1>
-            </div>
-            <div>
-                <Table
-                    loading={pagination.loading}
-                    rowData={dataStore}
-                    columnDefs={columnDefs}
-                    setModalType={setModalType}
-                    reload={loadData}
-                    setRowSelection={setSelectedData}
-
-                    limit={pagination.limit}
-                    setLimit={pagination.setLimit}
-                    currentPage={pagination.currentPage}
-                    totalData={pagination.totalData}
-                    totalPages={pagination.totalPages}
-                    setPage={pagination.setPage}
-                />
-            </div>
-            <ModalCreate
-                open={modalType === 'create' || (modalType === 'edit' && selectedData?.name != null && 'name' in selectedData)}
-                close={closeModal}
-                save={handleSaveModal}
-                data={selectedData}
-            />
-            <ModalConfirmation open={modalType === 'delete' && selectedData?.name != null && 'id' in selectedData} close={closeModal} save={handleDelete} />
-            <ModalNotification
-                open={(modalType === 'delete' || modalType === 'edit') && selectedData?.name == null}
-                close={closeModal} save={handleDelete}
-            />
-        </div>
-    )
+        close={closeModal}
+        save={handleSaveModal}
+        data={selectedData}
+      />
+      <ModalConfirmation
+        open={
+          modalType === "delete" &&
+          selectedData?.name != null &&
+          "id" in selectedData
+        }
+        close={closeModal}
+        save={handleDelete}
+      />
+      <ModalNotification
+        open={
+          (modalType === "delete" || modalType === "edit") &&
+          selectedData?.name == null
+        }
+        close={closeModal}
+        save={handleDelete}
+      />
+    </div>
+  );
 }

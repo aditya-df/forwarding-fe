@@ -16,6 +16,8 @@ export const useTable = () => {
     data: dataEstimateProfitLoss,
     pagination,
     loadData,
+    customPagination,
+    setCustomPagination,
   } = useStoreData(storeEstimateProfitLoss);
 
   const [selectedData, setSelectedData] = useState<any>();
@@ -139,6 +141,8 @@ export const useTable = () => {
     data: dataEstimateProfitLoss,
     columnDefs,
     pagination,
+    customPagination,
+    setCustomPagination,
     loadData,
     openDetailPage,
     addNewEPL,

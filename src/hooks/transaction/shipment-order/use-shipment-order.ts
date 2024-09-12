@@ -53,7 +53,7 @@ export const useTable = () => {
       headerName: "del",
       width: 100,
     },
-    { field: "id", headerName: "Shipment", cellStyle: { textAlign: "center" } },
+    { field: "shipmentOrderNumber", headerName: "Shipment", cellStyle: { textAlign: "center" } },
     { field: "bookingConfirmation.bookingNumber", headerName: "Booking No" },
     { field: "loadStatus", headerName: "Load" },
     { field: "shipmentOrderStatus", headerName: "Status" },

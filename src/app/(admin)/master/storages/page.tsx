@@ -295,7 +295,13 @@ function ModalCreateDescription({ open, save, close, data }: modal) {
 
 export default function StoragePage() {
   const store = useStore();
-  const { data: dataStore, pagination, loadData } = useStoreData(store);
+  const {
+    data: dataStore,
+    pagination,
+    loadData,
+    customPagination,
+    setCustomPagination,
+  } = useStoreData(store);
 
   const [columnDefs, setColumnDefs] = useState<ColDef[]>([
     {
@@ -359,13 +365,15 @@ export default function StoragePage() {
           setModalType={setModalType}
           reload={loadData}
           setRowSelection={setSelectedData}
-
           limit={pagination.limit}
           setLimit={pagination.setLimit}
           currentPage={pagination.currentPage}
           totalData={pagination.totalData}
           totalPages={pagination.totalPages}
           setPage={pagination.setPage}
+          addCustomPagination={(data) => {
+            setCustomPagination({ ...customPagination, ...data });
+          }}
         />
       </div>
       <ModalCreate

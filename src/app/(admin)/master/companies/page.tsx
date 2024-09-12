@@ -37,7 +37,12 @@ interface modal {
 }
 function ModalCreate({ open, save, close, data }: modal) {
   const citiesStore = useStoreCity();
-  const { data: citiesData, pagination: citiesPagination } = useStoreData(citiesStore);
+  const {
+    data: citiesData,
+    pagination: citiesPagination,
+    customPagination,
+    setCustomPagination,
+  } = useStoreData(citiesStore);
 
   const [mutatedData, setMutatedData] = useState(new Data());
   useEffect(() => {
@@ -256,13 +261,15 @@ function ModalCreate({ open, save, close, data }: modal) {
                     columnDefs={columnDefs}
                     dataOnly
                     setRowSelection={setCitySelected}
-
                     limit={citiesPagination.limit}
                     setLimit={citiesPagination.setLimit}
                     currentPage={citiesPagination.currentPage}
                     totalData={citiesPagination.totalData}
                     totalPages={citiesPagination.totalPages}
                     setPage={citiesPagination.setPage}
+                    addCustomPagination={(data) => {
+                      setCustomPagination({ ...customPagination, ...data });
+                    }}
                   />
                 </DialogContent>
               </Dialog>
@@ -392,7 +399,13 @@ function ModalCreate({ open, save, close, data }: modal) {
 
 export default function CompaniesPage() {
   const store = useStore();
-  const { data: dataStore, pagination, loadData } = useStoreData(store);
+  const {
+    data: dataStore,
+    pagination,
+    loadData,
+    customPagination,
+    setCustomPagination,
+  } = useStoreData(store);
 
   const [columnDefs, setColumnDefs] = useState<ColDef[]>([
     {
@@ -462,13 +475,15 @@ export default function CompaniesPage() {
           setModalType={setModalType}
           reload={loadData}
           setRowSelection={setSelectedData}
-
           limit={pagination.limit}
           setLimit={pagination.setLimit}
           currentPage={pagination.currentPage}
           totalData={pagination.totalData}
           totalPages={pagination.totalPages}
           setPage={pagination.setPage}
+          addCustomPagination={(data) => {
+            setCustomPagination({ ...customPagination, ...data });
+          }}
         />
       </div>
       <ModalCreate
