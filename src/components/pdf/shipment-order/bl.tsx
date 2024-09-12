@@ -284,6 +284,7 @@ export default function PageComponent() {
       <div className="content-header">
         <div>
           <div className="shipment-content line-clamp-5">
+            <h4 style={{ color: "white" }}>-</h4>
             <p>
               {mutatedData?.bookingConfirmation?.shipper
                 ? mutatedData?.bookingConfirmation?.shipper?.name
@@ -292,20 +293,21 @@ export default function PageComponent() {
             <p>{mutatedData?.bookingConfirmation?.shipperAddress}</p>
           </div>
           <div className="consignee-content">
+            <h4 style={{ color: "white" }}>-</h4>
             <p>{mutatedData?.bookingConfirmation?.consignee?.name}</p>
             <p className="break-words">
               {mutatedData?.bookingConfirmation?.consigneeAddress}
             </p>
           </div>
           <div className="nparty-content">
-            <h4>Notify Party</h4>
+            <h4 style={{ color: "white" }}>-</h4>
             <p>{mutatedData?.bookingConfirmation?.bookingParty?.name}</p>
             <p className="break-words">
               {mutatedData?.bookingConfirmation?.bookingPartyAddress}
             </p>
           </div>
           <div className="vessel-info">
-            <h4>Ocean Vessel/Voy.No</h4>
+            <h4 style={{ color: "white" }}>-</h4>
             <p>
               {feederVessel?.vessel?.vesselName}/{feederVessel?.voyage}
             </p>
@@ -313,7 +315,7 @@ export default function PageComponent() {
           <div className="source-info">
             <div className="source-detail">
               <div>
-                <h4>Port of Loading</h4>
+                <h4 style={{ color: "white" }}>-</h4>
                 <p>
                   {mutatedData?.portLoading?.city
                     ? mutatedData?.portLoading?.city?.name
@@ -325,7 +327,7 @@ export default function PageComponent() {
                 </p>
               </div>
               <div>
-                <h4>Place of Receipt</h4>
+                <h4 style={{ color: "white" }}>-</h4>
                 <p>
                   {mutatedData?.receipt ? mutatedData?.receipt?.name : ""},{" "}
                   {mutatedData?.receipt?.country
@@ -355,7 +357,7 @@ export default function PageComponent() {
       <div className="content-primary">
         <div className="port-information">
           <div>
-            <h4>Port of Discharge</h4>
+            <h4 style={{ color: "white" }}>-</h4>
             <p>
               {mutatedData?.portDischarge?.city
                 ? mutatedData?.portDischarge?.city?.name
@@ -367,7 +369,7 @@ export default function PageComponent() {
             </p>
           </div>
           <div>
-            <h4>Place of Delivery</h4>
+            <h4 style={{ color: "white" }}>-</h4>
             <p>
               {mutatedData?.delivery ? mutatedData?.delivery?.name : ""},{" "}
               {mutatedData?.delivery?.country
@@ -416,7 +418,7 @@ export default function PageComponent() {
         </table>
         <div className="container-info">
           <div className="container-info-title">
-            <h4>Total Number of Container or Packages (in Words)</h4>
+            <h4 style={{ color: "white" }}>-</h4>
           </div>
           <div className="container-info-body">
             <p>{mutatedData?.totalNumberContainer}</p>
@@ -426,7 +428,7 @@ export default function PageComponent() {
           <div className="footer-left-panel">
             <div className="destination-info">
               <div className="destination-detail">
-                <h4>Loaded in or Part of Container</h4>
+                <h4 style={{ color: "white" }}>-</h4>
                 <p>
                   {mutatedData.shipmentContainerDetail &&
                   mutatedData.shipmentContainerDetail?.length > 0
@@ -435,26 +437,26 @@ export default function PageComponent() {
                 </p>
               </div>
               <div className="service-type">
-                <h4>Type of Service</h4>
+                <h4 style={{ color: "white" }}>-</h4>
                 <p>{mutatedData?.typeOfService}</p>
               </div>
             </div>
             <div className="freight-info">
-              <h4>Freight and Charges :</h4>
+              <h4 style={{ color: "white" }}>-</h4>
               <p>{mutatedData?.freightStatusOBL}</p>
             </div>
             <div className="freight-detail">
               <div className="freight-amount">
-                <h4>Freight Amount</h4>
+                <h4 style={{ color: "white" }}>-</h4>
                 <p>{mutatedData?.freightAmount}</p>
               </div>
               <div className="freight-payable">
-                <h4>Freight Payable at</h4>
+                <h4 style={{ color: "white" }}>-</h4>
                 <p>{mutatedData?.freightPayable}</p>
               </div>
             </div>
             <div className="delivery-agent">
-              <h4>Delivery Agent</h4>
+              <h4 style={{ color: "white" }}>-</h4>
               <p>
                 {mutatedData?.bookingConfirmation?.bookingConfirmationDetail
                   ?.agent
@@ -479,7 +481,7 @@ export default function PageComponent() {
               </p>
             </div>
             <div className="issue-info">
-              <h4>Place and Date of Issue</h4>
+              <h4 style={{ color: "white" }}>-</h4>
               <p>
                 JAKARTA -{" "}
                 {format(mutatedData?.issueDate || new Date(), "MMMM dd, yyyy")}

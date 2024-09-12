@@ -17,14 +17,19 @@ export const createSlice: StateCreator<Slice, [], [], Slice> = (set, get) => ({
   setPage: (page) => set(() => ({ page })),
 
   getList: async (payload) => {
-    let { page, limit, estimateType, ...filter } = payload;
+    let { page, limit, estimateType, filter } = payload;
+
+    let searchFieldName = "";
+    let searchQuery = "";
+    if (filter) {
+      searchFieldName = filter.map((obj) => Object.keys(obj)[0]).join(",");
+      searchQuery = filter.map((obj) => Object.values(obj)[0]).join(",");
+    }
     // if (get().data.length > 0) return get().data;
     return await getData(
       `${process.env.NEXT_PUBLIC_BACKEND_API_URL}/${endpoint}?page=${page}&limit=${limit}` +
         (estimateType ? `&estimateType=${estimateType}` : "") +
-        `${Object.entries(filter)
-          .map(([key, value]) => `&${key}=${value}`)
-          .join("")}`,
+        `&searchFieldName=${searchFieldName}&searchQuery=${searchQuery}`,
       set,
       get
     );
