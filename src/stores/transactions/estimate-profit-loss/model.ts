@@ -122,8 +122,8 @@ export class IncomeCostItem {
         undefined,
         undefined,
         undefined,
-        1,
-        1,
+        undefined,
+        undefined,
         undefined,
         undefined
       ))

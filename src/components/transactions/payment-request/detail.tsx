@@ -46,6 +46,8 @@ import { NumericFormat } from "react-number-format";
 import { IncomeCostItem } from "@/stores/transactions/estimate-profit-loss/model";
 import { toast } from "@/components/ui/use-toast";
 import { useParams, useRouter } from "next/navigation";
+import { generateUUID } from "@/lib/utils";
+import ModalConfirmation from "@/components/widget/modal/modalConfirmation";
 
 export default function DetailShipmentOrder() {
   const params = useParams();
@@ -222,7 +224,13 @@ export default function DetailShipmentOrder() {
   ]);
 
   const [beingPaymentColumn, setBeingPaymentColumn] = useState<ColDef[]>([
-    { field: "id", headerName: "Code", cellStyle: { textAlign: "center" } },
+    {
+      field: "id",
+      headerName: "Code",
+      cellStyle: { textAlign: "center" },
+      valueFormatter: (p) =>
+        !isNaN(p.value as number) ? p.value.toString() : "",
+    },
     {
       field: "paidStatus",
       headerName: "Paid",
@@ -288,6 +296,7 @@ export default function DetailShipmentOrder() {
       const newData = {
         ...selectedIncomeCost,
         transactionType: "COST",
+        id: selectedIncomeCost?.id ?? generateUUID(),
       };
 
       newData.customerId =
@@ -301,26 +310,21 @@ export default function DetailShipmentOrder() {
         newData.convertedIDR = newData.totalAmount;
       }
 
-      if (!newData.id) {
-        // If the item doesn't have an id, it's new, so add it
-        return {
-          ...prevData,
-          incomeCostItem: [...prevData.incomeCostItem, newData],
-        };
+      const updatedIncomeCostItem = prevData.incomeCostItem.map((item) => {
+        if (item.id === newData.id) {
+          return newData;
+        }
+        return item;
+      });
+
+      if (!updatedIncomeCostItem.some((item) => item.id === newData.id)) {
+        updatedIncomeCostItem.push(newData);
       }
 
-      const itemExists = prevData.incomeCostItem.some(
-        (item) => item.id === newData.id
-      );
-
-      if (!itemExists) {
-        return {
-          ...prevData,
-          incomeCostItem: [...prevData.incomeCostItem, newData],
-        };
-      }
-
-      return prevData;
+      return {
+        ...prevData,
+        incomeCostItem: updatedIncomeCostItem,
+      };
     });
     setbeingPaymentModal(false);
     setSelectedIncomeCostItem({
@@ -387,6 +391,37 @@ export default function DetailShipmentOrder() {
         personalId: parseInt(marketing.id),
       });
     }
+  };
+
+  const [modalType, setModalType] = useState("");
+  const closeModal = () => {
+    setModalType("");
+  };
+  const handleDelete = async () => {
+    // if (inputIncomeCostItem?.id && mutatedData.shipmentOrder) {
+    //   const items = mutatedData.items.map((item: any) => {
+    //     if (item.groupName === inputIncomeCostItem.tabName) {
+    //       const items = item.items.filter(
+    //         (existingItem: any) => existingItem.id !== inputIncomeCostItem.id
+    //       );
+    //       return {
+    //         ...item,
+    //         items,
+    //       };
+    //     }
+    //     return item;
+    //   });
+    //   const count = countGroup(items);
+    //   setMutatedData({
+    //     ...mutatedData,
+    //     items,
+    //     ...count,
+    //   });
+    setSelectedIncomeCostItem({
+      ...IncomeCostItem.getInstance(),
+    });
+    closeModal();
+    // }
   };
 
   return (
@@ -1228,6 +1263,11 @@ export default function DetailShipmentOrder() {
             </tr>
           </table>
         </Modal>
+        <ModalConfirmation
+          open={modalType === "delete"}
+          close={closeModal}
+          save={handleDelete}
+        />
       </TitleContainer>
     </div>
   );

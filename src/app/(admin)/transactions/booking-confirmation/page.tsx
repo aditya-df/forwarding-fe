@@ -551,11 +551,6 @@ function ModalCreate({ open, save, close, data }: modal) {
   };
   const addItemIncome = () => {
     if (mutatedData.bookingConfirmationProfitloss?.incomeCost) {
-      console.log(
-        mutatedData.bookingConfirmationProfitloss?.incomeCost.some(
-          (item) => item.id === selectedIncomeCost.id
-        )
-      );
       setMutatedData({
         ...mutatedData,
         bookingConfirmationProfitloss: {

@@ -55,6 +55,7 @@ import {
   formatCurrencyIDR,
   formatCurrencyUSD,
   formatNumber,
+  generateUUID,
   removeCommas,
 } from "@/lib/utils";
 import ModalConfirmation from "@/components/widget/modal/modalConfirmation";
@@ -167,6 +168,11 @@ export default function DetailShipmentOrder() {
   ];
 
   const [containerInfoModal, setcontainerInfoModal] = useState(false);
+  useEffect(() => {
+    if (!containerInfoModal) {
+      resetInputIncomeCostItem();
+    }
+  }, [containerInfoModal]);
 
   const storeEPL = useStoreEPL();
   const { selectedData: selectedEPL, error, errorData } = storeEPL;
@@ -526,9 +532,18 @@ export default function DetailShipmentOrder() {
 
   const incomeCostStore = useStoreIncomeCostItem();
   const { error: errorIncomeCost } = incomeCostStore;
+  const resetInputIncomeCostItem = () => {
+    setInputIncomeCostItem({
+      ...IncomeCostItem.getInstance(),
+      customerType: inputIncomeCostItem.customerType,
+      transactionType: inputIncomeCostItem.transactionType,
+      tabName: inputIncomeCostItem.tabName,
+    });
+  };
   const saveIncomeCostItem = async () => {
     const obj = {
       ...inputIncomeCostItem,
+      id: inputIncomeCostItem?.id ?? generateUUID(),
       eplId:
         mutatedData.shipmentOrder?.bookingConfirmation
           ?.bookingConfirmationProfitloss.id,
@@ -547,20 +562,15 @@ export default function DetailShipmentOrder() {
 
     const items = mutatedData.items.map((item: any) => {
       if (item.groupName === inputIncomeCostItem.tabName) {
-        const items = item.items.map((existingItem: any) =>
-          existingItem.id === obj.id ? obj : existingItem
-        );
-
-        if (
-          !obj.id ||
-          !item.items.some((existingItem: any) => existingItem.id === obj.id)
-        ) {
-          items.push(obj);
-        }
-
         return {
           ...item,
-          items,
+          items: item.items.some(
+            (existingItem: any) => existingItem.id === obj.id
+          )
+            ? item.items.map((existing: any) =>
+                existing.id === obj.id ? { ...existing, ...obj } : existing
+              )
+            : [...item.items, obj],
         };
       }
       return item;
@@ -571,12 +581,7 @@ export default function DetailShipmentOrder() {
       items,
       ...count,
     });
-    setInputIncomeCostItem({
-      ...IncomeCostItem.getInstance(),
-      customerType: inputIncomeCostItem.customerType,
-      transactionType: inputIncomeCostItem.transactionType,
-      tabName: inputIncomeCostItem.tabName,
-    });
+    resetInputIncomeCostItem();
     setcontainerInfoModal(false);
   };
 
@@ -611,12 +616,7 @@ export default function DetailShipmentOrder() {
         items,
         ...count,
       });
-      setInputIncomeCostItem({
-        ...IncomeCostItem.getInstance(),
-        customerType: inputIncomeCostItem.customerType,
-        transactionType: inputIncomeCostItem.transactionType,
-        tabName: inputIncomeCostItem.tabName,
-      });
+      resetInputIncomeCostItem();
       closeModal();
     }
   };

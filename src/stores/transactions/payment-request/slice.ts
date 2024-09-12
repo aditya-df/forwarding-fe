@@ -51,6 +51,28 @@ export const createSlice: StateCreator<Slice, [], [], Slice> = (set, get) => ({
       id: parseInt(obj.id?.toString() || ""),
       customerId: parseInt(obj.customer?.id?.toString() || ""),
       personalId: parseInt(obj.personal?.id?.toString() || ""),
+      incomeCostItem: obj.incomeCostItem.map((item: any) => {
+        const {
+          id,
+          account,
+          customer,
+          fakturNumber,
+          fakturDate,
+          isDeleted,
+          createdAt,
+          updatedAt,
+          ...data
+        } = item;
+
+        const payload = {
+          ...data,
+        };
+        if (id && (typeof id === "number" || !isNaN(Number(id)))) {
+          payload.id = typeof id === "number" ? id : Number(id);
+        }
+
+        return payload;
+      }),
     };
     return await putData<any>(
       `${process.env.NEXT_PUBLIC_BACKEND_API_URL}/${endpoint}/header/${body.id}`,
