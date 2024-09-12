@@ -440,7 +440,7 @@ export default function PageComponent() {
                 <p>
                   {mutatedData.shipmentContainerDetail &&
                   mutatedData.shipmentContainerDetail?.length > 0
-                    ? mutatedData.shipmentContainerDetail[0].containerNumber
+                    ? `${mutatedData.shipmentContainerDetail[0].containerNumber} ${mutatedData.shipmentContainerDetail[0].sealNumber}`
                     : ""}
                 </p>
               </div>
