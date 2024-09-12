@@ -398,30 +398,53 @@ export default function DetailShipmentOrder() {
     setModalType("");
   };
   const handleDelete = async () => {
-    // if (inputIncomeCostItem?.id && mutatedData.shipmentOrder) {
-    //   const items = mutatedData.items.map((item: any) => {
-    //     if (item.groupName === inputIncomeCostItem.tabName) {
-    //       const items = item.items.filter(
-    //         (existingItem: any) => existingItem.id !== inputIncomeCostItem.id
-    //       );
-    //       return {
-    //         ...item,
-    //         items,
-    //       };
+    // setMutatedData((prevData) => {
+    //   const newData = {
+    //     ...selectedIncomeCost,
+    //     transactionType: "COST",
+    //     id: selectedIncomeCost?.id ?? generateUUID(),
+    //   };
+
+    //   newData.customerId =
+    //     mutatedData?.customerId?.toString() || mutatedData?.customer?.id;
+    //   newData.customerType = mutatedData?.paymentTo;
+    //   if (newData.kursType === "USD") {
+    //     newData.convertedUSD = newData.totalAmount;
+    //     newData.convertedIDR = 0;
+    //   } else {
+    //     newData.convertedUSD = 0;
+    //     newData.convertedIDR = newData.totalAmount;
+    //   }
+
+    //   const updatedIncomeCostItem = prevData.incomeCostItem.map((item) => {
+    //     if (item.id === newData.id) {
+    //       return newData;
     //     }
     //     return item;
     //   });
-    //   const count = countGroup(items);
-    //   setMutatedData({
-    //     ...mutatedData,
-    //     items,
-    //     ...count,
-    //   });
-    setSelectedIncomeCostItem({
-      ...IncomeCostItem.getInstance(),
-    });
-    closeModal();
-    // }
+
+    //   if (!updatedIncomeCostItem.some((item) => item.id === newData.id)) {
+    //     updatedIncomeCostItem.push(newData);
+    //   }
+
+    //   return {
+    //     ...prevData,
+    //     incomeCostItem: updatedIncomeCostItem,
+    //   };
+    // });
+    if (selectedIncomeCost?.id) {
+      const items = mutatedData.incomeCostItem.filter(
+        (existingItem: any) => existingItem.id !== selectedIncomeCost.id
+      );
+      setMutatedData({
+        ...mutatedData,
+        incomeCostItem: items,
+      });
+      setSelectedIncomeCostItem({
+        ...IncomeCostItem.getInstance(),
+      });
+      closeModal();
+    }
   };
 
   return (
@@ -852,7 +875,11 @@ export default function DetailShipmentOrder() {
                 >
                   Edit
                 </Button>
-                <Button size={"sm"} className="bg-green-500 hover:bg-green-600">
+                <Button
+                  size={"sm"}
+                  onClick={() => setModalType("delete")}
+                  className="bg-green-500 hover:bg-green-600"
+                >
                   Delete
                 </Button>
               </div>
