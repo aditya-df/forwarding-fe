@@ -116,11 +116,11 @@ const TableComponent: React.FC<TableComponentProps> = (props) => {
   const onFilterChanged = useCallback((e: FilterChangedEvent) => {
     const filter = {
       [e.columns[0].getColId()]:
-        e.api.getFilterModel()[e.columns[0].getColId()]?.filter,
+        e.api.getFilterModel()[e.columns[0].getColId()].filter,
     };
 
-    // console.log(filter);
-    addCustomPagination && addCustomPagination(filter);
+    console.log(filter);
+    filter && addCustomPagination && addCustomPagination(filter);
   }, []);
 
   return (

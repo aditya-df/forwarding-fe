@@ -72,6 +72,7 @@ export interface Action<T> {
     departmentName?: string;
     searchByContactType?: string;
     estimateType?: string;
+    filter?: { [key: string]: any }[];
   }) => void;
   getDetail: (id: string) => any;
   create: (obj: T) => any;
@@ -161,7 +162,7 @@ export async function putData<T>(
     set && set({ loading: false, data: updatedData });
     return data;
   } catch (err) {
-    console.log(err)
+    console.log(err);
     set && set({ error: true, errorData: err });
     throw err;
   } finally {
@@ -190,7 +191,7 @@ export async function deleteData<T>(
       return updatedData;
     })
     .catch((err) => {
-      console.log(err)
+      console.log(err);
       set({ error: true, errorData: err });
       return err;
     })
