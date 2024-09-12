@@ -53,6 +53,32 @@ export function generateUUID() {
   });
 }
 
+export const processFilter = (filter: any[], specialKeys: string[]) => {
+  let specialValues: { [key: string]: any } = {};
+  let searchFieldName = "";
+  let searchQuery = "";
+
+  if (filter) {
+    const filteredFilter = filter.filter(
+      (obj) => !specialKeys.includes(Object.keys(obj)[0])
+    );
+
+    specialKeys.forEach((key) => {
+      const specialItem = filter.find((item) => Object.keys(item)[0] === key);
+      specialValues[key] = specialItem
+        ? Object.values(specialItem)[0]
+        : undefined;
+    });
+
+    searchFieldName = filteredFilter
+      .map((obj) => Object.keys(obj)[0])
+      .join(",");
+    searchQuery = filteredFilter.map((obj) => Object.values(obj)[0]).join(",");
+  }
+
+  return { specialValues, searchFieldName, searchQuery };
+};
+
 export const fetchData = (
   store: any,
   pagination: { page: number; limit: number }
