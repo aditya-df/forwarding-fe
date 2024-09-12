@@ -67,6 +67,7 @@ export const createSlice: StateCreator<Slice, [], [], Slice> = (set, get) => ({
         .flatMap((item: any) => item.items)
         .map((item: any) => {
           const {
+            id,
             account,
             customer,
             totalTax,
@@ -81,11 +82,16 @@ export const createSlice: StateCreator<Slice, [], [], Slice> = (set, get) => ({
             updatedAt,
             ...data
           } = item;
-          return {
+          const payload = {
             ...data,
             accountId: account?.id,
             customerId: customer?.id,
           };
+          if (id && (typeof id === "number" || !isNaN(Number(id)))) {
+            payload.id = typeof id === "number" ? id : Number(id);
+          }
+
+          return payload;
         }),
     };
     delete body.id;
