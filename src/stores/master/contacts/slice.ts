@@ -1,7 +1,14 @@
 import { StateCreator } from "zustand";
 import { State } from "@/stores/basemodel";
 import { Data } from "./model";
-import { getData, postData, putData, deleteData, Action } from "@/lib/utils";
+import {
+  getData,
+  postData,
+  putData,
+  deleteData,
+  Action,
+  processFilter,
+} from "@/lib/utils";
 
 // ,
 
@@ -19,16 +26,15 @@ export const createSlice: StateCreator<Slice, [], [], Slice> = (set, get) => ({
   setPage: (page) => set(() => ({ page })),
 
   getList: async (payload) => {
-    let { page, limit, searchByContactType, filter } = payload;
+    let { page, limit, filter } = payload;
 
-    let searchFieldName = "";
-    let searchQuery = "";
-    if (filter) {
-      searchFieldName = filter.map((obj) => Object.keys(obj)[0]).join(",");
-      searchQuery = filter.map((obj) => Object.values(obj)[0]).join(",");
-    }
-    if (!searchByContactType) searchByContactType = "";
-    // if (get().data.length > 0) return get().data;
+    const { specialValues, searchFieldName, searchQuery } = processFilter(
+      filter || [],
+      ["searchByContactType", "anotherSpecialKey"]
+    );
+
+    let searchByContactType = specialValues.searchByContactType || "";
+
     return await getData(
       `${process.env.NEXT_PUBLIC_BACKEND_API_URL}/${endpoint}?page=${page}&limit=${limit}&searchByContactType=${searchByContactType}&searchFieldName=${searchFieldName}&searchQuery=${searchQuery}`,
       set,

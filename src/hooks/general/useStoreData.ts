@@ -27,20 +27,34 @@ function useStoreData<T>(store: Slice<T>) {
     fetchData(store, pagination);
   };
   useEffect(() => {
-    if (customPagination) {
+    if (customPagination && Object.keys(customPagination).length > 0) {
+      const customPaginationArray = Object.keys(customPagination).map(
+        (key) => ({
+          [key]: customPagination[key],
+        })
+      );
+
       setCurrentPagination((prevPagination) => {
-        const existingIndex = prevPagination.findIndex(
-          (item) => Object.keys(item)[0] === Object.keys(customPagination)[0]
+        const existingIndexes = customPaginationArray.map((item) =>
+          prevPagination.findIndex(
+            (prevItem) => Object.keys(prevItem)[0] === Object.keys(item)[0]
+          )
         );
 
-        if (existingIndex !== -1) {
-          const updatedPagination = [...prevPagination];
-          updatedPagination[existingIndex] = customPagination;
-          return updatedPagination;
-        } else {
-          return [...prevPagination, customPagination];
-        }
+        const updatedPagination = [...prevPagination];
+
+        customPaginationArray.forEach((item, index) => {
+          if (existingIndexes[index] !== -1) {
+            updatedPagination[existingIndexes[index]] = item;
+          } else {
+            updatedPagination.push(item);
+          }
+        });
+
+        return updatedPagination;
       });
+    } else {
+      setCurrentPagination([]);
     }
   }, [customPagination]);
 
