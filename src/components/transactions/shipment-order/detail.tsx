@@ -2355,7 +2355,7 @@ export default function DetailShipmentOrder() {
                           value={mutatedData?.freightOBLCollect?.code}
                         />
                         <ModalTable
-                          title="List City"
+                          title="List Port"
                           trigger={":"}
                           open={freightCollectModal}
                           columnDefs={portColumn}
@@ -2371,8 +2371,8 @@ export default function DetailShipmentOrder() {
                           totalPages={portsPagination.totalPages}
                           setPage={portsPagination.setPage}
                           addCustomPagination={(data) => {
-                            citiesSetCustomPagination({
-                              ...citiesCustomPagination,
+                            portsSetCustomPagination({
+                              ...portsCustomPagination,
                               ...data,
                             });
                           }}
