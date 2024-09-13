@@ -56,16 +56,19 @@ export default function DetailShipmentOrder() {
   const [mutatedData, setMutatedData] = useState(new DataPaymentRequest());
 
   const totalPaymentUSD = useMemo(() => {
+    if (mutatedData.incomeCostItem.length == 0) return 0;
     return mutatedData.incomeCostItem.reduce((acc, curr) => {
       return acc + parseInt(curr?.convertedUSD?.toString() ?? "0");
     }, 0);
   }, [mutatedData.incomeCostItem]);
   const totalPaymentIDR = useMemo(() => {
+    if (mutatedData.incomeCostItem.length == 0) return 0;
     return mutatedData.incomeCostItem.reduce((acc, curr) => {
       return acc + parseInt(curr?.convertedIDR?.toString() ?? "0");
     }, 0);
   }, [mutatedData.incomeCostItem]);
   const isPaidUSD = useMemo(() => {
+    if (mutatedData.incomeCostItem.length == 0) return false;
     return mutatedData.incomeCostItem
       .filter((item) => {
         return item?.kursType == "USD";
@@ -75,6 +78,7 @@ export default function DetailShipmentOrder() {
       });
   }, [mutatedData.incomeCostItem]);
   const isPaidIDR = useMemo(() => {
+    if (mutatedData.incomeCostItem.length == 0) return false;
     return mutatedData.incomeCostItem
       .filter((item) => {
         return item?.kursType == "IDR";
@@ -84,6 +88,7 @@ export default function DetailShipmentOrder() {
       });
   }, [mutatedData.incomeCostItem]);
   const ppnIDR = useMemo(() => {
+    if (mutatedData.incomeCostItem.length == 0) return 0;
     return mutatedData.incomeCostItem
       .filter((item) => {
         return item?.kursType === "IDR";
@@ -104,6 +109,7 @@ export default function DetailShipmentOrder() {
       }, 0);
   }, [mutatedData.incomeCostItem]);
   const ppnUSD = useMemo(() => {
+    if (mutatedData.incomeCostItem.length == 0) return 0;
     return mutatedData.incomeCostItem
       .filter((item) => {
         return item?.kursType === "USD";
@@ -768,11 +774,6 @@ export default function DetailShipmentOrder() {
                         contactsSetCustomPagination({
                           searchByContactType,
                         });
-                        contactsPagination.getList({
-                          limit: 10,
-                          page: 1,
-                          searchByContactType,
-                        });
                         setcustomerModal(open);
                       }}
                       columnDefs={customerColumn}
@@ -819,6 +820,7 @@ export default function DetailShipmentOrder() {
                         usersPagination.getList({
                           limit: 10,
                           page: 1,
+                          departmentName: "Marketing",
                         });
                         setpersonalModal(open);
                       }}
