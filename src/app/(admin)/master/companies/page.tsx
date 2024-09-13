@@ -289,7 +289,7 @@ function ModalCreate({ open, save, close, data }: modal) {
             <Input
               id="country"
               className="col-span-3"
-              value={mutatedData.city?.country.name}
+              value={mutatedData.city?.country?.name}
             />
           </div>
 
@@ -300,7 +300,7 @@ function ModalCreate({ open, save, close, data }: modal) {
             <Input
               id="continent"
               className="col-span-3"
-              value={mutatedData.city?.country.continent?.name}
+              value={mutatedData.city?.country?.continent?.name}
             />
           </div>
 
