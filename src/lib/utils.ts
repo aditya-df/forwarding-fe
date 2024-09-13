@@ -105,12 +105,19 @@ export interface Action<T> {
   update: (obj: T) => void;
   delete: (id: string) => void;
 }
+interface DataResponse<T> {
+  data: T[];
+  totalData: number;
+  currentPage: number;
+  limit: number;
+  totalPages: number;
+}
 
 export async function getData<T>(
   url: string,
   set: (state: Partial<State<T>>) => void,
   get: () => State<T>
-): Promise<T> {
+): Promise<DataResponse<T>> {
   set({ loading: true, error: false, errorData: null, success: false });
 
   return await fetch(url, {
@@ -222,4 +229,48 @@ export async function deleteData<T>(
       return err;
     })
     .finally(() => set({ loading: false }));
+}
+
+export function convertKeysToNumber(data: any[], keys: string[]): any[] {
+  return data.map((item) => {
+    keys.forEach((key) => {
+      if (key.includes("[]")) {
+        const parts = key.split("[].");
+        const baseKey = parts[0];
+        const subKey = parts[1];
+        const baseObj = getNestedValue(item, baseKey);
+        if (Array.isArray(baseObj)) {
+          setNestedValue(
+            item,
+            baseKey,
+            baseObj.map((subItem: any) => {
+              if (subItem[subKey] !== undefined && subItem[subKey] !== null) {
+                subItem[subKey] = parseFloat(subItem[subKey]);
+              }
+              return subItem;
+            })
+          );
+        }
+      } else {
+        const value = getNestedValue(item, key);
+        if (value !== undefined && value !== null) {
+          setNestedValue(item, key, parseFloat(value));
+        }
+      }
+    });
+    return item;
+  });
+}
+
+// Helper to get nested values
+export function getNestedValue(obj: any, key: string): any {
+  return key.split(".").reduce((o, k) => (o ? o[k] : undefined), obj);
+}
+
+// Helper to set nested values
+export function setNestedValue(obj: any, key: string, value: any): void {
+  const keys = key.split(".");
+  const lastKey = keys.pop()!;
+  const target = keys.reduce((o, k) => (o[k] = o[k] || {}), obj);
+  target[lastKey] = value;
 }
