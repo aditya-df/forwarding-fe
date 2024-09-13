@@ -68,6 +68,7 @@ export const createSlice: StateCreator<Slice, [], [], Slice> = (set, get) => ({
         .map((item: any) => {
           const {
             id,
+            eplId,
             account,
             customer,
             totalTax,
@@ -87,15 +88,16 @@ export const createSlice: StateCreator<Slice, [], [], Slice> = (set, get) => ({
             accountId: account?.id,
             customerId: customer?.id,
           };
-          if (id && (typeof id === "number" || !isNaN(Number(id)))) {
-            payload.id = typeof id === "number" ? id : Number(id);
-          }
+          // if (id && (typeof id === "number" || !isNaN(Number(id)))) {
+          //   payload.id = typeof id === "number" ? id : Number(id);
+          // }
 
           return payload;
         }),
     };
     delete body.id;
     delete body.items;
+    console.log(body);
     return await postData<any>(
       `${process.env.NEXT_PUBLIC_BACKEND_API_URL}/${endpoint}`,
       body,
