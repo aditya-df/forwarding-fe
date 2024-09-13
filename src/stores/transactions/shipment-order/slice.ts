@@ -79,6 +79,17 @@ export const createSlice: StateCreator<Slice, [], [], Slice> = (set, get) => ({
       shipmentInstructionDetail: {
         ...objectShipmentInstructionDetail,
       },
+
+      shipmentContainerInfo: obj.shipmentContainerInfo?.map((item: any) => {
+        const { id, ...data } = item;
+        const payload = {
+          ...data,
+        };
+        if (id && (typeof id === "number" || !isNaN(Number(id)))) {
+          payload.id = typeof id === "number" ? id : Number(id);
+        }
+        return payload;
+      }),
     };
 
     //need

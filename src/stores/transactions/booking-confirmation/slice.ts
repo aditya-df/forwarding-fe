@@ -1,7 +1,14 @@
 import { StateCreator } from "zustand";
 import { State } from "@/stores/basemodel";
 import { Data } from "./model";
-import { getData, postData, putData, deleteData, Action } from "@/lib/utils";
+import {
+  getData,
+  postData,
+  putData,
+  deleteData,
+  Action,
+  convertKeysToNumber,
+} from "@/lib/utils";
 
 // ,
 
@@ -28,11 +35,43 @@ export const createSlice: StateCreator<Slice, [], [], Slice> = (set, get) => ({
       searchQuery = filter.map((obj) => Object.values(obj)[0]).join(",");
     }
     // if (get().data.length > 0) return get().data;
-    return await getData(
+    const response = await getData(
       `${process.env.NEXT_PUBLIC_BACKEND_API_URL}/${endpoint}?page=${page}&limit=${limit}&searchFieldName=${searchFieldName}&searchQuery=${searchQuery}`,
       set,
       get
     );
+
+    const keysToConvert = [
+      "bookingConfirmationCargo.volume",
+      "bookingConfirmationProfitloss.buyingRate",
+      "bookingConfirmationProfitloss.sellingRate",
+      "bookingConfirmationProfitloss.totalCostCTCIDR",
+      "bookingConfirmationProfitloss.totalCostCTCUSD",
+      "bookingConfirmationProfitloss.totalCostIDR",
+      "bookingConfirmationProfitloss.totalCostUSD",
+      "bookingConfirmationProfitloss.totalIDR",
+      "bookingConfirmationProfitloss.totalIncomeCTCIDR",
+      "bookingConfirmationProfitloss.totalIncomeCTCUSD",
+      "bookingConfirmationProfitloss.totalIncomeIDR",
+      "bookingConfirmationProfitloss.totalIncomeUSD",
+      "bookingConfirmationProfitloss.totalPpnIDR",
+      "bookingConfirmationProfitloss.totalPpnUSD",
+      "bookingConfirmationProfitloss.totalUSD",
+      "bookingConfirmationProfitloss.kursRate",
+      "bookingConfirmationProfitloss.totalCostIDR",
+      "bookingConfirmationProfitloss.totalIncomeUSD",
+      "bookingConfirmationProfitloss.incomeCost[].convertedIDR",
+      "bookingConfirmationProfitloss.incomeCost[].convertedUSD",
+      "bookingConfirmationProfitloss.incomeCost[].originalAmount",
+      "bookingConfirmationProfitloss.incomeCost[].perUnitCost",
+      "bookingConfirmationProfitloss.incomeCost[].totalAmount",
+      "bookingConfirmationProfitloss.incomeCost[].totalTax",
+    ];
+
+    return {
+      ...response,
+      data: convertKeysToNumber(response.data, keysToConvert),
+    };
   },
   getDetail: async (id: string) => {
     return await getData(
@@ -57,7 +96,11 @@ export const createSlice: StateCreator<Slice, [], [], Slice> = (set, get) => ({
       shipperId: obj.shipper?.id,
       shipperAddress:
         obj.shipper?.contactAddress?.[0].address || obj.shipperAddress,
-      marketingUserId: obj.marketing?.id || obj.marketingUser?.id,
+      marketingUserId:
+        (obj.marketing && "id" in obj.marketing && obj.marketing?.id) ||
+        obj.marketingUser?.id,
+      marketingName:
+        obj.marketing && !("id" in obj.marketing) ? obj.marketing.name : "",
 
       bookingConfirmationDetail: {
         ...obj.bookingConfirmationDetail,
@@ -116,7 +159,11 @@ export const createSlice: StateCreator<Slice, [], [], Slice> = (set, get) => ({
       shipperId: obj.shipper?.id,
       shipperAddress:
         obj.shipper?.contactAddress?.[0].address || obj.shipperAddress,
-      marketingUserId: obj.marketing?.id || obj.marketingUser?.id,
+      marketingUserId:
+        (obj.marketing && "id" in obj.marketing && obj.marketing?.id) ||
+        obj.marketingUser?.id,
+      marketingName:
+        obj.marketing && !("id" in obj.marketing) ? obj.marketing.name : "",
 
       bookingConfirmationDetail: {
         ...obj.bookingConfirmationDetail,

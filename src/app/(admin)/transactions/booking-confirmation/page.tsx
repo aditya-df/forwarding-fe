@@ -1091,11 +1091,6 @@ function ModalCreate({ open, save, close, data }: modal) {
                         contactSetCustomPagination({
                           searchByContactType: "Agent,Shipper,Consignee",
                         });
-                        contactsPagination.getList({
-                          limit: 10,
-                          page: 1,
-                          searchByContactType: "Agent,Shipper,Consignee",
-                        });
                         setCustomerModal(open);
                       }}
                       columnDefs={contactColumn}
@@ -1189,17 +1184,28 @@ function ModalCreate({ open, save, close, data }: modal) {
                   />
                 </div>
                 <div className="grid grid-cols-4 gap-4 items-center">
-                  <Label htmlFor="initial-company" className="text-right">
+                  <Label htmlFor="credit-term" className="text-right">
                     Credit Term
                   </Label>
-                  <NumericFormat
+                  {/* <NumericFormat
                     value={mutatedData.customer?.creditTermIDR}
                     customInput={Input}
                     className="col-span-3"
                     thousandSeparator
                     prefix={"Rp "}
                     disabled
-                  />
+                  /> */}
+                  <div className="col-span-3 flex gap-x-2 items-center">
+                    <Input
+                      disabled
+                      type="text"
+                      name="credit-term"
+                      id="credit-term"
+                      className="flex-grow"
+                      value={mutatedData.customer?.creditTermDays}
+                    />
+                    <p className="text-sm">days</p>
+                  </div>
                 </div>
               </div>
             </div>
@@ -1227,7 +1233,6 @@ function ModalCreate({ open, save, close, data }: modal) {
                       open={bookingPartyModal}
                       onOpenChange={(open) => {
                         contactSetCustomPagination({});
-                        contactsPagination.getList({ limit: 10, page: 1 });
                         setBookingPartyModal(open);
                       }}
                       columnDefs={contactColumn}
@@ -1400,13 +1405,21 @@ function ModalCreate({ open, save, close, data }: modal) {
                   </Label>
                   <Input
                     id="marketing_name"
-                    disabled
+                    disabled={mutatedData.shipmentStatus !== "Corporate"}
                     className="col-span-3"
                     value={
                       mutatedData.marketing?.name ||
                       mutatedData.marketingUser?.name ||
                       ""
                     }
+                    onChange={(e) => {
+                      setMutatedData({
+                        ...mutatedData,
+                        marketing: {
+                          name: e.target.value,
+                        },
+                      });
+                    }}
                   />
                   <ModalTable
                     title="List Marketing"
@@ -1468,11 +1481,6 @@ function ModalCreate({ open, save, close, data }: modal) {
                     open={shipperModal}
                     onOpenChange={(open) => {
                       contactSetCustomPagination({
-                        searchByContactType: "Shipper",
-                      });
-                      contactsPagination.getList({
-                        limit: 10,
-                        page: 1,
                         searchByContactType: "Shipper",
                       });
                       setShipperModal(open);
@@ -2061,11 +2069,6 @@ function ModalCreate({ open, save, close, data }: modal) {
                             contactSetCustomPagination({
                               searchByContactType: "Agent",
                             });
-                            contactsPagination.getList({
-                              limit: 10,
-                              page: 1,
-                              searchByContactType: "Agent",
-                            });
                             setAgentModal(open);
                           }}
                           columnDefs={contactColumn}
@@ -2117,11 +2120,6 @@ function ModalCreate({ open, save, close, data }: modal) {
                           open={emklModal}
                           onOpenChange={(open) => {
                             contactSetCustomPagination({
-                              searchByContactType: "EMKL",
-                            });
-                            contactsPagination.getList({
-                              limit: 10,
-                              page: 1,
                               searchByContactType: "EMKL",
                             });
                             setEmklModal(open);
@@ -2177,11 +2175,6 @@ function ModalCreate({ open, save, close, data }: modal) {
                             contactSetCustomPagination({
                               searchByContactType: "Depo",
                             });
-                            contactsPagination.getList({
-                              limit: 10,
-                              page: 1,
-                              searchByContactType: "Depo",
-                            });
                             setDepoModal(open);
                           }}
                           columnDefs={contactColumn}
@@ -2232,14 +2225,13 @@ function ModalCreate({ open, save, close, data }: modal) {
                           trigger={":"}
                           open={carrierModal}
                           onOpenChange={(open) => {
-                            contactSetCustomPagination({
-                              searchByContactType: "SSLine",
-                            });
-                            contactsPagination.getList({
-                              limit: 10,
-                              page: 1,
-                              searchByContactType: "SSLine",
-                            });
+                            if (open) {
+                              contactSetCustomPagination({
+                                searchByContactType: "SSLine",
+                              });
+                            } else {
+                              contactSetCustomPagination({});
+                            }
                             setCarrierModal(open);
                           }}
                           columnDefs={contactColumn}
@@ -3284,15 +3276,6 @@ function ModalCreate({ open, save, close, data }: modal) {
                                             ? "Agent,Shipper,Consignee"
                                             : selectedIncomeCost?.customerType,
                                       });
-                                      contactsPagination.getList({
-                                        limit: 10,
-                                        page: 1,
-                                        searchByContactType:
-                                          selectedIncomeCost?.customerType ===
-                                          "Customer"
-                                            ? "Agent,Shipper,Consignee"
-                                            : selectedIncomeCost?.customerType,
-                                      });
                                       setCustomerIncomeModal(open);
                                     }}
                                     columnDefs={contactColumn}
@@ -3873,7 +3856,9 @@ export default function BookingConfirmationPage() {
       `${process.env.NEXT_PUBLIC_BACKEND_API_URL}/booking-confirmations/approval/${selectedData?.id}`,
       payload
     );
+    loadData();
     setApproveModal(false);
+    setPostponedModal(false);
   };
 
   return (
@@ -3947,12 +3932,12 @@ export default function BookingConfirmationPage() {
                   <div className="w-fit">
                     <SubHeader
                       save={() => aproveBookingConfirmation("POSTPONED")}
-                      close={() => setApproveModal(false)}
+                      close={() => setPostponedModal(false)}
                     />
                   </div>
                   <div className="grid grid-cols-4 gap-4 items-center">
                     <Label htmlFor="code" className="text-right">
-                      Aproval Remark
+                      Postponed Remark
                     </Label>
                     <Input
                       id="code"
@@ -4165,21 +4150,6 @@ export default function BookingConfirmationPage() {
         save={handleDelete}
       />
       <Toaster />
-      {/* {error && <Alert variant="destructive" className="z-[9999] bg-white w-fit">
-                <ExclamationTriangleIcon className="h-4 w-4" />
-                <AlertTitle>Error</AlertTitle>
-                <AlertDescription>
-                    {
-                        errorData.result.map((error: any, index: number) => {
-                            return (
-                                <p key={error.property}>
-                                    {error.messages[0]}
-                                </p>
-                            )
-                        })
-                    }
-                </AlertDescription>
-            </Alert>} */}
     </div>
   );
 }
