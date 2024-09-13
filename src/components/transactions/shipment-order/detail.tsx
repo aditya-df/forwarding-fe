@@ -88,7 +88,7 @@ import { Data as DataBillOfLading } from "@/stores/master/billOfLadings/model";
 import { useStore as useStoreContact } from "@/stores/master/contacts/useStore";
 import { Data as DataContact } from "@/stores/master/contacts/model";
 
-import { cn } from "@/lib/utils";
+import { cn, generateUUID } from "@/lib/utils";
 import useStoreData from "@/hooks/general/useStoreData";
 import { NumericFormat } from "react-number-format";
 import { toast } from "@/components/ui/use-toast";
@@ -99,6 +99,7 @@ import SI from "@/components/pdf/shipment-order/si";
 import DO from "@/components/pdf/shipment-order/do";
 import SA from "@/components/pdf/shipment-order/sa";
 import TLX from "@/components/pdf/shipment-order/tlx";
+import ModalConfirmation from "@/components/widget/modal/modalConfirmation";
 
 export default function DetailShipmentOrder() {
   const params = useParams();
@@ -243,7 +244,11 @@ export default function DetailShipmentOrder() {
   } = useStoreData(useStoreVessel());
   const [vesselModal, setVesselModal] = useState(false);
   const [vesselColumn, setVesselColumn] = useState<ColDef[]>([
-    { field: "code", headerName: "Code", cellStyle: { textAlign: "center" } },
+    {
+      field: "internationalCode",
+      headerName: "Code",
+      cellStyle: { textAlign: "center" },
+    },
     { field: "vesselName", headerName: "Name" },
   ]);
 
@@ -558,8 +563,18 @@ export default function DetailShipmentOrder() {
     setMutatedData({
       ...mutatedData,
       shipmentContainerInfo: mutatedData.shipmentContainerInfo
-        ? [...mutatedData.shipmentContainerInfo, inputShipmentContainerInfo]
-        : [inputShipmentContainerInfo],
+        ? mutatedData.shipmentContainerInfo
+            .map((item) =>
+              item.id === inputShipmentContainerInfo.id
+                ? inputShipmentContainerInfo
+                : item
+            )
+            .concat(
+              inputShipmentContainerInfo.id
+                ? []
+                : [{ ...inputShipmentContainerInfo, id: generateUUID() }]
+            )
+        : [{ ...inputShipmentContainerInfo, id: generateUUID() }],
     });
     setInputShipmentContainerInfo({
       ...DataShipmentContainerInfo.getInstance(),
@@ -734,6 +749,7 @@ export default function DetailShipmentOrder() {
         title: "Updated Successfully",
         description: "Your shipment order has been updated.",
       });
+      // window.location.reload();
     }
   };
 
@@ -753,11 +769,11 @@ export default function DetailShipmentOrder() {
         actualTimeArrival: selectedShipmentOrder?.actualTimeArrival
           ? selectedShipmentOrder.actualTimeArrival
           : format(new Date(), "yyyy-MM-dd"),
-        actualTimeDelivery: selectedShipmentOrder?.actualTimeArrival
-          ? selectedShipmentOrder.actualTimeArrival
+        actualTimeDelivery: selectedShipmentOrder?.actualTimeDelivery
+          ? selectedShipmentOrder.actualTimeDelivery
           : format(new Date(), "yyyy-MM-dd"),
-        issueDate: selectedShipmentOrder?.actualTimeArrival
-          ? selectedShipmentOrder.actualTimeArrival
+        issueDate: selectedShipmentOrder?.issueDate
+          ? selectedShipmentOrder.issueDate
           : format(new Date(), "yyyy-MM-dd"),
         loadStatus: selectedShipmentOrder?.bookingConfirmation
           ?.bookingConfirmationDetail?.volumeType as LoadStatus,
@@ -843,6 +859,27 @@ export default function DetailShipmentOrder() {
       })
       .toPdf()
       .save();
+  };
+
+  const [modalType, setModalType] = useState("");
+  const closeModal = () => {
+    setModalType("");
+  };
+  const handleDelete = () => {
+    if (inputShipmentContainerInfo?.id) {
+      setMutatedData({
+        ...mutatedData,
+        shipmentContainerInfo: mutatedData.shipmentContainerInfo
+          ? mutatedData.shipmentContainerInfo.filter(
+              (item) => item.id !== inputShipmentContainerInfo.id
+            )
+          : [],
+      });
+      setInputShipmentContainerInfo({
+        ...DataShipmentContainerInfo.getInstance(),
+      });
+      closeModal();
+    }
   };
 
   return (
@@ -1962,7 +1999,6 @@ export default function DetailShipmentOrder() {
                                             : ""
                                         }
                                       />
-                                      -
                                     </div>
                                   </td>
                                   <td className="py-1 border px-2 flex justify-center">
@@ -2454,7 +2490,7 @@ export default function DetailShipmentOrder() {
                           value={mutatedData?.payableHBLBy?.id}
                         />
                         <ModalTable
-                          title="List Transporter"
+                          title="List Contact"
                           trigger={":"}
                           open={payableHblModal}
                           columnDefs={contactColumn}
@@ -2657,9 +2693,9 @@ export default function DetailShipmentOrder() {
                 }
               />
             </div>
-            <div className="grid grid-cols-2 gap-x-2">
-              <div className="grid grid-cols-4 gap-x-2">
-                <Label htmlFor="volumeBL">Volume B/L</Label>
+            <div className="grid grid-cols-4 gap-x-2">
+              <Label htmlFor="volumeBL">Volume B/L</Label>
+              <div className="col-span-3 grid grid-cols-7 gap-x-2">
                 <NumericFormat
                   id="volumeBL"
                   value={mutatedData?.volumeBL}
@@ -2670,8 +2706,6 @@ export default function DetailShipmentOrder() {
                     setMutatedData({ ...mutatedData, volumeBL: values.value });
                   }}
                 />
-              </div>
-              <div className="grid grid-cols-4 gap-x-2">
                 <Label htmlFor="volumeInvoice">Volume Invoice</Label>
                 <NumericFormat
                   id="volumeInvoice"
@@ -4079,6 +4113,7 @@ export default function DetailShipmentOrder() {
                 columnDefs={containerColumn}
                 dataOnly
                 rowData={mutatedData?.shipmentContainerInfo}
+                setRowSelection={setInputShipmentContainerInfo}
               />
               <div className="flex gap-x-2">
                 <Button
@@ -4088,10 +4123,18 @@ export default function DetailShipmentOrder() {
                 >
                   Add
                 </Button>
-                <Button size={"sm"} className="bg-green-500 hover:bg-green-600">
+                <Button
+                  size={"sm"}
+                  onClick={() => setcontainerInfoModal(true)}
+                  className="bg-green-500 hover:bg-green-600"
+                >
                   Edit
                 </Button>
-                <Button size={"sm"} className="bg-green-500 hover:bg-green-600">
+                <Button
+                  size={"sm"}
+                  onClick={()=>setModalType('delete')}
+                  className="bg-green-500 hover:bg-green-600"
+                >
                   Delete
                 </Button>
               </div>
@@ -4153,7 +4196,7 @@ export default function DetailShipmentOrder() {
             <td className="border p-2" colSpan={2}>
               <div className="flex gap-x-2">
                 <Select
-                  value={inputShipmentContainerInfo.containerStatus}
+                  value={inputShipmentContainerInfo?.containerStatus}
                   onValueChange={(value: string) =>
                     setInputShipmentContainerInfo({
                       ...inputShipmentContainerInfo,
@@ -4181,7 +4224,7 @@ export default function DetailShipmentOrder() {
                       )}
                     >
                       <CalendarIcon className="mr-2 h-4 w-4" />
-                      {inputShipmentContainerInfo.containerDate ? (
+                      {inputShipmentContainerInfo?.containerDate ? (
                         format(
                           inputShipmentContainerInfo.containerDate,
                           "yyyy-MM-dd"
@@ -4195,7 +4238,9 @@ export default function DetailShipmentOrder() {
                     <Calendar
                       mode="single"
                       selected={
-                        new Date(inputShipmentContainerInfo.containerDate || "")
+                        new Date(
+                          inputShipmentContainerInfo?.containerDate || ""
+                        )
                       }
                       onSelect={(date: Date | undefined) => {
                         if (date) {
@@ -4221,7 +4266,7 @@ export default function DetailShipmentOrder() {
                   value={inputShipmentContainerInfo?.vessel?.vesselName}
                 />
                 <ModalTable
-                  title="List Booking Confirmation"
+                  title="List Vessel"
                   trigger={":"}
                   open={vesselContainerInfoModal}
                   columnDefs={vesselColumn}
@@ -4366,12 +4411,17 @@ export default function DetailShipmentOrder() {
           <p>Invalid BL Form...!!</p>
         </div>
       </Modal>
-
+      <ModalConfirmation
+        open={
+          modalType === "delete" &&
+          inputShipmentContainerInfo?.id != null &&
+          "id" in inputShipmentContainerInfo
+        }
+        close={closeModal}
+        save={handleDelete}
+      />
       <Toaster />
-      {/* <BLPdf
-        mutatedData={mutatedData}
-        selectedShipmentOrder={selectedShipmentOrder}
-      /> */}
+      
       <div className="hidden print:block">
         <BL />
         <SI />

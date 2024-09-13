@@ -158,6 +158,7 @@ export class DataShipmentContainerInfo {
   //singleton pattern
   private static _instance: DataShipmentContainerInfo;
 
+  id?: number | string | undefined;
   containerNumber: string | undefined;
   sealNumber: string | undefined;
   size: string | undefined;

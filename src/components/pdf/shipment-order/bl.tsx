@@ -318,13 +318,8 @@ export default function PageComponent() {
               <div>
                 <h4 style={{ color: "white", margin: 0 }}>-</h4>
                 <p>
-                  {mutatedData?.portLoading?.city
-                    ? mutatedData?.portLoading?.city?.name
-                    : ""}
-                  ,{" "}
-                  {mutatedData?.portLoading?.city?.country
-                    ? mutatedData?.portLoading?.city?.country?.name
-                    : ""}
+                  {mutatedData?.portLoading?.city?.name},{" "}
+                  {mutatedData?.portLoading?.city?.country?.name}
                 </p>
               </div>
               <div>
