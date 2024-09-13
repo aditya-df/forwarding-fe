@@ -234,7 +234,40 @@ export async function deleteData<T>(
 
 export function convertKeysToNumber(data: any, keys: string[]): any {
   if (Array.isArray(data)) {
-    return data.map((item) => convertKeysToNumber(item, keys));
+    // return data.map(item => convertKeysToNumber(item, keys));
+    return data.map((item) => {
+      keys.forEach((key) => {
+        if (key.startsWith("[]")) {
+          const subKey = key.slice(3); // Remove the '[].' prefix
+          if (item[subKey] !== undefined && item[subKey] !== null) {
+            item[subKey] = parseFloat(item[subKey]);
+          }
+        } else if (key.includes("[]")) {
+          const parts = key.split("[].");
+          const baseKey = parts[0];
+          const subKey = parts[1];
+          const baseObj = getNestedValue(item, baseKey);
+          if (Array.isArray(baseObj)) {
+            setNestedValue(
+              item,
+              baseKey,
+              baseObj.map((subItem: any) => {
+                if (subItem[subKey] !== undefined && subItem[subKey] !== null) {
+                  subItem[subKey] = parseFloat(subItem[subKey]);
+                }
+                return subItem;
+              })
+            );
+          }
+        } else {
+          const value = getNestedValue(item, key);
+          if (value !== undefined && value !== null) {
+            setNestedValue(item, key, parseFloat(value));
+          }
+        }
+      });
+      return item;
+    });
   }
 
   keys.forEach((key) => {
