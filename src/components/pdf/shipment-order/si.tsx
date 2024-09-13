@@ -9,6 +9,7 @@ import {
 import { LoadStatus } from "@/stores/transactions/shipment-order/enum";
 import { useEffect, useMemo, useState } from "react";
 import { format } from "date-fns";
+import { dateFormat } from "@/lib/utils";
 
 export default function PageComponent() {
   const params = useParams();
@@ -362,39 +363,50 @@ export default function PageComponent() {
           <tr>
             <th>Feeder Vessel/Voy. No.</th>
             <th>E.T.D.</th>
-            <th>Mother Vessel/Voy. No.</th>
+            <th>E.T.A</th>
           </tr>
           <tr>
             <td>
               {feederVessel?.vessel?.vesselName}/{feederVessel?.voyage}
             </td>
             <td>
-              {
-                mutatedData?.bookingConfirmation?.bookingConfirmationDetail
-                  ?.estimateTimeDelivery
-              }
+              {feederVessel?.estimateTimeDelivery
+                ? dateFormat(feederVessel.estimateTimeDelivery)
+                    .split("/")
+                    .reverse()
+                    .join("-")
+                : " -"}
             </td>
             <td>
-              {motherVessel?.vessel?.vesselName || "- "}/
-              {motherVessel?.vessel?.vesselName || " -"}
-            </td>
-          </tr>
-          <tr>
-            <th>E.T.D.</th>
-            <th colSpan={2}>E.T.A.</th>
-          </tr>
-          <tr>
-            <td>
-              {
-                mutatedData?.bookingConfirmation?.bookingConfirmationDetail
-                  ?.estimateTimeDelivery
-              }
-            </td>
-            <td colSpan={2}>
               {
                 mutatedData?.bookingConfirmation?.bookingConfirmationDetail
                   ?.estimateTimeArrival
               }
+            </td>
+          </tr>
+          <tr>
+            <th>Mother Vessel/Voy. No.</th>
+            <th>E.T.D.</th>
+            <th>E.T.A.</th>
+          </tr>
+          <tr>
+            <td>
+              {motherVessel?.vessel?.vesselName || "- "}/
+              {motherVessel?.vessel?.vesselName || " -"}
+            </td>
+            <td>
+              {motherVessel?.estimateTimeDelivery
+                ? dateFormat(motherVessel.estimateTimeDelivery)
+                    .split("/")
+                    .reverse()
+                    .join("-")
+                : " -"}
+            </td>
+            <td>
+              {motherVessel
+                ? mutatedData?.bookingConfirmation?.bookingConfirmationDetail
+                    ?.estimateTimeArrival
+                : "-"}
             </td>
           </tr>
           <tr>
