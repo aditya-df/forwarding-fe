@@ -221,8 +221,9 @@ export default function PageComponent() {
         }
 
         .address {
-          margin: 0;
+          margin: 0 auto;
           padding: 0;
+          width: 50%;
         }
 
         .divider {
@@ -321,10 +322,9 @@ export default function PageComponent() {
           />
           <h2>JAKARTA</h2>
           <p className="address">
-            JL. BATU CEPER NO. 25, KEL. KEBON KELAPA, KEC. GAMBIR, JAKARTA PUSAT
-            10120,
-            <br />
-            DKI JAKARTA, INDONESIA
+            Sudirman 7.8 Tower Level 16 Unit 182 Jl. Jend. Sudirman Kav. 7-8
+            Kel. Karet Tengsin, Kec. Tanah Abang, Jakarta Pusat, <br />
+            DKI Jakarta - Indonesia 10220
           </p>
         </div>
         <div className="divider"></div>
@@ -403,11 +403,6 @@ export default function PageComponent() {
               </td>
             </tr>
             <tr>
-              <td className="label">Connecting Vsl</td>
-              <td className="value">: </td>
-              <td className="right-column">{connectingVessel}</td>
-            </tr>
-            <tr>
               <td className="label">Mother Vsl</td>
               <td className="value">: </td>
               <td className="right-column">{motherVessel}</td>
@@ -432,11 +427,6 @@ export default function PageComponent() {
             <tr>
               <td className="label">Nos of BLs</td>
               <td className="value">: {mutatedData?.printSetting}</td>
-              <td className="right-column"></td>
-            </tr>
-            <tr>
-              <td className="label">Invoice</td>
-              <td className="value">: ?</td>
               <td className="right-column"></td>
             </tr>
             <tr>

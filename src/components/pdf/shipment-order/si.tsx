@@ -41,12 +41,14 @@ export default function PageComponent() {
           ?.bookingConfirmationDetail?.volumeType as LoadStatus,
 
         portDischarge:
+          selectedShipmentOrder?.portDischarge ||
           selectedShipmentOrder?.bookingConfirmation?.bookingConfirmationDetail
             ?.portDischarge,
         portDischargeId:
           selectedShipmentOrder?.bookingConfirmation?.bookingConfirmationDetail
             ?.portDischarge?.id,
         portLoading:
+          selectedShipmentOrder?.portLoading ||
           selectedShipmentOrder?.bookingConfirmation?.bookingConfirmationDetail
             ?.portLoading,
         portLoadingId:
@@ -54,9 +56,11 @@ export default function PageComponent() {
             ?.portLoading?.id,
 
         receipt:
+          selectedShipmentOrder?.receipt ||
           selectedShipmentOrder?.bookingConfirmation?.bookingConfirmationDetail
             ?.receipt,
         delivery:
+          selectedShipmentOrder?.delivery ||
           selectedShipmentOrder?.bookingConfirmation?.bookingConfirmationDetail
             ?.delivery,
 
@@ -90,17 +94,12 @@ export default function PageComponent() {
   const feederVessel = useMemo(() => {
     return mutatedData?.shipmentVesselDetail?.find(
       (item: any) => item.vesselType === "Feeder"
-    )?.vessel?.vesselName;
-  }, [selectedShipmentOrder]);
-  const connectingVessel = useMemo(() => {
-    return mutatedData?.shipmentVesselDetail?.find(
-      (item: any) => item.vesselType === "Connecting"
-    )?.vessel?.vesselName;
+    );
   }, [selectedShipmentOrder]);
   const motherVessel = useMemo(() => {
     return mutatedData?.shipmentVesselDetail?.find(
       (item: any) => item.vesselType === "Mother"
-    )?.vessel?.vesselName;
+    );
   }, [selectedShipmentOrder]);
   return (
     <div id="si-print" className="customStyle body">
@@ -205,7 +204,6 @@ export default function PageComponent() {
         }
 
         .content {
-          margin-top: 20px;
           text-align: left;
           width: 100%;
         }
@@ -298,6 +296,9 @@ export default function PageComponent() {
             <div className="section">
               <h3>Notify Party</h3>
               <p>{mutatedData?.bookingConfirmation?.bookingParty?.name}</p>
+              <p className="break-words">
+                {mutatedData?.bookingConfirmation?.bookingPartyAddress}
+              </p>
             </div>
           </div>
 
@@ -331,7 +332,7 @@ export default function PageComponent() {
           </div>
         </div>
 
-        <table>
+        <table style={{ marginTop: "20px" }}>
           <tr>
             <th>Port of Loading</th>
             <th>Port of Discharge</th>
@@ -339,13 +340,8 @@ export default function PageComponent() {
           </tr>
           <tr>
             <td>
-              {mutatedData?.portLoading?.city
-                ? mutatedData?.portLoading?.city?.name
-                : ""}
-              ,{" "}
-              {mutatedData?.portLoading?.city?.country
-                ? mutatedData?.portLoading?.city?.country?.name
-                : ""}
+              {mutatedData?.portLoading?.city?.name},{" "}
+              {mutatedData?.portLoading?.city?.country?.name}
             </td>
             <td>
               {mutatedData?.portDischarge?.city
@@ -369,14 +365,19 @@ export default function PageComponent() {
             <th>Mother Vessel/Voy. No.</th>
           </tr>
           <tr>
-            <td>{feederVessel}</td>
+            <td>
+              {feederVessel?.vessel?.vesselName}/{feederVessel?.voyage}
+            </td>
             <td>
               {
                 mutatedData?.bookingConfirmation?.bookingConfirmationDetail
                   ?.estimateTimeDelivery
               }
             </td>
-            <td>{motherVessel}</td>
+            <td>
+              {motherVessel?.vessel?.vesselName || "- "}/
+              {motherVessel?.vessel?.vesselName || " -"}
+            </td>
           </tr>
           <tr>
             <th>E.T.D.</th>
