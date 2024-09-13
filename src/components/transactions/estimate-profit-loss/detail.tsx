@@ -458,15 +458,17 @@ export default function DetailShipmentOrder() {
       await storeEPL.update({
         ...mutatedData,
         id,
-        marginRatioProfit: (profit / margin) * 100,
-        marginRatioCost: (profit / cost) * 100,
+        marginRatioProfit:
+          mutatedData?.marginRatioProfit ?? (profit / margin) * 100,
+        marginRatioCost: mutatedData?.marginRatioCost ?? (profit / cost) * 100,
       });
       title = "Updated Successfully";
     } else {
       await storeEPL.create({
         ...mutatedData,
-        marginRatioProfit: (profit / margin) * 100,
-        marginRatioCost: (profit / cost) * 100,
+        marginRatioProfit:
+          mutatedData?.marginRatioProfit ?? (profit / margin) * 100,
+        marginRatioCost: mutatedData?.marginRatioCost ?? (profit / cost) * 100,
       });
       title = "Created Successfully";
     }

@@ -1,7 +1,14 @@
 import { StateCreator } from "zustand";
 import { State } from "@/stores/basemodel";
 import { Data } from "./model";
-import { getData, postData, putData, deleteData, Action } from "@/lib/utils";
+import {
+  getData,
+  postData,
+  putData,
+  deleteData,
+  Action,
+  convertKeysToNumber,
+} from "@/lib/utils";
 
 const endpoint = "estimate-profitloss/income-cost-item";
 
@@ -32,11 +39,21 @@ export const createSlice: StateCreator<Slice, [], [], Slice> = (set, get) => ({
     );
   },
   getDetail: async (id: string) => {
-    return await getData(
+    const response = await getData(
       `${process.env.NEXT_PUBLIC_BACKEND_API_URL}/${endpoint}/item-list/${id}`,
       set,
       get
     );
+    const keysToConvert = [
+      "[].convertedIDR",
+      "[].convertedUSD",
+      "[].originalAmount",
+      "[].perUnitCost",
+      "[].totalAmount",
+      "[].totalTax",
+    ];
+
+    return convertKeysToNumber(response, keysToConvert);
   },
   create: async (obj: Data) => {
     return await postData<any>(

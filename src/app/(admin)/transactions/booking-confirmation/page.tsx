@@ -3932,7 +3932,7 @@ export default function BookingConfirmationPage() {
                   <div className="w-fit">
                     <SubHeader
                       save={() => aproveBookingConfirmation("POSTPONED")}
-                      close={() => setApproveModal(false)}
+                      close={() => setPostponedModal(false)}
                     />
                   </div>
                   <div className="grid grid-cols-4 gap-4 items-center">

@@ -117,7 +117,8 @@ export async function getData<T>(
   url: string,
   set: (state: Partial<State<T>>) => void,
   get: () => State<T>
-): Promise<DataResponse<T>> {
+  // ): Promise<DataResponse<T>> {
+): Promise<any> {
   set({ loading: true, error: false, errorData: null, success: false });
 
   return await fetch(url, {
@@ -234,7 +235,12 @@ export async function deleteData<T>(
 export function convertKeysToNumber(data: any[], keys: string[]): any[] {
   return data.map((item) => {
     keys.forEach((key) => {
-      if (key.includes("[]")) {
+      if (key.startsWith("[]")) {
+        const subKey = key.slice(3); // Remove the '[].' prefix
+        if (item[subKey] !== undefined && item[subKey] !== null) {
+          item[subKey] = parseFloat(item[subKey]);
+        }
+      } else if (key.includes("[]")) {
         const parts = key.split("[].");
         const baseKey = parts[0];
         const subKey = parts[1];
