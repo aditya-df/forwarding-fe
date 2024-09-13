@@ -1,7 +1,14 @@
 import { StateCreator } from "zustand";
 import { State } from "@/stores/basemodel";
 import { Data } from "./model";
-import { getData, postData, putData, deleteData, Action } from "@/lib/utils";
+import {
+  getData,
+  postData,
+  putData,
+  deleteData,
+  Action,
+  convertKeysToNumber,
+} from "@/lib/utils";
 
 const endpoint = "estimate-profitloss";
 
@@ -46,11 +53,40 @@ export const createSlice: StateCreator<Slice, [], [], Slice> = (set, get) => ({
     customerType,
     transactionType,
   }) => {
-    return await getData(
+    const response = await getData(
       `${process.env.NEXT_PUBLIC_BACKEND_API_URL}/${endpoint}/shipment-order-settlement/filter?shipmentOrderId=${shipmentOrderId}&customerId=${customerId}&customerType=${customerType}&transactionType=${transactionType}`,
       set,
       get
     );
+    const keysToConvert = [
+      "estimateAgentIDR",
+      "estimateAgentUSD",
+      "estimateShipperIDR",
+      "estimateShipperUSD",
+      "grandTotal",
+      "kursRate",
+      "sellingRate",
+      "totalCostCTCIDR",
+      "totalCostCTCUSD",
+      "totalCostIDR",
+      "totalCostUSD",
+      "totalIDR",
+      "totalIncomeCTCIDR",
+      "totalIncomeCTCUSD",
+      "totalIncomeIDR",
+      "totalIncomeUSD",
+      "totalUSD",
+      "totalPpnIDR",
+      "totalPpnUSD",
+      "incomeCost[].convertedIDR",
+      "incomeCost[].convertedUSD",
+      "incomeCost[].originalAmount",
+      "incomeCost[].perUnitCost",
+      "incomeCost[].totalAmount",
+      "incomeCost[].totalTax",
+    ];
+
+    return convertKeysToNumber(response, keysToConvert);
   },
   getDetail: async (id: string) => {
     return await getData(
