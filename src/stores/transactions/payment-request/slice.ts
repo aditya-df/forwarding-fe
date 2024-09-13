@@ -1,7 +1,14 @@
 import { StateCreator } from "zustand";
 import { State } from "@/stores/basemodel";
 import { Data } from "./model";
-import { getData, postData, putData, deleteData, Action } from "@/lib/utils";
+import {
+  getData,
+  postData,
+  putData,
+  deleteData,
+  Action,
+  convertKeysToNumber,
+} from "@/lib/utils";
 
 const endpoint = "payment-request";
 
@@ -33,17 +40,48 @@ export const createSlice: StateCreator<Slice, [], [], Slice> = (set, get) => ({
     );
   },
   getDetail: async (id: string) => {
-    return await getData(
+    const response = await getData(
       `${process.env.NEXT_PUBLIC_BACKEND_API_URL}/${endpoint}/${id}`,
       set,
       get
     );
+    const keysToConvert = [
+      "buyingRate",
+      "ppnIDR",
+      "ppnUSD",
+      "sellingRate",
+      "totalPaymentIDR",
+      "totalPaymentUSD",
+      "incomeCostItem[].convertedIDR",
+      "incomeCostItem[].convertedUSD",
+      "incomeCostItem[].originalAmount",
+      "incomeCostItem[].perUnitCost",
+      "incomeCostItem[].totalAmount",
+      "incomeCostItem[].totalTax",
+    ];
+    return convertKeysToNumber(response, keysToConvert);
   },
   create: async (obj: Data) => {
-    delete obj.id;
+    const body = {
+      ...obj,
+      incomeCostItem: obj.incomeCostItem.map((item: any) => {
+        const { id, ...data } = item;
+
+        const payload = {
+          ...data,
+        };
+        if (id && (typeof id === "number" || !isNaN(Number(id)))) {
+          payload.id = typeof id === "number" ? id : Number(id);
+        }
+
+        return payload;
+      }),
+    };
+    delete body.id;
+    delete body.shipmentOrder;
     return await postData<any>(
       `${process.env.NEXT_PUBLIC_BACKEND_API_URL}/${endpoint}`,
-      obj,
+      body,
       set,
       get
     );

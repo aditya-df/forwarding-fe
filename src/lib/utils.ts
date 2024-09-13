@@ -232,40 +232,81 @@ export async function deleteData<T>(
     .finally(() => set({ loading: false }));
 }
 
-export function convertKeysToNumber(data: any[], keys: string[]): any[] {
-  return data.map((item) => {
-    keys.forEach((key) => {
-      if (key.startsWith("[]")) {
-        const subKey = key.slice(3); // Remove the '[].' prefix
-        if (item[subKey] !== undefined && item[subKey] !== null) {
-          item[subKey] = parseFloat(item[subKey]);
+export function convertKeysToNumber(data: any, keys: string[]): any {
+  if (Array.isArray(data)) {
+    // return data.map(item => convertKeysToNumber(item, keys));
+    return data.map((item) => {
+      keys.forEach((key) => {
+        if (key.startsWith("[]")) {
+          const subKey = key.slice(3); // Remove the '[].' prefix
+          if (item[subKey] !== undefined && item[subKey] !== null) {
+            item[subKey] = parseFloat(item[subKey]);
+          }
+        } else if (key.includes("[]")) {
+          const parts = key.split("[].");
+          const baseKey = parts[0];
+          const subKey = parts[1];
+          const baseObj = getNestedValue(item, baseKey);
+          if (Array.isArray(baseObj)) {
+            setNestedValue(
+              item,
+              baseKey,
+              baseObj.map((subItem: any) => {
+                if (subItem[subKey] !== undefined && subItem[subKey] !== null) {
+                  subItem[subKey] = parseFloat(subItem[subKey]);
+                }
+                return subItem;
+              })
+            );
+          }
+        } else {
+          const value = getNestedValue(item, key);
+          if (value !== undefined && value !== null) {
+            setNestedValue(item, key, parseFloat(value));
+          }
         }
-      } else if (key.includes("[]")) {
-        const parts = key.split("[].");
-        const baseKey = parts[0];
-        const subKey = parts[1];
-        const baseObj = getNestedValue(item, baseKey);
-        if (Array.isArray(baseObj)) {
-          setNestedValue(
-            item,
-            baseKey,
-            baseObj.map((subItem: any) => {
-              if (subItem[subKey] !== undefined && subItem[subKey] !== null) {
-                subItem[subKey] = parseFloat(subItem[subKey]);
-              }
-              return subItem;
-            })
-          );
-        }
-      } else {
-        const value = getNestedValue(item, key);
-        if (value !== undefined && value !== null) {
-          setNestedValue(item, key, parseFloat(value));
-        }
-      }
+      });
+      return item;
     });
-    return item;
+  }
+
+  keys.forEach((key) => {
+    if (key.startsWith("[]")) {
+      const subKey = key.slice(3);
+      if (Array.isArray(data)) {
+        data = data.map((item) => {
+          if (item[subKey] !== undefined && item[subKey] !== null) {
+            item[subKey] = parseFloat(item[subKey]);
+          }
+          return item;
+        });
+      }
+    } else if (key.includes("[]")) {
+      const parts = key.split("[].");
+      const baseKey = parts[0];
+      const subKey = parts[1];
+      const baseObj = getNestedValue(data, baseKey);
+      if (Array.isArray(baseObj)) {
+        setNestedValue(
+          data,
+          baseKey,
+          baseObj.map((subItem: any) => {
+            if (subItem[subKey] !== undefined && subItem[subKey] !== null) {
+              subItem[subKey] = parseFloat(subItem[subKey]);
+            }
+            return subItem;
+          })
+        );
+      }
+    } else {
+      const value = getNestedValue(data, key);
+      if (value !== undefined && value !== null) {
+        setNestedValue(data, key, parseFloat(value));
+      }
+    }
   });
+
+  return data;
 }
 
 // Helper to get nested values

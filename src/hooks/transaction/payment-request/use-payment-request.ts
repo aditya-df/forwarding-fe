@@ -67,7 +67,7 @@ export const useTable = () => {
     { field: "costToCost", headerName: "Ctc" },
     { field: "airlineName", headerName: "PR no" },
     { field: "referenceNumber", headerName: "Reference" },
-    { field: "shipmentOrder.id", headerName: "Shipment No" },
+    { field: "shipmentOrder.shipmentOrderNumber", headerName: "Shipment No" },
     {
       field: "shipmentOrder.bookingConfirmation.principle.name",
       headerName: "Principle",

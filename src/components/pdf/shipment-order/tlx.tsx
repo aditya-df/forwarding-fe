@@ -175,8 +175,9 @@ export default function PageComponent() {
         }
 
         .address {
-          margin: 0;
+          margin: 0 auto;
           padding: 0;
+          width: 50%;
         }
 
         .divider {
@@ -262,10 +263,9 @@ export default function PageComponent() {
           />
           <h2>JAKARTA</h2>
           <p className="address">
-            JL. BATU CEPER NO. 25, KEL. KEBON KELAPA, KEC. GAMBIR, JAKARTA PUSAT
-            10120,
-            <br />
-            DKI JAKARTA, INDONESIA
+            Sudirman 7.8 Tower Level 16 Unit 182 Jl. Jend. Sudirman Kav. 7-8
+            Kel. Karet Tengsin, Kec. Tanah Abang, Jakarta Pusat, <br />
+            DKI Jakarta - Indonesia 10220
           </p>
         </div>
         <div className="divider"></div>

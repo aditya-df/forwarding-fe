@@ -404,40 +404,6 @@ export default function DetailShipmentOrder() {
     setModalType("");
   };
   const handleDelete = async () => {
-    // setMutatedData((prevData) => {
-    //   const newData = {
-    //     ...selectedIncomeCost,
-    //     transactionType: "COST",
-    //     id: selectedIncomeCost?.id ?? generateUUID(),
-    //   };
-
-    //   newData.customerId =
-    //     mutatedData?.customerId?.toString() || mutatedData?.customer?.id;
-    //   newData.customerType = mutatedData?.paymentTo;
-    //   if (newData.kursType === "USD") {
-    //     newData.convertedUSD = newData.totalAmount;
-    //     newData.convertedIDR = 0;
-    //   } else {
-    //     newData.convertedUSD = 0;
-    //     newData.convertedIDR = newData.totalAmount;
-    //   }
-
-    //   const updatedIncomeCostItem = prevData.incomeCostItem.map((item) => {
-    //     if (item.id === newData.id) {
-    //       return newData;
-    //     }
-    //     return item;
-    //   });
-
-    //   if (!updatedIncomeCostItem.some((item) => item.id === newData.id)) {
-    //     updatedIncomeCostItem.push(newData);
-    //   }
-
-    //   return {
-    //     ...prevData,
-    //     incomeCostItem: updatedIncomeCostItem,
-    //   };
-    // });
     if (selectedIncomeCost?.id) {
       const items = mutatedData.incomeCostItem.filter(
         (existingItem: any) => existingItem.id !== selectedIncomeCost.id
