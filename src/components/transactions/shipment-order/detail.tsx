@@ -99,6 +99,7 @@ import SI from "@/components/pdf/shipment-order/si";
 import DO from "@/components/pdf/shipment-order/do";
 import SA from "@/components/pdf/shipment-order/sa";
 import TLX from "@/components/pdf/shipment-order/tlx";
+import { LoadingSubmit } from "@/components/widget/global/loading-submit";
 import ModalConfirmation from "@/components/widget/modal/modalConfirmation";
 
 export default function DetailShipmentOrder() {
@@ -464,7 +465,20 @@ export default function DetailShipmentOrder() {
         ? [...mutatedData.shipmentContainerDetail, inputShipmentContainer]
         : [inputShipmentContainer],
     });
-    setInputShipmentContainer({ ...DataShipmentContainerDetail.getInstance() });
+    console.log(DataShipmentContainerDetail.getInstance());
+    setInputShipmentContainer({
+      cbmValue: 0,
+      commodity: "",
+      containerNumber: "",
+      containerSize: undefined,
+      containerType: undefined,
+      grossWeight: 0,
+      netWeight: 0,
+      numberOfPieces: 0,
+      packagingType: undefined,
+      partOf: "",
+      sealNumber: "",
+    });
   };
 
   const [freightCollectModal, setFreightCollectModal] = useState(false);
@@ -702,6 +716,7 @@ export default function DetailShipmentOrder() {
   const [agentModal, setagentModal] = useState(false);
   const [containerInfoModal, setcontainerInfoModal] = useState(false);
   const [invalidBLModal, setinvalidBLModal] = useState(false);
+  const [isLoading, setIsLoading] = useState<boolean>(false);
 
   const router = useRouter();
   const close = () => {
@@ -884,6 +899,7 @@ export default function DetailShipmentOrder() {
 
   return (
     <div className="p-4">
+      {isLoading && <LoadingSubmit />}
       <TitleContainer
         title={`Shipment Order - ${mutatedData?.bookingConfirmation?.job?.jobName}`}
       >
@@ -895,7 +911,10 @@ export default function DetailShipmentOrder() {
               customButton={
                 <>
                   <Button
-                    onClick={() => generatePDF1("bl-print")}
+                    onClick={() =>
+                      // generatePDF(appUrl + "/pdf/shipment-order/" + id + "/bl")
+                      generatePDF1("bl-print")
+                    }
                     variant={"ghost"}
                     size={"sm"}
                     className="hover:bg-gray-200"
