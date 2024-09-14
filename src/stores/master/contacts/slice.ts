@@ -54,9 +54,11 @@ export const createSlice: StateCreator<Slice, [], [], Slice> = (set, get) => ({
       creditTermUSD: parseInt(obj.creditTermUSD),
       creditTermIDR: parseInt(obj.creditTermIDR),
       creditTermDays: parseInt(obj.creditTermDays),
-      cityId: obj.city.id,
-      groupId: obj.group?.id,
-      principles: obj.principles?.map((principle) => principle.id),
+      cityId: obj.city ? obj.city.id : null,
+      groupId: obj.group ? obj.group.id : null,
+      principles: obj.principles
+        ? obj.principles.map((principle) => principle.id)
+        : null,
     };
 
     delete (body as any).city;

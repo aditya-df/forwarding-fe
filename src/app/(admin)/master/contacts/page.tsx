@@ -5,7 +5,7 @@ import { ColDef } from "ag-grid-community";
 
 import { useStore } from "@/stores/master/contacts/useStore";
 import { Data } from "@/stores/master/contacts/model";
-import { dateFormat, fetchData } from "@/lib/utils";
+import { dateFormat, fetchData, formatCurrencyIDR } from "@/lib/utils";
 import { useStore as useStoreCities } from "@/stores/master/cities/useStore";
 import { Data as DataCities } from "@/stores/master/cities/model";
 import { useStore as useStoreUsers } from "@/stores/master/users/useStore";
@@ -43,6 +43,9 @@ import ModalConfirmation from "@/components/widget/modal/modalConfirmation";
 import ModalNotification from "@/components/widget/modal/modalNotification";
 import ModalTable from "@/components/widget/modal/modalTable";
 import useStoreData from "@/hooks/general/useStoreData";
+import { Toaster } from "@/components/ui/toaster";
+import { useToast } from "@/components/ui/use-toast";
+import { NumericFormat } from "react-number-format";
 
 interface modal {
   open: boolean;
@@ -242,6 +245,20 @@ function ModalCreate({ open, save, close, data }: modal) {
     }
   };
 
+  const handleCreditTermIdr = (idrValue: string) => {
+    setMutatedData({
+      ...mutatedData,
+      creditTermIDR: idrValue,
+    });
+  };
+
+  const handleCreditTermUsd = (usdValue: string) => {
+    setMutatedData({
+      ...mutatedData,
+      creditTermUSD: usdValue,
+    });
+  };
+
   return (
     <Dialog open={open} onOpenChange={close}>
       <DialogContent className="sm:max-w-[800px] max-h-[90vh] overflow-y-auto pt-0">
@@ -284,7 +301,7 @@ function ModalCreate({ open, save, close, data }: modal) {
           </div>
           <div className="grid grid-cols-4 gap-4 items-center">
             <Label htmlFor="int-name" className="text-right">
-              Co Status
+              Co Status <span className="text-red-500">*</span>
             </Label>
             <RadioGroup
               value={mutatedData.contactStatus}
@@ -309,7 +326,7 @@ function ModalCreate({ open, save, close, data }: modal) {
           </div>
           <div className="grid grid-cols-4 gap-4 items-center">
             <Label htmlFor="int-name" className="text-right">
-              Name
+              Name <span className="text-red-500">*</span>
             </Label>
             <Input
               id="int-name"
@@ -322,7 +339,7 @@ function ModalCreate({ open, save, close, data }: modal) {
           </div>
           <div className="grid grid-cols-4 gap-4 items-center">
             <Label htmlFor="initial-company" className="text-right">
-              Address
+              Address <span className="text-red-500">*</span>
             </Label>
             <Textarea
               placeholder="Type address here."
@@ -350,7 +367,7 @@ function ModalCreate({ open, save, close, data }: modal) {
           </div> */}
           <div className="grid grid-cols-4 gap-4 items-center">
             <Label htmlFor="initial-company" className="text-right">
-              Contact
+              Contact <span className="text-red-500">*</span>
             </Label>
             <Input
               id="initial-company"
@@ -363,7 +380,7 @@ function ModalCreate({ open, save, close, data }: modal) {
           </div>
           <div className="grid grid-cols-4 gap-4 items-center">
             <Label htmlFor="initial-company" className="text-right">
-              Postal Code
+              Postal Code <span className="text-red-500">*</span>
             </Label>
             <Input
               id="initial-company"
@@ -376,7 +393,7 @@ function ModalCreate({ open, save, close, data }: modal) {
           </div>
           <div className="grid grid-cols-4 gap-4 items-center">
             <Label htmlFor="int-name" className="text-right">
-              Shipment Status
+              Shipment Status <span className="text-red-500">*</span>
             </Label>
             <RadioGroup
               className="flex col-span-3"
@@ -427,9 +444,10 @@ function ModalCreate({ open, save, close, data }: modal) {
           </div>
           <div className="grid grid-cols-4 gap-4 items-center">
             <Label htmlFor="initial-company" className="text-right">
-              NPWP
+              NPWP <span className="text-red-500">*</span>
             </Label>
             <Input
+              type="number"
               id="initial-company"
               className="col-span-3"
               value={mutatedData.npwp}
@@ -453,7 +471,7 @@ function ModalCreate({ open, save, close, data }: modal) {
           </div>
           <div className="grid grid-cols-4 gap-4 items-center">
             <Label htmlFor="initial-company" className="text-right">
-              NIB
+              NIB <span className="text-red-500">*</span>
             </Label>
             <Input
               id="initial-company"
@@ -479,7 +497,7 @@ function ModalCreate({ open, save, close, data }: modal) {
           </div>
           <div className="grid grid-cols-4 gap-4 items-center">
             <Label htmlFor="initial-company" className="text-right">
-              PIC Name
+              PIC Name <span className="text-red-500">*</span>
             </Label>
             <Input
               id="initial-company"
@@ -492,9 +510,10 @@ function ModalCreate({ open, save, close, data }: modal) {
           </div>
           <div className="grid grid-cols-4 gap-4 items-center">
             <Label htmlFor="initial-company" className="text-right">
-              PIC Phone
+              PIC Phone <span className="text-red-500">*</span>
             </Label>
             <Input
+              type="number"
               id="initial-company"
               className="col-span-3"
               value={mutatedData.picPhone}
@@ -505,7 +524,7 @@ function ModalCreate({ open, save, close, data }: modal) {
           </div>
           <div className="grid grid-cols-4 gap-4 items-center">
             <Label htmlFor="initial-company" className="text-right">
-              PIC Email
+              PIC Email <span className="text-red-500">*</span>
             </Label>
             <Input
               id="initial-company"
@@ -518,7 +537,7 @@ function ModalCreate({ open, save, close, data }: modal) {
           </div>
           <div className="grid grid-cols-4 gap-4 items-center">
             <Label htmlFor="city" className="text-right">
-              City
+              City <span className="text-red-500">*</span>
             </Label>
             <div className="col-span-3 flex gap-2">
               <Input
@@ -662,7 +681,7 @@ function ModalCreate({ open, save, close, data }: modal) {
           </div>
           <div className="grid grid-cols-4 gap-4 items-center">
             <Label htmlFor="int-name" className="text-right">
-              Contact Type
+              Contact Type <span className="text-red-500">*</span>
             </Label>
             <div className="col-span-3 grid grid-cols-5 gap-x-4 gap-y-3">
               <div className="flex items-center space-x-2">
@@ -981,12 +1000,11 @@ function ModalCreate({ open, save, close, data }: modal) {
                 </Label>
                 <div className="col-span-3 space-y-4">
                   <Select
-                    value={selectedPrinciple?.code}
-                    onValueChange={(value) =>
+                    onValueChange={(value) => {
                       setSelectedPrinciple(
-                        principlesData.find((item) => item.code === value)
-                      )
-                    }
+                        principlesData.find((item) => item.id == value)
+                      );
+                    }}
                   >
                     <SelectTrigger className="w-[180px]">
                       <SelectValue placeholder="Job Owner" />
@@ -995,7 +1013,12 @@ function ModalCreate({ open, save, close, data }: modal) {
                       {principlesData.map(
                         (principle: DataPrinciples, index: number) => {
                           return (
-                            <SelectItem key={index} value={principle.code}>
+                            <SelectItem
+                              key={index}
+                              value={
+                                principle.id ? principle.id.toString() : ""
+                              }
+                            >
                               {principle.name}
                             </SelectItem>
                           );
@@ -1035,9 +1058,10 @@ function ModalCreate({ open, save, close, data }: modal) {
 
           <div className="grid grid-cols-4 gap-4 items-center">
             <Label htmlFor="city" className="text-right">
-              Credit Term
+              Credit Term <span className="text-red-500">*</span>
             </Label>
             <Input
+              type="number"
               id="initial-company"
               className="col-span-2"
               value={mutatedData.creditTermDays}
@@ -1052,17 +1076,16 @@ function ModalCreate({ open, save, close, data }: modal) {
           </div>
           <div className="grid grid-cols-4 gap-4 items-center">
             <Label htmlFor="city" className="text-right">
-              Credit Term IDR (Max)
+              Credit Term IDR (Max) <span className="text-red-500">*</span>
             </Label>
-            <Input
-              id="initial-company"
-              className="col-span-3"
+            <NumericFormat
               value={mutatedData.creditTermIDR}
-              onChange={(e) =>
-                setMutatedData({
-                  ...mutatedData,
-                  creditTermIDR: e.target.value,
-                })
+              customInput={Input}
+              className="w-64"
+              thousandSeparator
+              prefix="Rp "
+              onValueChange={(values: any, sourceInfo) =>
+                handleCreditTermIdr(values.value)
               }
             />
           </div>
@@ -1070,15 +1093,14 @@ function ModalCreate({ open, save, close, data }: modal) {
             <Label htmlFor="city" className="text-right">
               Credit Term USD (Max)
             </Label>
-            <Input
-              id="initial-company"
-              className="col-span-3"
+            <NumericFormat
               value={mutatedData.creditTermUSD}
-              onChange={(e) =>
-                setMutatedData({
-                  ...mutatedData,
-                  creditTermUSD: e.target.value,
-                })
+              customInput={Input}
+              className="w-64"
+              thousandSeparator
+              prefix="$ "
+              onValueChange={(values: any, sourceInfo) =>
+                handleCreditTermUsd(values.value)
               }
             />
           </div>
@@ -1160,6 +1182,7 @@ function ModalCreate({ open, save, close, data }: modal) {
 }
 
 export default function ContactPage() {
+  const { toast } = useToast();
   const store = useStore();
   const {
     data: dataStore,
@@ -1199,15 +1222,41 @@ export default function ContactPage() {
     setModalType("");
   };
 
-  const handleSaveModal = (data: any) => {
+  const handleSaveModal = async (data: any) => {
     if (modalType === "edit") {
-      store.update(data);
+      await store.update(data);
     } else {
-      store.create(data);
+      await store.create(data);
     }
-    closeModal();
-    setSelectedData(new Data());
+    if (!pagination.error) {
+      closeModal();
+      setSelectedData(new Data());
+      loadData();
+    }
   };
+
+  useEffect(() => {
+    if (pagination.error) {
+      const errorMessage = pagination.errorData.result.map((error: any) => {
+        return error.messages.map((message: string) => {
+          return message;
+        });
+      });
+      toast({
+        variant: "destructive",
+        title: "Uh oh! Something went wrong.",
+        duration: 30000,
+        description: (
+          <ul className="list-disc list-inside">
+            {errorMessage.flat().map((message: string, index: number) => (
+              <li key={index}>{message}</li>
+            ))}
+          </ul>
+        ),
+      });
+    }
+  }, [pagination.error]);
+
   const handleDelete = () => {
     if (selectedData?.id) {
       store.delete(selectedData.id);
@@ -1273,6 +1322,7 @@ export default function ContactPage() {
         close={closeModal}
         save={handleDelete}
       />
+      <Toaster />
     </div>
   );
 }
