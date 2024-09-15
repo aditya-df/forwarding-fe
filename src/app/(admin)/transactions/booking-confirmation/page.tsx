@@ -864,7 +864,6 @@ function ModalCreate({ open, save, close, data }: modal) {
           : "",
       },
     };
-    setMutatedData(updatedData);
     save(updatedData);
   };
 
