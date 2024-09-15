@@ -2682,8 +2682,8 @@ export default function DetailShipmentOrder() {
               <TabsContent value="description">
                 <div className="p-2">
                   <Button
-                    variant={"link"}
-                    className="text-xs"
+                    size={"sm"}
+                    className="bg-green-500 hover:bg-green-600 mb-2"
                     onClick={addDescription}
                   >
                     Add New Description
@@ -2713,7 +2713,7 @@ export default function DetailShipmentOrder() {
               />
             </div>
             <div className="grid grid-cols-4 gap-x-2">
-              <Label htmlFor="volumeBL">Volume B/L</Label>
+              <Label htmlFor="volumeBL">Volume Shipment</Label>
               <div className="col-span-3 grid grid-cols-7 gap-x-2">
                 <NumericFormat
                   id="volumeBL"
@@ -2725,7 +2725,7 @@ export default function DetailShipmentOrder() {
                     setMutatedData({ ...mutatedData, volumeBL: values.value });
                   }}
                 />
-                <Label htmlFor="volumeInvoice">Volume Invoice</Label>
+                <Label htmlFor="volumeInvoice">(CBM/Jumlah Container)</Label>
                 <NumericFormat
                   id="volumeInvoice"
                   value={mutatedData?.volumeInvoice}
@@ -3423,6 +3423,7 @@ export default function DetailShipmentOrder() {
                 id="freightPayable"
                 className="col-span-3"
                 value={mutatedData?.freightPayable}
+                placeholder="Name of Port"
                 onChange={(e) =>
                   setMutatedData({
                     ...mutatedData,
@@ -3808,13 +3809,15 @@ export default function DetailShipmentOrder() {
             <div className="grid grid-cols-3 gap-4">
               <Label htmlFor="print-to-agent">Print to Agent</Label>
               <div className="col-span-2 flex items-center gap-x-2">
-                <Input
+                <NumericFormat
                   id="print-to-agent"
                   value={mutatedData?.printAgentCount}
-                  onChange={(e) => {
+                  customInput={Input}
+                  thousandSeparator
+                  onValueChange={(values: any, sourceInfo) => {
                     setMutatedData({
                       ...mutatedData,
-                      printAgentCount: parseInt(e.target.value),
+                      printAgentCount: values.value,
                     });
                   }}
                 />
@@ -3859,13 +3862,16 @@ export default function DetailShipmentOrder() {
                 </Label>
               </div>
               <div className="col-span-2 flex items-center gap-x-2">
-                <Input
+                <NumericFormat
                   id="print-to-delivery-agent"
                   value={mutatedData?.printDeliveryCount}
-                  onChange={(e) => {
+                  customInput={Input}
+                  className="col-span-3"
+                  thousandSeparator
+                  onValueChange={(values: any, sourceInfo) => {
                     setMutatedData({
                       ...mutatedData,
-                      printDeliveryCount: parseInt(e.target.value),
+                      printDeliveryCount: values.value,
                     });
                   }}
                 />
@@ -4151,7 +4157,7 @@ export default function DetailShipmentOrder() {
                 </Button>
                 <Button
                   size={"sm"}
-                  onClick={()=>setModalType('delete')}
+                  onClick={() => setModalType("delete")}
                   className="bg-green-500 hover:bg-green-600"
                 >
                   Delete
@@ -4440,7 +4446,7 @@ export default function DetailShipmentOrder() {
         save={handleDelete}
       />
       <Toaster />
-      
+
       <div className="hidden print:block">
         <BL />
         <SI />

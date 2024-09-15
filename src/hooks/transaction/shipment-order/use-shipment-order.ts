@@ -8,6 +8,7 @@ import { dateFormat } from "@/lib/utils";
 
 import { useStore as useStoreShipmentOrder } from "@/stores/transactions/shipment-order/useStore";
 import useStoreData from "@/hooks/general/useStoreData";
+import { toast } from "@/components/ui/use-toast";
 
 export const useTable = () => {
   const router = useRouter();
@@ -105,6 +106,17 @@ export const useTable = () => {
       router.push(`/transactions/shipment-order/${selectedData.id}`);
     }
   };
+  
+  useEffect(() => {
+    if (pagination.error) {
+      toast({
+        variant: "destructive",
+        title: "Uh oh! Something went wrong.",
+        duration: 30000,
+        description: pagination.errorData.message
+      });
+    }
+  }, [pagination.error]);
 
   return {
     data: dataShipmentOrder,
