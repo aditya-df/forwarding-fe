@@ -5,6 +5,7 @@ export class Data extends BaseData {
   name!: string;
   email!: string;
   password!: string;
+  confirmPassword?: string;
   company!: DataCompany;
   userType!: string | "User" | "Admin Company";
   departmentId!: string | undefined; ///
