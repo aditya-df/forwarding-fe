@@ -156,7 +156,7 @@ export default function PageComponent() {
         <h5 className="font-serif !mb-4">PT. JARINGAN LOGISTIK SEMESTA</h5>
         <div className="header">
           <h3 className="underline font-serif !mb-1">PAYMENT REQUEST</h3>
-          <p>No. {mutatedData.referenceNumber}</p>
+          <p>No. {mutatedData?.referenceNumber}</p>
         </div>
 
         <div className="content grid grid-cols-3">
@@ -179,7 +179,7 @@ export default function PageComponent() {
               <p className="col-span-2">
                 :{" "}
                 <span className=" font-bold underline">
-                  {mutatedData.customer?.name}
+                  {mutatedData?.customer?.name}
                 </span>
               </p>
             </div>
@@ -188,7 +188,7 @@ export default function PageComponent() {
               <p className="col-span-2">
                 :{" "}
                 <span className=" font-bold underline">
-                  {mutatedData.shipmentOrder?.shipper?.name}
+                  {mutatedData?.shipmentOrder?.shipper?.name}
                 </span>
               </p>
             </div>
@@ -199,7 +199,7 @@ export default function PageComponent() {
               <p className="col-span-2">
                 :{" "}
                 {format(
-                  mutatedData.shipmentOrder?.bookingConfirmation
+                  mutatedData?.shipmentOrder?.bookingConfirmation
                     ?.bookingConfirmationDetail.estimateTimeDelivery ||
                     new Date(),
                   "MMMM dd, yyyy"
@@ -209,7 +209,7 @@ export default function PageComponent() {
             <div className="row-start-3 grid grid-cols-3">
               <p>MBL / OBL</p>
               <p className="col-span-2">
-                : {mutatedData.shipmentOrder?.oceanBLNumber}
+                : {mutatedData?.shipmentOrder?.oceanBLNumber}
               </p>
             </div>
           </section>
@@ -219,7 +219,7 @@ export default function PageComponent() {
               <p className="col-span-2">
                 :{" "}
                 {format(
-                  mutatedData.shipmentOrder?.bookingConfirmation
+                  mutatedData?.shipmentOrder?.bookingConfirmation
                     ?.bookingConfirmationDetail.estimateTimeArrival ||
                     new Date(),
                   "MMMM dd, yyyy"
@@ -229,7 +229,7 @@ export default function PageComponent() {
             <div className="grid grid-cols-3">
               <p>Destination</p>
               <p className="col-span-2">
-                : {mutatedData.shipmentOrder?.delivery?.name}
+                : {mutatedData?.shipmentOrder?.delivery?.name}
               </p>
             </div>
             <div className="grid grid-cols-3">
@@ -251,7 +251,7 @@ export default function PageComponent() {
             <th className="py-1 w-[10%]">IDR</th>
             <th className="py-1 w-[10%]">VAT</th>
           </tr>
-          {mutatedData.incomeCostItem.map((item) => {
+          {mutatedData?.incomeCostItem.map((item) => {
             return (
               <tr className="text-right">
                 <td className="py-1 text-left border-y border-black">
