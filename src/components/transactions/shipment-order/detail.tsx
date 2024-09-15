@@ -860,7 +860,7 @@ export default function DetailShipmentOrder() {
     }
   }, [error]);
 
-  const generatePDF1 = async (id: string) => {
+  const generatePDF = async (id: string) => {
     const element = document.getElementById(id);
     if (!element) return;
 
@@ -913,7 +913,7 @@ export default function DetailShipmentOrder() {
                   <Button
                     onClick={() =>
                       // generatePDF(appUrl + "/pdf/shipment-order/" + id + "/bl")
-                      generatePDF1("bl-print")
+                      generatePDF("bl-print")
                     }
                     variant={"ghost"}
                     size={"sm"}
@@ -923,7 +923,7 @@ export default function DetailShipmentOrder() {
                     Print BL
                   </Button>
                   <Button
-                    onClick={() => generatePDF1("si-print")}
+                    onClick={() => generatePDF("si-print")}
                     variant={"ghost"}
                     size={"sm"}
                     className="hover:bg-gray-200"
@@ -932,7 +932,7 @@ export default function DetailShipmentOrder() {
                     Print SI
                   </Button>
                   <Button
-                    onClick={() => generatePDF1("sa-print")}
+                    onClick={() => generatePDF("sa-print")}
                     variant={"ghost"}
                     size={"sm"}
                     className="hover:bg-gray-200"
@@ -950,7 +950,7 @@ export default function DetailShipmentOrder() {
                     Print SJ
                   </Button>
                   <Button
-                    onClick={() => generatePDF1("tlx-print")}
+                    onClick={() => generatePDF("tlx-print")}
                     variant={"ghost"}
                     size={"sm"}
                     className="hover:bg-gray-200"

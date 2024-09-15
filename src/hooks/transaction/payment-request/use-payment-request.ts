@@ -8,6 +8,7 @@ import { ColDef } from "ag-grid-community";
 import { dateFormat } from "@/lib/utils";
 import useStoreData from "@/hooks/general/useStoreData";
 import { useStore as useStorePaymentRequest } from "@/stores/transactions/payment-request/useStore";
+import html2pdf from "html2pdf.js";
 
 export const useTable = () => {
   const store = useStore();
@@ -22,6 +23,11 @@ export const useTable = () => {
   } = useStoreData(storePaymentRequest);
 
   const [selectedData, setSelectedData] = useState<any>();
+  useEffect(() => {
+    if (selectedData != null) {
+      pagination.setSelectedData(selectedData);
+    }
+  }, selectedData);
 
   const [modalType, setModalType] = useState("");
   const closeModal = () => {
@@ -91,6 +97,22 @@ export const useTable = () => {
     { field: "airlineName", headerName: "Printing" },
   ]);
 
+  const generatePDF = async (id: string) => {
+    const element = document.getElementById(id);
+    if (!element) return;
+
+    html2pdf()
+      .from(element)
+      .set({
+        margin: [0.3, 0.4],
+        filename: id.split("-")[0] + ".pdf",
+        html2canvas: { scale: 2 },
+        jsPDF: { unit: "in", format: "legal", orientation: "portrait" },
+      })
+      .toPdf()
+      .save();
+  };
+
   return {
     data: dataPaymentRequest,
     columnDefs,
@@ -110,5 +132,6 @@ export const useTable = () => {
     closeModal,
 
     handleDelete,
+    generatePDF,
   };
 };

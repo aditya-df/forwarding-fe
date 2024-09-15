@@ -12,12 +12,10 @@ import {
 import ModalConfirmation from "@/components/widget/modal/modalConfirmation";
 import ModalNotification from "@/components/widget/modal/modalNotification";
 import ModalFind from "./modalFind";
+import PR from "@/components/pdf/payment-request/pr";
 
 import { useTable } from "@/hooks/transaction/payment-request/use-payment-request";
 import Modal from "@/components/widget/modal/modal";
-import { Button } from "@/components/ui/button";
-import { MdCancel } from "react-icons/md";
-import { ViewGridIcon } from "@radix-ui/react-icons";
 
 export default function ShipmentOrderTable() {
   const {
@@ -38,6 +36,7 @@ export default function ShipmentOrderTable() {
     closeModal,
 
     handleDelete,
+    generatePDF,
   } = useTable();
 
   return (
@@ -49,7 +48,7 @@ export default function ShipmentOrderTable() {
         add={addNewPR}
         edit={() => openDetailPage(selectedData.id)}
         reload={loadData}
-        print={loadData}
+        print={() => generatePDF("pr-print")}
         approvalByAccMgr={loadData}
         openApprovalByAccMgr={loadData}
         approvalGeneralPR={loadData}
@@ -121,6 +120,10 @@ export default function ShipmentOrderTable() {
         close={closeModal}
         save={handleDelete}
       />
+
+      <div className="hidden print:block">
+        <PR />
+      </div>
     </>
   );
 }

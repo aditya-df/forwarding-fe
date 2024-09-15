@@ -124,9 +124,6 @@ export const createSlice: StateCreator<Slice, [], [], Slice> = (set, get) => ({
             accountId: account?.id,
             customerId: customer?.id,
           };
-          // if (id && (typeof id === "number" || !isNaN(Number(id)))) {
-          //   payload.id = typeof id === "number" ? id : Number(id);
-          // }
 
           return payload;
         }),

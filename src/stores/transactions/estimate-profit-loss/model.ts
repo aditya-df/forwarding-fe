@@ -86,6 +86,7 @@ export class IncomeCostItem {
   isIncludeVAT1?: boolean;
   isIncludeVAT?: boolean;
   paidStatus?: string;
+  totalTax!: number | undefined;
 
   private constructor(
     eplId: number | undefined,

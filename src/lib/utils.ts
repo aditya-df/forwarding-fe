@@ -164,7 +164,6 @@ export async function postData<T>(
     set && get && set({ loading: false, data: [...get().data, data] });
     return data;
   } catch (err) {
-    console.log(err);
     set && set({ loading: false, error: true, errorData: err });
     throw err;
   }
@@ -234,7 +233,6 @@ export async function deleteData<T>(
 
 export function convertKeysToNumber(data: any, keys: string[]): any {
   if (Array.isArray(data)) {
-    // return data.map(item => convertKeysToNumber(item, keys));
     return data.map((item) => {
       keys.forEach((key) => {
         if (key.startsWith("[]")) {
@@ -271,17 +269,7 @@ export function convertKeysToNumber(data: any, keys: string[]): any {
   }
 
   keys.forEach((key) => {
-    if (key.startsWith("[]")) {
-      const subKey = key.slice(3);
-      if (Array.isArray(data)) {
-        data = data.map((item) => {
-          if (item[subKey] !== undefined && item[subKey] !== null) {
-            item[subKey] = parseFloat(item[subKey]);
-          }
-          return item;
-        });
-      }
-    } else if (key.includes("[]")) {
+    if (key.includes("[]")) {
       const parts = key.split("[].");
       const baseKey = parts[0];
       const subKey = parts[1];
