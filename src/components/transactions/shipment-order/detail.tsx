@@ -769,6 +769,29 @@ export default function DetailShipmentOrder() {
   };
 
   useEffect(() => {
+    if (errorData) {
+      const errorMessage = errorData.result.map((error: any) => {
+        return error.messages.map((message: string) => {
+          return message;
+        });
+      });
+
+      toast({
+        variant: "destructive",
+        title: "Uh oh! Something went wrong.",
+        duration: 30000,
+        description: (
+          <ul className="list-disc list-inside">
+            {errorMessage.flat().map((message: string, index: number) => (
+              <li key={index}>{message}</li>
+            ))}
+          </ul>
+        ),
+      });
+    }
+  }, [errorData]);
+
+  useEffect(() => {
     principlesStore.getList({ page: 1, limit: 100 });
     if (typeof id === "string") {
       shipmentOrderStore.getDetail(id);
@@ -4151,7 +4174,7 @@ export default function DetailShipmentOrder() {
                 </Button>
                 <Button
                   size={"sm"}
-                  onClick={()=>setModalType('delete')}
+                  onClick={() => setModalType("delete")}
                   className="bg-green-500 hover:bg-green-600"
                 >
                   Delete
@@ -4440,7 +4463,7 @@ export default function DetailShipmentOrder() {
         save={handleDelete}
       />
       <Toaster />
-      
+
       <div className="hidden print:block">
         <BL />
         <SI />
