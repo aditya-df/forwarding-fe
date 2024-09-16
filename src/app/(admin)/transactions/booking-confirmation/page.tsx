@@ -864,7 +864,6 @@ function ModalCreate({ open, save, close, data }: modal) {
           : "",
       },
     };
-    setMutatedData(updatedData);
     save(updatedData);
   };
 
@@ -2370,126 +2369,115 @@ function ModalCreate({ open, save, close, data }: modal) {
                       </RadioGroup>
                       <div className="col-start-2 col-span-3 flex gap-2 flex-wrap p-2 border">
                         <div className="flex gap-x-2 items-center">
-                          <Input
+                          <NumericFormat
                             id="lengthValue"
-                            className="w-16"
                             value={
                               mutatedData.bookingConfirmationDetail?.lengthValue
                             }
-                            onChange={(e) =>
+                            customInput={Input}
+                            className="w-16"
+                            thousandSeparator
+                            onValueChange={(values: any, sourceInfo) => {
                               setMutatedData({
                                 ...mutatedData,
                                 bookingConfirmationDetail: {
                                   ...mutatedData.bookingConfirmationDetail,
-                                  lengthValue: parseInt(e.target.value),
+                                  lengthValue: parseInt(values.value),
                                 },
-                              })
-                            }
+                              });
+                            }}
                           />
                           <Label htmlFor="lengthValue" className="text-right">
-                            x 20
+                            x 20 GP
                           </Label>
                         </div>
                         <div className="flex gap-x-2 items-center">
-                          <Input
+                          <NumericFormat
                             id="widthValue"
-                            className="w-16"
                             value={
                               mutatedData.bookingConfirmationDetail?.widthValue
                             }
-                            onChange={(e) =>
+                            customInput={Input}
+                            className="w-16"
+                            thousandSeparator
+                            onValueChange={(values: any, sourceInfo) => {
                               setMutatedData({
                                 ...mutatedData,
                                 bookingConfirmationDetail: {
                                   ...mutatedData.bookingConfirmationDetail,
-                                  widthValue: parseInt(e.target.value),
+                                  widthValue: parseInt(values.value),
                                 },
-                              })
-                            }
+                              });
+                            }}
                           />
                           <Label htmlFor="widthValue" className="text-right">
-                            x 40
+                            x 40 HC
                           </Label>
                         </div>
                         <div className="flex gap-x-2 items-center">
-                          <Input
-                            id="heightValue"
-                            className="w-16"
-                            value={
-                              mutatedData.bookingConfirmationDetail?.heightValue
-                            }
-                            onChange={(e) =>
-                              setMutatedData({
-                                ...mutatedData,
-                                bookingConfirmationDetail: {
-                                  ...mutatedData.bookingConfirmationDetail,
-                                  heightValue: parseInt(e.target.value),
-                                },
-                              })
-                            }
-                          />
-                          <Label htmlFor="heightValue" className="text-right">
-                            x HC
-                          </Label>
-                        </div>
-                        <div className="flex gap-x-2 items-center">
-                          <Input
+                          <NumericFormat
                             id="cbmValue"
-                            className="w-20"
                             value={
                               mutatedData.bookingConfirmationDetail?.cbmValue
                             }
-                            onChange={(e) =>
+                            customInput={Input}
+                            className="w-20"
+                            thousandSeparator
+                            onValueChange={(values: any, sourceInfo) => {
                               setMutatedData({
                                 ...mutatedData,
                                 bookingConfirmationDetail: {
                                   ...mutatedData.bookingConfirmationDetail,
-                                  cbmValue: parseInt(e.target.value),
+                                  cbmValue: parseInt(values.value),
                                 },
-                              })
-                            }
+                              });
+                            }}
                           />
                           <Label htmlFor="cbmValue" className="text-right">
                             x CBM
                           </Label>
                         </div>
                         <div className="flex gap-x-2 items-center">
-                          <Input
+                          <NumericFormat
                             id="kgsValue"
-                            className="w-20"
                             value={
                               mutatedData.bookingConfirmationDetail?.kgsValue
                             }
-                            onChange={(e) =>
+                            customInput={Input}
+                            className="w-20"
+                            thousandSeparator
+                            onValueChange={(values: any, sourceInfo) => {
                               setMutatedData({
                                 ...mutatedData,
                                 bookingConfirmationDetail: {
                                   ...mutatedData.bookingConfirmationDetail,
-                                  kgsValue: parseInt(e.target.value),
+                                  kgsValue: parseInt(values.value),
                                 },
-                              })
-                            }
+                              });
+                            }}
                           />
                           <Label htmlFor="kgsValue" className="text-right">
                             x KGS
                           </Label>
                         </div>
                         <div className="flex gap-x-2 items-center">
-                          <Input
+                          <NumericFormat
                             id="collieValue"
-                            className="w-20"
                             value={
                               mutatedData.bookingConfirmationDetail?.collieValue
                             }
-                            onChange={(e) =>
+                            customInput={Input}
+                            className="w-20"
+                            thousandSeparator
+                            onValueChange={(values: any, sourceInfo) => {
                               setMutatedData({
                                 ...mutatedData,
                                 bookingConfirmationDetail: {
                                   ...mutatedData.bookingConfirmationDetail,
-                                  collieValue: parseInt(e.target.value),
+                                  collieValue: parseInt(values.value),
                                 },
-                              })
-                            }
+                              });
+                            }}
                           />
                           <Label htmlFor="collieValue" className="text-right">
                             x Collie
@@ -3113,7 +3101,6 @@ function ModalCreate({ open, save, close, data }: modal) {
                       <div className="grid grid-cols-4 gap-x-2">
                         <Label
                           htmlFor="initial-company"
-                          className="text-right whitespace-nowrap"
                         >
                           Buying Rate<span className="text-red-500">*</span>
                         </Label>
@@ -3132,7 +3119,6 @@ function ModalCreate({ open, save, close, data }: modal) {
                       <div className="grid grid-cols-4 gap-x-2">
                         <Label
                           htmlFor="initial-company"
-                          className="text-right whitespace-nowrap"
                         >
                           Selling Rate<span className="text-red-500">*</span>
                         </Label>

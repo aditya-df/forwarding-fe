@@ -392,7 +392,7 @@ export default function PageComponent() {
           <tr>
             <td>
               {motherVessel?.vessel?.vesselName || "- "}/
-              {motherVessel?.vessel?.vesselName || " -"}
+              {motherVessel?.voyage || " -"}
             </td>
             <td>
               {motherVessel?.estimateTimeDelivery

@@ -59,7 +59,9 @@ export const createSlice: StateCreator<Slice, [], [], Slice> = (set, get) => ({
       "incomeCostItem[].totalAmount",
       "incomeCostItem[].totalTax",
     ];
-    return convertKeysToNumber(response, keysToConvert);
+    const convertedData = convertKeysToNumber(response, keysToConvert);
+    get().setSelectedData(convertedData);
+    return convertedData;
   },
   create: async (obj: Data) => {
     const body = {
@@ -70,9 +72,6 @@ export const createSlice: StateCreator<Slice, [], [], Slice> = (set, get) => ({
         const payload = {
           ...data,
         };
-        if (id && (typeof id === "number" || !isNaN(Number(id)))) {
-          payload.id = typeof id === "number" ? id : Number(id);
-        }
 
         return payload;
       }),

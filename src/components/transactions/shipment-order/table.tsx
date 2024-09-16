@@ -9,6 +9,7 @@ import ModalCreate from './modalCreate'
 import ModalFind from './modalFind'
 
 import { useTable } from "@/hooks/transaction/shipment-order/use-shipment-order"
+import { Toaster } from "@/components/ui/toaster";
 
 export default function ShipmentOrderTable() {
     const {
@@ -90,6 +91,7 @@ export default function ShipmentOrderTable() {
                 open={(modalType === 'delete' || modalType === 'edit') && selectedData?.id == null}
                 close={closeModal}
             />
+            <Toaster/>
         </>
     )
 }

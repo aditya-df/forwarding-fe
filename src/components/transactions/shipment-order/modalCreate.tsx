@@ -12,7 +12,6 @@ import { Data } from "@/stores/master/airlines/model";
 
 import { useStore as useStoreBookingConfirmation } from "@/stores/transactions/booking-confirmation/useStore";
 import { Data as DataBookingConfirmation } from "@/stores/transactions/booking-confirmation/model";
-import { Data as DataShipmentOrder } from "@/stores/transactions/shipment-order/model";
 
 import { dateFormat } from "@/lib/utils";
 import useStoreData from "@/hooks/general/useStoreData";

@@ -6,6 +6,7 @@ import { Data as DataUser } from "../../master/users/model";
 import { IncomeCostItem } from "../estimate-profit-loss/model";
 
 export class Data extends BaseData {
+  referenceNumber?: string;
   paymentTo!: string;
   paymentRequestType!: string;
   totalPaymentUSD!: number;

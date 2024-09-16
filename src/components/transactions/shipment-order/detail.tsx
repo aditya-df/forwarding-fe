@@ -883,7 +883,7 @@ export default function DetailShipmentOrder() {
     }
   }, [error]);
 
-  const generatePDF1 = async (id: string) => {
+  const generatePDF = async (id: string) => {
     const element = document.getElementById(id);
     if (!element) return;
 
@@ -936,7 +936,7 @@ export default function DetailShipmentOrder() {
                   <Button
                     onClick={() =>
                       // generatePDF(appUrl + "/pdf/shipment-order/" + id + "/bl")
-                      generatePDF1("bl-print")
+                      generatePDF("bl-print")
                     }
                     variant={"ghost"}
                     size={"sm"}
@@ -946,7 +946,7 @@ export default function DetailShipmentOrder() {
                     Print BL
                   </Button>
                   <Button
-                    onClick={() => generatePDF1("si-print")}
+                    onClick={() => generatePDF("si-print")}
                     variant={"ghost"}
                     size={"sm"}
                     className="hover:bg-gray-200"
@@ -955,7 +955,7 @@ export default function DetailShipmentOrder() {
                     Print SI
                   </Button>
                   <Button
-                    onClick={() => generatePDF1("sa-print")}
+                    onClick={() => generatePDF("sa-print")}
                     variant={"ghost"}
                     size={"sm"}
                     className="hover:bg-gray-200"
@@ -973,7 +973,7 @@ export default function DetailShipmentOrder() {
                     Print SJ
                   </Button>
                   <Button
-                    onClick={() => generatePDF1("tlx-print")}
+                    onClick={() => generatePDF("tlx-print")}
                     variant={"ghost"}
                     size={"sm"}
                     className="hover:bg-gray-200"
@@ -2705,8 +2705,8 @@ export default function DetailShipmentOrder() {
               <TabsContent value="description">
                 <div className="p-2">
                   <Button
-                    variant={"link"}
-                    className="text-xs"
+                    size={"sm"}
+                    className="bg-green-500 hover:bg-green-600 mb-2"
                     onClick={addDescription}
                   >
                     Add New Description
@@ -2736,7 +2736,7 @@ export default function DetailShipmentOrder() {
               />
             </div>
             <div className="grid grid-cols-4 gap-x-2">
-              <Label htmlFor="volumeBL">Volume B/L</Label>
+              <Label htmlFor="volumeBL">Volume Shipment</Label>
               <div className="col-span-3 grid grid-cols-7 gap-x-2">
                 <NumericFormat
                   id="volumeBL"
@@ -2748,7 +2748,7 @@ export default function DetailShipmentOrder() {
                     setMutatedData({ ...mutatedData, volumeBL: values.value });
                   }}
                 />
-                <Label htmlFor="volumeInvoice">Volume Invoice</Label>
+                <Label htmlFor="volumeInvoice">(CBM/Jumlah Container)</Label>
                 <NumericFormat
                   id="volumeInvoice"
                   value={mutatedData?.volumeInvoice}
@@ -3446,6 +3446,7 @@ export default function DetailShipmentOrder() {
                 id="freightPayable"
                 className="col-span-3"
                 value={mutatedData?.freightPayable}
+                placeholder="Name of Port"
                 onChange={(e) =>
                   setMutatedData({
                     ...mutatedData,
@@ -3831,13 +3832,15 @@ export default function DetailShipmentOrder() {
             <div className="grid grid-cols-3 gap-4">
               <Label htmlFor="print-to-agent">Print to Agent</Label>
               <div className="col-span-2 flex items-center gap-x-2">
-                <Input
+                <NumericFormat
                   id="print-to-agent"
                   value={mutatedData?.printAgentCount}
-                  onChange={(e) => {
+                  customInput={Input}
+                  thousandSeparator
+                  onValueChange={(values: any, sourceInfo) => {
                     setMutatedData({
                       ...mutatedData,
-                      printAgentCount: parseInt(e.target.value),
+                      printAgentCount: values.value,
                     });
                   }}
                 />
@@ -3882,13 +3885,16 @@ export default function DetailShipmentOrder() {
                 </Label>
               </div>
               <div className="col-span-2 flex items-center gap-x-2">
-                <Input
+                <NumericFormat
                   id="print-to-delivery-agent"
                   value={mutatedData?.printDeliveryCount}
-                  onChange={(e) => {
+                  customInput={Input}
+                  className="col-span-3"
+                  thousandSeparator
+                  onValueChange={(values: any, sourceInfo) => {
                     setMutatedData({
                       ...mutatedData,
-                      printDeliveryCount: parseInt(e.target.value),
+                      printDeliveryCount: values.value,
                     });
                   }}
                 />

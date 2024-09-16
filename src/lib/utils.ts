@@ -3,6 +3,8 @@ import { twMerge } from "tailwind-merge";
 
 import { State } from "@/stores/basemodel";
 
+import { getSession } from "next-auth/react";
+
 export function cn(...inputs: ClassValue[]) {
   return twMerge(clsx(inputs));
 }
@@ -121,11 +123,19 @@ export async function getData<T>(
 ): Promise<any> {
   set({ loading: true, error: false, errorData: null, success: false });
 
+  const session = await getSession();
+
+  const headers: HeadersInit = {
+    "Content-Type": "application/json",
+  };
+
+  if (session?.accessToken) {
+    headers["Authorization"] = "Bearer " + session.accessToken;
+  }
+
   return await fetch(url, {
     method: "GET",
-    headers: {
-      "Content-Type": "application/json",
-    },
+    headers: headers,
   })
     .then(async (res) => await res.json())
     .then((data) => {
@@ -148,12 +158,20 @@ export async function postData<T>(
 ): Promise<T> {
   set && set({ loading: true, error: false, errorData: null, success: false });
 
+  const session = await getSession();
+
+  const headers: HeadersInit = {
+    "Content-Type": "application/json",
+  };
+
+  if (session?.accessToken) {
+    headers["Authorization"] = "Bearer " + session.accessToken;
+  }
+
   try {
     const response = await fetch(url, {
       method: "POST",
-      headers: {
-        "Content-Type": "application/json",
-      },
+      headers: headers,
       body: JSON.stringify(obj),
     });
 
@@ -164,7 +182,6 @@ export async function postData<T>(
     set && get && set({ loading: false, data: [...get().data, data] });
     return data;
   } catch (err) {
-    console.log(err);
     set && set({ loading: false, error: true, errorData: err });
     throw err;
   }
@@ -178,12 +195,20 @@ export async function putData<T>(
 ): Promise<T> {
   set && set({ loading: true, error: false, errorData: null, success: false });
 
+  const session = await getSession();
+
+  const headers: HeadersInit = {
+    "Content-Type": "application/json",
+  };
+
+  if (session?.accessToken) {
+    headers["Authorization"] = "Bearer " + session.accessToken;
+  }
+
   try {
     const response = await fetch(url, {
       method: "PUT",
-      headers: {
-        "Content-Type": "application/json",
-      },
+      headers: headers,
       body: JSON.stringify(obj),
     });
 
@@ -211,11 +236,20 @@ export async function deleteData<T>(
   get: () => State<T>
 ): Promise<T> {
   set({ loading: true, error: false, errorData: null, success: false });
+
+  const session = await getSession();
+
+  const headers: HeadersInit = {
+    "Content-Type": "application/json",
+  };
+
+  if (session?.accessToken) {
+    headers["Authorization"] = "Bearer " + session.accessToken;
+  }
+
   return await fetch(url, {
     method: "DELETE",
-    headers: {
-      "Content-Type": "application/json",
-    },
+    headers: headers,
   })
     .then((_) => {
       const updatedData = get().data.map((data: any) =>
@@ -234,7 +268,6 @@ export async function deleteData<T>(
 
 export function convertKeysToNumber(data: any, keys: string[]): any {
   if (Array.isArray(data)) {
-    // return data.map(item => convertKeysToNumber(item, keys));
     return data.map((item) => {
       keys.forEach((key) => {
         if (key.startsWith("[]")) {
@@ -271,17 +304,7 @@ export function convertKeysToNumber(data: any, keys: string[]): any {
   }
 
   keys.forEach((key) => {
-    if (key.startsWith("[]")) {
-      const subKey = key.slice(3);
-      if (Array.isArray(data)) {
-        data = data.map((item) => {
-          if (item[subKey] !== undefined && item[subKey] !== null) {
-            item[subKey] = parseFloat(item[subKey]);
-          }
-          return item;
-        });
-      }
-    } else if (key.includes("[]")) {
+    if (key.includes("[]")) {
       const parts = key.split("[].");
       const baseKey = parts[0];
       const subKey = parts[1];

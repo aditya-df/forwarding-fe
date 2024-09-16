@@ -26,7 +26,14 @@ const handler = NextAuth({
 
           if (res.ok && user.access_token) {
             console.log("Authentication successful");
-            return { id: "1", name: credentials?.email, email: credentials?.email, accessToken: user.access_token };
+            return {
+              id: user.userId,
+              name: credentials?.email,
+              email: credentials?.email,
+              accessToken: user.access_token,
+              permissions: user.permissions,
+              userId: user.userId
+            };
           } else {
             console.log("Authentication failed:", res.status, user);
             return null;
@@ -40,16 +47,34 @@ const handler = NextAuth({
   ],
   callbacks: {
     async jwt({ token, user }) {
-      if (user && 'accessToken' in user) {
+      if (user) {
         token.accessToken = user.accessToken;
+        token.userId = user.userId;
+        
+        // Create a compact representation of permissions
+        if (user.permissions) {
+          token.compactPermissions = user.permissions.reduce((acc: Record<string, any>, perm: any) => {
+            acc[perm.permission.name] = {
+              view: perm.view,
+              create: perm.create,
+              edit: perm.edit,
+              delete: perm.delete,
+              category: perm.permission.category
+            };
+            return acc;
+          }, {});
+        }
       }
       return token;
     },
-    async session({ session, token }: { session: any; token: any }) {
-      session.accessToken = token.accessToken;
+    async session({ session, token, user }) {
+      session.accessToken = token.accessToken as string | undefined;
+      session.permissions = token.compactPermissions;
+      session.userId = token.userId as number | undefined;
       return session;
     }
   },
+  
   pages: {
     signIn: '/',
   }

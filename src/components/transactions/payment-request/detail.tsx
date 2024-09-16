@@ -190,20 +190,14 @@ export default function DetailShipmentOrder() {
     }
   };
   useEffect(() => {
+    async function fetchData(id: any) {
+      const response = await paymentRequestPagination.getDetail(id);
+      setMutatedData(response);
+    }
     if (typeof id === "string" && id != "new") {
-      paymentRequestPagination.getDetail(id);
+      fetchData(id);
     }
   }, [id]);
-  useEffect(() => {
-    if (
-      paymentRequestPagination.selectedData &&
-      paymentRequestPagination.selectedData.id
-    ) {
-      setMutatedData({
-        ...paymentRequestPagination.selectedData,
-      });
-    }
-  }, [paymentRequestPagination.selectedData]);
   const [beingPaymentModal, setbeingPaymentModal] = useState(false);
 
   const shipmentColumn: ColDef[] = [
@@ -421,7 +415,11 @@ export default function DetailShipmentOrder() {
 
   return (
     <div className="p-4">
-      <TitleContainer title="Payment Request - Sea Export">
+      <TitleContainer
+        title={`Payment Request - ${
+          mutatedData?.shipmentOrder?.bookingConfirmation?.job?.jobName ?? ""
+        }`}
+      >
         <div className="flex gap-x-2 pb-1 border-b w-full justify-between">
           <div>
             <ModalSubHeader
@@ -522,7 +520,11 @@ export default function DetailShipmentOrder() {
               </div>
               <div className="grid grid-cols-4 gap-x-2 items-center">
                 <Label>Pay. Request No</Label>
-                <Input disabled className="col-span-3" />
+                <Input
+                  disabled
+                  className="col-span-3"
+                  value={mutatedData.referenceNumber}
+                />
               </div>
               <div className="grid grid-cols-4 gap-x-2 items-center">
                 <Label>Reference</Label>
@@ -672,10 +674,8 @@ export default function DetailShipmentOrder() {
                       onValueChange={(values: any, sourceInfo) => {
                         let kursRate = mutatedData.kursRate;
                         if (mutatedData.sellingRate) {
-                          kursRate =
-                            (parseInt(values.value) +
-                              parseInt(mutatedData.sellingRate.toString())) /
-                            2;
+                          kursRate = values.value;
+                          mutatedData.sellingRate / 2;
                         }
 
                         setMutatedData({
@@ -699,10 +699,7 @@ export default function DetailShipmentOrder() {
                       onValueChange={(values: any, sourceInfo) => {
                         let kursRate = mutatedData.kursRate;
                         if (mutatedData.buyingRate) {
-                          kursRate =
-                            (parseInt(values.value) +
-                              parseInt(mutatedData.buyingRate.toString())) /
-                            2;
+                          kursRate = values.value + mutatedData.buyingRate / 2;
                         }
 
                         setMutatedData({

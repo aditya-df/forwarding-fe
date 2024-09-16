@@ -183,6 +183,7 @@ function ModalCreate({ open, save, close, data }: modal) {
             </Label>
             <Input
               id="password"
+              type="password"
               className="col-span-3"
               value={mutatedData.password}
               onChange={(e) =>
@@ -190,6 +191,29 @@ function ModalCreate({ open, save, close, data }: modal) {
               }
             />
           </div>
+          <div className="grid grid-cols-4 gap-4 items-center">
+            <Label htmlFor="confirmPassword" className="text-right">
+              Confirm Password
+            </Label>
+            <Input
+              id="confirmPassword"
+              type="password"
+              className="col-span-3"
+              value={mutatedData.confirmPassword || ""}
+              onChange={(e) =>
+                setMutatedData({
+                  ...mutatedData,
+                  confirmPassword: e.target.value,
+                })
+              }
+            />
+            {mutatedData.password !== mutatedData.confirmPassword && (
+              <p className="text-red-500 text-sm mt-1">
+                Passwords do not match
+              </p>
+            )}
+          </div>
+
           <div className="grid grid-cols-4 gap-4 items-center">
             <Label htmlFor="email" className="text-right">
               Email

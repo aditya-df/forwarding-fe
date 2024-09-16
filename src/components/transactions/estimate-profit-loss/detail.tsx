@@ -649,7 +649,11 @@ export default function DetailShipmentOrder() {
 
   return (
     <div className="p-4">
-      <TitleContainer title="EPL - Sea Export">
+      <TitleContainer
+        title={`EPL - ${
+          mutatedData?.shipmentOrder?.bookingConfirmation?.job?.jobName ?? ""
+        }`}
+      >
         <div className="flex gap-x-2 pb-1 border-b w-full justify-between">
           <div>
             <ModalSubHeader
