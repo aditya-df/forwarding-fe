@@ -8,6 +8,7 @@ import {
   deleteData,
   Action,
   convertKeysToNumber,
+  processFilter,
 } from "@/lib/utils";
 
 // ,
@@ -28,15 +29,16 @@ export const createSlice: StateCreator<Slice, [], [], Slice> = (set, get) => ({
   getList: async (payload) => {
     let { page, limit, filter } = payload;
 
-    let searchFieldName = "";
-    let searchQuery = "";
-    if (filter) {
-      searchFieldName = filter.map((obj) => Object.keys(obj)[0]).join(",");
-      searchQuery = filter.map((obj) => Object.values(obj)[0]).join(",");
-    }
+    const { specialValues, searchFieldName, searchQuery } = processFilter(
+      filter || [],
+      ["refType", "anotherSpecialKey"]
+    );
+
+    let searchByRefType = specialValues.refType || "";
+
     // if (get().data.length > 0) return get().data;
     const response = await getData(
-      `${process.env.NEXT_PUBLIC_BACKEND_API_URL}/${endpoint}?page=${page}&limit=${limit}&searchFieldName=${searchFieldName}&searchQuery=${searchQuery}`,
+      `${process.env.NEXT_PUBLIC_BACKEND_API_URL}/${endpoint}?page=${page}&limit=${limit}&searchFieldName=${searchFieldName}&searchQuery=${searchQuery}&refType=${searchByRefType}`,
       set,
       get
     );

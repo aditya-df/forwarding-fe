@@ -757,7 +757,9 @@ export default function DetailShipmentOrder() {
   }, [mutatedData]);
 
   const handleSaveModal = async () => {
+    console.log(selectedShipmentOrder);
     await shipmentOrderStore.update(mutatedData);
+    console.log(errorData);
 
     if (!error) {
       toast({

@@ -407,7 +407,7 @@ function ModalCreate({ open, save, close, data }: modal) {
                 <Label htmlFor="s1">Freehand</Label>
               </div>
               <div className="flex items-center space-x-2">
-                <RadioGroupItem value="Nominatee" id="s2" />
+                <RadioGroupItem value="Nominate" id="s2" />
                 <Label htmlFor="s2">Nominate</Label>
               </div>
               <div className="flex items-center space-x-2">

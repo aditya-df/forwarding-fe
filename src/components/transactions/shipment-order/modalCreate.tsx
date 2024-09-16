@@ -95,7 +95,12 @@ export default function ModalCreate({ open, close, save, data }: any) {
             contentClassName="min-w-[700px]"
             loading={bookingConfirmationPagination.loading}
             open={openModal}
-            onOpenChange={setOpenModal}
+            onOpenChange={(open) => {
+              bookingConfirmationSetCustomPagination({
+                refType: "create-shipment-order",
+              });
+              setOpenModal(open);
+            }}
             columnDefs={column}
             rowData={bookingConfirmationData}
             setRowSelection={setBookingConfirmation}

@@ -213,6 +213,9 @@ export async function putData<T>(
     });
 
     const data = await response.json();
+    if (!response.ok) {
+      throw data;
+    }
     const updatedData =
       get &&
       get().data.map((currData: any) =>
