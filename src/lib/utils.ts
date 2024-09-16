@@ -123,15 +123,14 @@ export async function getData<T>(
 ): Promise<any> {
   set({ loading: true, error: false, errorData: null, success: false });
 
-
-  const session = await getSession()
+  const session = await getSession();
 
   const headers: HeadersInit = {
     "Content-Type": "application/json",
   };
 
   if (session?.accessToken) {
-    headers["Authorization"] = session.accessToken;
+    headers["Authorization"] = "Bearer " + session.accessToken;
   }
 
   return await fetch(url, {
@@ -159,15 +158,14 @@ export async function postData<T>(
 ): Promise<T> {
   set && set({ loading: true, error: false, errorData: null, success: false });
 
-
-  const session = await getSession()
+  const session = await getSession();
 
   const headers: HeadersInit = {
     "Content-Type": "application/json",
   };
 
   if (session?.accessToken) {
-    headers["Authorization"] = session.accessToken;
+    headers["Authorization"] = "Bearer " + session.accessToken;
   }
 
   try {
@@ -197,22 +195,20 @@ export async function putData<T>(
 ): Promise<T> {
   set && set({ loading: true, error: false, errorData: null, success: false });
 
-  
-
-  const session = await getSession()
+  const session = await getSession();
 
   const headers: HeadersInit = {
     "Content-Type": "application/json",
   };
 
   if (session?.accessToken) {
-    headers["Authorization"] = session.accessToken;
+    headers["Authorization"] = "Bearer " + session.accessToken;
   }
 
   try {
     const response = await fetch(url, {
       method: "PUT",
-      headers:headers,
+      headers: headers,
       body: JSON.stringify(obj),
     });
 
@@ -241,17 +237,15 @@ export async function deleteData<T>(
 ): Promise<T> {
   set({ loading: true, error: false, errorData: null, success: false });
 
-  
-  const session = await getSession()
+  const session = await getSession();
 
   const headers: HeadersInit = {
     "Content-Type": "application/json",
   };
 
   if (session?.accessToken) {
-    headers["Authorization"] = session.accessToken;
+    headers["Authorization"] = "Bearer " + session.accessToken;
   }
-
 
   return await fetch(url, {
     method: "DELETE",
