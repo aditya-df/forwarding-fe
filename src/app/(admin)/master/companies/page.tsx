@@ -28,6 +28,8 @@ import ModalNotification from "@/components/widget/modal/modalNotification";
 import { Textarea } from "@/components/ui/textarea";
 import TitleContainer from "@/components/layouts/TitledContainer";
 import useStoreData from "@/hooks/general/useStoreData";
+import { useToast } from "@/components/ui/use-toast";
+import { Toaster } from "@/components/ui/toaster";
 
 interface modal {
   open: boolean;
@@ -109,7 +111,7 @@ function ModalCreate({ open, save, close, data }: modal) {
 
           <div className="grid grid-cols-4 gap-4 items-center">
             <Label htmlFor="int-name" className="text-right">
-              International Name
+              International Name <span className="text-red-500">*</span>
             </Label>
             <Input
               id="int-name"
@@ -140,7 +142,7 @@ function ModalCreate({ open, save, close, data }: modal) {
 
           <div className="grid grid-cols-4 gap-4 items-center">
             <Label htmlFor="name" className="text-right">
-              Name
+              Name <span className="text-red-500">*</span>
             </Label>
             <Input
               id="name"
@@ -154,7 +156,7 @@ function ModalCreate({ open, save, close, data }: modal) {
 
           <div className="grid grid-cols-4 gap-4 items-center">
             <Label htmlFor="address" className="text-right">
-              Address
+              Address <span className="text-red-500">*</span>
             </Label>
             <Textarea
               id="address"
@@ -168,7 +170,7 @@ function ModalCreate({ open, save, close, data }: modal) {
 
           <div className="grid grid-cols-4 gap-4 items-center">
             <Label htmlFor="postal_code" className="text-right">
-              Postal Code
+              Postal Code <span className="text-red-500">*</span>
             </Label>
             <Input
               id="postal_code"
@@ -186,6 +188,7 @@ function ModalCreate({ open, save, close, data }: modal) {
                 Phone
               </Label>
               <Input
+                type="number"
                 id="phone"
                 className="col-span-3"
                 value={mutatedData.phone}
@@ -199,6 +202,7 @@ function ModalCreate({ open, save, close, data }: modal) {
                 Fax
               </Label>
               <Input
+                type="number"
                 id="fax"
                 className="col-span-3"
                 value={mutatedData.fax}
@@ -211,7 +215,7 @@ function ModalCreate({ open, save, close, data }: modal) {
 
           <div className="grid grid-cols-4 gap-4 items-center">
             <Label htmlFor="email" className="text-right">
-              Email
+              Email <span className="text-red-500">*</span>
             </Label>
             <Input
               id="email"
@@ -239,7 +243,7 @@ function ModalCreate({ open, save, close, data }: modal) {
 
           <div className="grid grid-cols-4 gap-4 items-center">
             <Label htmlFor="city" className="text-right">
-              City
+              City <span className="text-red-500">*</span>
             </Label>
             <div className="col-span-3 flex gap-2">
               <Input
@@ -287,6 +291,7 @@ function ModalCreate({ open, save, close, data }: modal) {
               Country
             </Label>
             <Input
+              disabled
               id="country"
               className="col-span-3"
               value={mutatedData.city?.country?.name}
@@ -298,6 +303,7 @@ function ModalCreate({ open, save, close, data }: modal) {
               Continent
             </Label>
             <Input
+              disabled
               id="continent"
               className="col-span-3"
               value={mutatedData.city?.country?.continent?.name}
@@ -306,7 +312,7 @@ function ModalCreate({ open, save, close, data }: modal) {
 
           <div className="grid grid-cols-4 gap-4 items-center">
             <Label htmlFor="timezone" className="text-right">
-              Timezone
+              Timezone <span className="text-red-500">*</span>
             </Label>
             <Input
               id="timezone"
@@ -321,9 +327,10 @@ function ModalCreate({ open, save, close, data }: modal) {
           <TitleContainer title="Wajib Pajak">
             <div className="grid grid-cols-4 gap-4 items-center">
               <Label htmlFor="npwp" className="text-right">
-                NPWP
+                NPWP <span className="text-red-500">*</span>
               </Label>
               <Input
+                type="number"
                 id="npwp"
                 className="col-span-3"
                 value={mutatedData.npwp}
@@ -348,7 +355,7 @@ function ModalCreate({ open, save, close, data }: modal) {
 
             <div className="grid grid-cols-4 gap-4 items-center">
               <Label htmlFor="tax_name" className="text-right">
-                Nama Wajib Pajak
+                Nama Wajib Pajak <span className="text-red-500">*</span>
               </Label>
               <Input
                 id="tax_name"
@@ -362,7 +369,7 @@ function ModalCreate({ open, save, close, data }: modal) {
 
             <div className="grid grid-cols-4 gap-4 items-center">
               <Label htmlFor="tax_address" className="text-right">
-                Alamat Wajib Pajak
+                Alamat Wajib Pajak <span className="text-red-500">*</span>
               </Label>
               <Textarea
                 id="tax_address"
@@ -398,6 +405,7 @@ function ModalCreate({ open, save, close, data }: modal) {
 }
 
 export default function CompaniesPage() {
+  const { toast } = useToast();
   const store = useStore();
   const {
     data: dataStore,
@@ -440,14 +448,17 @@ export default function CompaniesPage() {
     setModalType("");
   };
 
-  const handleSaveModal = (data: any) => {
+  const handleSaveModal = async (data: any) => {
     if (modalType === "edit") {
-      store.update(data);
+      await store.update(data);
     } else {
-      store.create(data);
+      await store.create(data);
     }
-    closeModal();
-    setSelectedData(new Data());
+    if (!pagination.error) {
+      closeModal();
+      setSelectedData(new Data());
+      loadData();
+    }
   };
   const handleDelete = () => {
     if (selectedData?.id) {
@@ -461,6 +472,28 @@ export default function CompaniesPage() {
       setSelectedData(new Data());
     }
   }, [modalType]);
+
+  useEffect(() => {
+    if (pagination.error) {
+      const errorMessage = pagination.errorData.result.map((error: any) => {
+        return error.messages.map((message: string) => {
+          return message;
+        });
+      });
+      toast({
+        variant: "destructive",
+        title: "Uh oh! Something went wrong.",
+        duration: 30000,
+        description: (
+          <ul className="list-disc list-inside">
+            {errorMessage.flat().map((message: string, index: number) => (
+              <li key={index}>{message}</li>
+            ))}
+          </ul>
+        ),
+      });
+    }
+  }, [pagination.error]);
 
   return (
     <div className="p-4 sm:p-6 md:p-8">
@@ -514,6 +547,7 @@ export default function CompaniesPage() {
         close={closeModal}
         save={handleDelete}
       />
+      <Toaster />
     </div>
   );
 }

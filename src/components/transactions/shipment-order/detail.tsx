@@ -757,7 +757,9 @@ export default function DetailShipmentOrder() {
   }, [mutatedData]);
 
   const handleSaveModal = async () => {
+    console.log(selectedShipmentOrder);
     await shipmentOrderStore.update(mutatedData);
+    console.log(errorData);
 
     if (!error) {
       toast({
@@ -767,6 +769,29 @@ export default function DetailShipmentOrder() {
       // window.location.reload();
     }
   };
+
+  useEffect(() => {
+    if (errorData) {
+      const errorMessage = errorData.result.map((error: any) => {
+        return error.messages.map((message: string) => {
+          return message;
+        });
+      });
+
+      toast({
+        variant: "destructive",
+        title: "Uh oh! Something went wrong.",
+        duration: 30000,
+        description: (
+          <ul className="list-disc list-inside">
+            {errorMessage.flat().map((message: string, index: number) => (
+              <li key={index}>{message}</li>
+            ))}
+          </ul>
+        ),
+      });
+    }
+  }, [errorData]);
 
   useEffect(() => {
     principlesStore.getList({ page: 1, limit: 100 });
