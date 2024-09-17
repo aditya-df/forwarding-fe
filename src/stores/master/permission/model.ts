@@ -7,6 +7,7 @@ export class Permission {
 
 export class Data {
   id!: number;
+  permissionId!: number;
   view!: boolean;
   create!: boolean;
   edit!: boolean;
@@ -14,4 +15,5 @@ export class Data {
   unDelete!: boolean;
   print!: boolean;
   permission!: Permission;
+  userId!:string
 }

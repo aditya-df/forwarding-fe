@@ -20,6 +20,7 @@ import { useStore as permissionStore } from "@/stores/master/permission/useStore
 import { Data as PermissionData } from "@/stores/master/permission/model";
 
 import useStoreData from "@/hooks/general/useStoreData";
+import { permission } from "process";
 
 // const users = [
 //   { code: 'AGOES', name: 'AGOES DARSONO', department: 'ACC', title: 'Staff', approval: false },
@@ -89,9 +90,10 @@ function PermissionTable({
   userPermissions: PermissionData[];
   onPermissionChange: (
     category: string,
-    code: string,
+    code: number,
     field: string,
-    checked: boolean
+    checked: boolean,
+    permissionId: number
   ) => void;
   isEditable: boolean;
   category: string;
@@ -100,7 +102,7 @@ function PermissionTable({
 
   const columnDefs: ColDef[] = useMemo(
     () => [
-      { field: "code", headerName: "Code", width: 100 },
+      // { field: "code", headerName: "Code", width: 100 },
       { field: "name", headerName: "Name", flex: 1 },
       {
         field: "view",
@@ -153,7 +155,8 @@ function PermissionTable({
     //   (p) => p.permission.id.toString() === permission.code
     // );
     return {
-      code: userPermission?.permission.id.toString(),
+      code: userPermission?.id,
+      permissionId: userPermission?.permission.id,
       name: userPermission?.permission.name || "",
       view: userPermission?.view || false,
       create: userPermission?.create || false,
@@ -177,7 +180,8 @@ function PermissionTable({
                 category,
                 params.data.code,
                 params.colDef.field,
-                checked
+                checked,
+                params.data.permissionId
               );
               toast({
                 title: "Permission Updated",
@@ -232,14 +236,16 @@ export default function UserACL() {
       setIsEditable(false);
 
       // Fetch permissions for the selected user
-      if (user.id) {
-        permissionStoreInstance
-          .getDetail(user.id)
-          .then((permissions: PermissionData[]) => {
-            setUserPermissions(() => ({
-              [user.code]: permissions,
-            }));
-          });
+      if (user) {
+        if (user.id) {
+          permissionStoreInstance
+            .getDetail(user.id)
+            .then((permissions: PermissionData[]) => {
+              setUserPermissions(() => ({
+                [user.id ?? ""]: permissions,
+              }));
+            });
+        }
       }
     },
     [permissionStoreInstance]
@@ -248,26 +254,55 @@ export default function UserACL() {
   const handlePermissionChange = useCallback(
     (
       category: string,
-      permissionCode: string,
+      permissionCode: number | null,
       action: string,
-      checked: boolean
+      checked: boolean,
+      permissionId: number
     ) => {
       if (selectedUser && isEditable) {
-        // setUserPermissions((prevPermissions) => ({
-        //   ...prevPermissions,
-        //   [selectedUser.code]: {
-        //     ...prevPermissions[selectedUser.code],
-        //     [category]: {
-        //       ...prevPermissions[selectedUser.code]?.[category],
-        //       [permissionCode]: {
-        //         ...prevPermissions[selectedUser.code]?.[category]?.[
-        //           permissionCode
-        //         ],
-        //         [action]: checked,
-        //       },
-        //     },
-        //   },
-        // }));
+        setUserPermissions((prevPermissions) => {
+          if (!selectedUser.id) {
+            return prevPermissions;
+          }
+
+          const updatedPermissions = prevPermissions[selectedUser.id].map(
+            (permission) => {
+              if (permission.id === permissionCode) {
+                return { ...permission, [action]: checked };
+              }
+              return permission;
+            }
+          );
+
+          const newPermissions = {
+            ...prevPermissions,
+            [selectedUser.id]: updatedPermissions,
+          };
+
+          // Use the updated permissions for the API call
+          const updatedPermission = newPermissions[selectedUser.id].find(
+            (p) => p.id === permissionCode
+          );
+          if (updatedPermission && permissionCode !== null) {
+            const permissionToUpdate: PermissionData = {
+              id: permissionCode,
+              userId: selectedUser.id,
+              permissionId: updatedPermission.permission.id,
+              view: updatedPermission.view,
+              create: updatedPermission.create,
+              edit: updatedPermission.edit,
+              delete: updatedPermission.delete,
+              unDelete: updatedPermission.unDelete,
+              print: updatedPermission.print,
+              permission: updatedPermission.permission,
+            };
+
+            permissionStoreInstance.update(permissionToUpdate);
+          }
+
+          return newPermissions;
+        });
+
         toast({
           title: "Permission Updated",
           description: `${action} permission for ${permissionCode} has been ${
@@ -276,7 +311,7 @@ export default function UserACL() {
         });
       }
     },
-    [selectedUser, isEditable, toast]
+    [selectedUser, isEditable, permissionStoreInstance]
   );
 
   const handleEditToggle = useCallback(() => {
@@ -332,7 +367,7 @@ export default function UserACL() {
             </div>
           )}
         </div>
-        {selectedUser && userPermissions[selectedUser.code] ? (
+        {selectedUser && selectedUser.id && userPermissions[selectedUser.id] ? (
           <Tabs defaultValue="master">
             <TabsList>
               <TabsTrigger value="master">Master</TabsTrigger>
@@ -341,32 +376,40 @@ export default function UserACL() {
               <TabsTrigger value="process">Process / Setting</TabsTrigger>
             </TabsList>
             <TabsContent value="master">
-              <PermissionTable 
-                userPermissions={userPermissions[selectedUser.code].filter(p => p.permission.category === 'MASTER')}
+              <PermissionTable
+                userPermissions={userPermissions[selectedUser.id].filter(
+                  (p) => p.permission.category === "MASTER"
+                )}
                 onPermissionChange={handlePermissionChange}
                 isEditable={isEditable}
                 category="MASTER"
               />
             </TabsContent>
             <TabsContent value="file">
-              <PermissionTable 
-                userPermissions={userPermissions[selectedUser.code].filter(p => p.permission.category === 'FILE')}
+              <PermissionTable
+                userPermissions={userPermissions[selectedUser.id].filter(
+                  (p) => p.permission.category === "FILE"
+                )}
                 onPermissionChange={handlePermissionChange}
                 isEditable={isEditable}
                 category="FILE"
               />
             </TabsContent>
             <TabsContent value="report">
-              <PermissionTable 
-                userPermissions={userPermissions[selectedUser.code].filter(p => p.permission.category === 'REPORT')}
+              <PermissionTable
+                userPermissions={userPermissions[selectedUser.id].filter(
+                  (p) => p.permission.category === "REPORT"
+                )}
                 onPermissionChange={handlePermissionChange}
                 isEditable={isEditable}
                 category="REPORT"
               />
             </TabsContent>
             <TabsContent value="process">
-              <PermissionTable 
-                userPermissions={userPermissions[selectedUser.code].filter(p => p.permission.category === 'PROCESS')}
+              <PermissionTable
+                userPermissions={userPermissions[selectedUser.id].filter(
+                  (p) => p.permission.category === "PROCESS"
+                )}
                 onPermissionChange={handlePermissionChange}
                 isEditable={isEditable}
                 category="PROCESS"
