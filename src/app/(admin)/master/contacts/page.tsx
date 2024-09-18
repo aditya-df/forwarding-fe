@@ -112,11 +112,11 @@ function ModalCreate({ open, save, close, data }: modal) {
   };
   const [marketingColumn, setMarketingColumn] = useState<ColDef[]>([
     {
-      field: "internationalCode",
-      headerName: "Int. City",
+      field: "code",
+      headerName: "Code",
       cellStyle: { textAlign: "center" },
     },
-    { field: "name", headerName: "City Name" },
+    { field: "name", headerName: "Name" },
   ]);
 
   const [marketingModal, setMarketingModal] = useState(false);
@@ -255,12 +255,12 @@ function ModalCreate({ open, save, close, data }: modal) {
     });
   };
 
-  const handleCreditTermUsd = (usdValue: string) => {
-    setMutatedData({
-      ...mutatedData,
-      creditTermUSD: usdValue,
-    });
-  };
+  const [countryCode, setCountryCode] = useState("ID");
+  const [phoneNumber, setPhoneNumber] = useState("");
+
+  useEffect(() => {
+    setMutatedData({ ...mutatedData, phone: `${countryCode}-${phoneNumber}` });
+  }, [countryCode, phoneNumber]);
 
   return (
     <Dialog open={open} onOpenChange={close}>
@@ -374,118 +374,6 @@ function ModalCreate({ open, save, close, data }: modal) {
             />
           </div>
           <div className="grid grid-cols-4 gap-4 items-center">
-            <Label htmlFor="int-name" className="text-right">
-              Shipment Status <span className="text-red-500">*</span>
-            </Label>
-            <RadioGroup
-              className="flex col-span-3"
-              value={mutatedData.shipmentStatus}
-              onValueChange={(e) =>
-                setMutatedData({ ...mutatedData, shipmentStatus: e })
-              }
-            >
-              <div className="flex items-center space-x-2">
-                <RadioGroupItem value="Freehand" id="s1" />
-                <Label htmlFor="s1">Freehand</Label>
-              </div>
-              <div className="flex items-center space-x-2">
-                <RadioGroupItem value="Nominate" id="s2" />
-                <Label htmlFor="s2">Nominate</Label>
-              </div>
-              <div className="flex items-center space-x-2">
-                <RadioGroupItem value="Corporate" id="s3" />
-                <Label htmlFor="s3">Corporate</Label>
-              </div>
-            </RadioGroup>
-          </div>
-          <div className="grid grid-cols-4 gap-4 items-center">
-            <Label mandatory htmlFor="initial-company" className="text-right">
-              Office Number
-            </Label>
-            <div className="col-span-3 flex gap-x-2">
-              <Select
-              // value={mutatedData.phone}
-              //   onValueChange={(value) => {
-              //     setSelectedPrinciple(
-              //       principlesData.find((item) => item.id == value)
-              //     );
-              //   }}
-              >
-                <SelectTrigger className="w-5/12">
-                  <SelectValue placeholder="Job Owner" />
-                </SelectTrigger>
-                <SelectContent>
-                  {phoneCode.map((country) => (
-                    <SelectItem key={country.code} value={country.code}>
-                      {`${country.country} (${country.code})`}
-                    </SelectItem>
-                  ))}
-                </SelectContent>
-              </Select>
-              <Input
-                id="initial-company"
-                className="w-full"
-                value={mutatedData.phone}
-                onChange={(e) =>
-                  setMutatedData({ ...mutatedData, phone: e.target.value })
-                }
-              />
-            </div>
-          </div>
-          <div className="grid grid-cols-4 gap-4 items-center">
-            <Label htmlFor="initial-company" className="text-right">
-              Fax
-            </Label>
-            <Input
-              id="initial-company"
-              className="col-span-3"
-              value={mutatedData.fax}
-              onChange={(e) =>
-                setMutatedData({ ...mutatedData, fax: e.target.value })
-              }
-            />
-          </div>
-          <div className="grid grid-cols-4 gap-4 items-center">
-            <Label htmlFor="initial-company" className="text-right">
-              NPWP <span className="text-red-500">*</span>
-            </Label>
-            <Input
-              type="number"
-              id="initial-company"
-              className="col-span-3"
-              value={mutatedData.npwp}
-              onChange={(e) =>
-                setMutatedData({ ...mutatedData, npwp: e.target.value })
-              }
-            />
-          </div>
-          <div className="grid grid-cols-4 gap-4 items-center">
-            <Label htmlFor="initial-company" className="text-right">
-              NPPKP
-            </Label>
-            <Input
-              id="initial-company"
-              className="col-span-3"
-              value={mutatedData.nppkp}
-              onChange={(e) =>
-                setMutatedData({ ...mutatedData, nppkp: e.target.value })
-              }
-            />
-          </div>
-          <div className="grid grid-cols-4 gap-4 items-center">
-            <Label htmlFor="initial-company" className="text-right">
-              NIB <span className="text-red-500">*</span>
-            </Label>
-            <Input
-              id="initial-company"
-              className="col-span-3"
-              value={mutatedData.nik}
-              onChange={(e) =>
-                setMutatedData({ ...mutatedData, nik: e.target.value })
-              }
-            />
-          </div>
-          <div className="grid grid-cols-4 gap-4 items-center">
             <Tabs
               defaultValue="pic"
               className="col-span-3 col-start-2 border rounded-md"
@@ -517,15 +405,14 @@ function ModalCreate({ open, save, close, data }: modal) {
                     <Label htmlFor="initial-company" className="text-right">
                       Mobile Phone <span className="text-red-500">*</span>
                     </Label>
-                    <Input
-                      type="number"
-                      id="initial-company"
-                      className="col-span-3"
+                    <NumericFormat
                       value={mutatedData.picPhone}
-                      onChange={(e) =>
+                      customInput={Input}
+                      className="col-span-3"
+                      onValueChange={(values: any, sourceInfo) =>
                         setMutatedData({
                           ...mutatedData,
-                          picPhone: e.target.value,
+                          picPhone: values.value,
                         })
                       }
                     />
@@ -570,15 +457,14 @@ function ModalCreate({ open, save, close, data }: modal) {
                     <Label htmlFor="initial-company" className="text-right">
                       Mobile Phone <span className="text-red-500">*</span>
                     </Label>
-                    <Input
-                      type="number"
-                      id="initial-company"
-                      className="col-span-3"
+                    <NumericFormat
                       value={mutatedData.picPhone}
-                      onChange={(e) =>
+                      customInput={Input}
+                      className="col-span-3"
+                      onValueChange={(values: any, sourceInfo) =>
                         setMutatedData({
                           ...mutatedData,
-                          picPhone: e.target.value,
+                          picPhone: values.value,
                         })
                       }
                     />
@@ -623,15 +509,14 @@ function ModalCreate({ open, save, close, data }: modal) {
                     <Label htmlFor="initial-company" className="text-right">
                       Mobile Phone <span className="text-red-500">*</span>
                     </Label>
-                    <Input
-                      type="number"
-                      id="initial-company"
-                      className="col-span-3"
+                    <NumericFormat
                       value={mutatedData.picPhone}
-                      onChange={(e) =>
+                      customInput={Input}
+                      className="col-span-3"
+                      onValueChange={(values: any, sourceInfo) =>
                         setMutatedData({
                           ...mutatedData,
-                          picPhone: e.target.value,
+                          picPhone: values.value,
                         })
                       }
                     />
@@ -655,6 +540,119 @@ function ModalCreate({ open, save, close, data }: modal) {
                 </section>
               </TabsContent>
             </Tabs>
+          </div>
+          <div className="grid grid-cols-4 gap-4 items-center">
+            <Label htmlFor="int-name" className="text-right">
+              Shipment Status <span className="text-red-500">*</span>
+            </Label>
+            <RadioGroup
+              className="flex col-span-3"
+              value={mutatedData.shipmentStatus}
+              onValueChange={(e) =>
+                setMutatedData({ ...mutatedData, shipmentStatus: e })
+              }
+            >
+              <div className="flex items-center space-x-2">
+                <RadioGroupItem value="Freehand" id="s1" />
+                <Label htmlFor="s1">Freehand</Label>
+              </div>
+              <div className="flex items-center space-x-2">
+                <RadioGroupItem value="Nominate" id="s2" />
+                <Label htmlFor="s2">Nominate</Label>
+              </div>
+              <div className="flex items-center space-x-2">
+                <RadioGroupItem value="Corporate" id="s3" />
+                <Label htmlFor="s3">Corporate</Label>
+              </div>
+            </RadioGroup>
+          </div>
+          <div className="grid grid-cols-4 gap-4 items-center">
+            <Label mandatory htmlFor="initial-company" className="text-right">
+              Office Number
+            </Label>
+            <div className="col-span-3 flex gap-x-2">
+              <Select
+                value={countryCode}
+                onValueChange={(value) => {
+                  setCountryCode(value);
+                }}
+              >
+                <SelectTrigger className="w-5/12">
+                  <SelectValue placeholder="Country Code" />
+                </SelectTrigger>
+                <SelectContent>
+                  {phoneCode.map((country) => (
+                    <SelectItem key={country.iso} value={country.iso}>
+                      {`${country.country} (${country.code})`}
+                    </SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
+              <Input
+                id="initial-company"
+                className="w-full"
+                value={phoneNumber}
+                onChange={(e) => setPhoneNumber(e.target.value)}
+              />
+            </div>
+          </div>
+          <div className="grid grid-cols-4 gap-4 items-center">
+            <Label htmlFor="initial-company" className="text-right">
+              Fax
+            </Label>
+            <Input
+              id="initial-company"
+              className="col-span-3"
+              value={mutatedData.fax}
+              onChange={(e) =>
+                setMutatedData({ ...mutatedData, fax: e.target.value })
+              }
+            />
+          </div>
+          <div className="grid grid-cols-4 gap-4 items-center">
+            <Label htmlFor="initial-company" className="text-right">
+              NPWP <span className="text-red-500">*</span>
+            </Label>
+            <NumericFormat
+              value={mutatedData.npwp}
+              customInput={Input}
+              className="col-span-3"
+              onValueChange={(values: any, sourceInfo) =>
+                setMutatedData({
+                  ...mutatedData,
+                  npwp: values.value,
+                })
+              }
+            />
+          </div>
+          <div className="grid grid-cols-4 gap-4 items-center">
+            <Label htmlFor="initial-company" className="text-right">
+              NPPKP
+            </Label>
+            <NumericFormat
+              value={mutatedData.nppkp}
+              customInput={Input}
+              className="col-span-3"
+              onValueChange={(values: any, sourceInfo) =>
+                setMutatedData({
+                  ...mutatedData,
+                  nppkp: values.value,
+                })
+              }
+            />
+          </div>
+          <div className="grid grid-cols-4 gap-4 items-center">
+            <Label htmlFor="initial-company" className="text-right">
+              NIB <span className="text-red-500">*</span>
+            </Label>
+            <Input
+              id="initial-company"
+              className="col-span-3"
+              value={mutatedData.nik}
+              onChange={(e) =>
+                setMutatedData({ ...mutatedData, nik: e.target.value })
+              }
+            />
           </div>
           <div className="grid grid-cols-4 gap-4 items-center">
             <Label htmlFor="city" className="text-right">
@@ -1079,7 +1077,7 @@ function ModalCreate({ open, save, close, data }: modal) {
 
             <div className="px-4 mt-4 space-y-4">
               <div className="grid grid-cols-4 gap-4 items-center">
-                <Label mandatory className="text-right">
+                <Label mandatory tooltip="Insert 000 if theres no account">
                   Account No
                 </Label>
                 <Input
@@ -1090,7 +1088,7 @@ function ModalCreate({ open, save, close, data }: modal) {
                 />
               </div>
               <div className="grid grid-cols-4 gap-4 items-center">
-                <Label mandatory className="text-right">
+                <Label mandatory tooltip="Insert 000 if theres no account">
                   Account Bank Name
                 </Label>
                 <Input
@@ -1101,7 +1099,7 @@ function ModalCreate({ open, save, close, data }: modal) {
                 />
               </div>
               <div className="grid grid-cols-4 gap-4 items-center">
-                <Label mandatory className="text-right">
+                <Label mandatory tooltip="Insert 000 if theres no account">
                   Account Name
                 </Label>
                 <Input
