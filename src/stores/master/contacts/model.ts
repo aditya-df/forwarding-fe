@@ -23,6 +23,12 @@ export class Data extends BaseData {
   picName?: string;
   picPhone?: string;
   picEmail?: string;
+  picFinanceName?: string;
+  picFinancePhone?: string;
+  picFinanceEmail?: string;
+  picEksimName?: string;
+  picEksimPhone?: string;
+  picEksimEmail?: string;
   contactAddress?: { address: string }[];
 
   group?: DataGroup;

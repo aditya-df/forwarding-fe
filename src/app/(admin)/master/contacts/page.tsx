@@ -444,11 +444,11 @@ function ModalCreate({ open, save, close, data }: modal) {
                     <Input
                       id="initial-company"
                       className="col-span-3"
-                      value={mutatedData.picName}
+                      value={mutatedData.picEksimName}
                       onChange={(e) =>
                         setMutatedData({
                           ...mutatedData,
-                          picName: e.target.value,
+                          picEksimName: e.target.value,
                         })
                       }
                     />
@@ -458,13 +458,13 @@ function ModalCreate({ open, save, close, data }: modal) {
                       Mobile Phone <span className="text-red-500">*</span>
                     </Label>
                     <NumericFormat
-                      value={mutatedData.picPhone}
+                      value={mutatedData.picEksimPhone}
                       customInput={Input}
                       className="col-span-3"
                       onValueChange={(values: any, sourceInfo) =>
                         setMutatedData({
                           ...mutatedData,
-                          picPhone: values.value,
+                          picEksimPhone: values.value,
                         })
                       }
                     />
@@ -476,11 +476,11 @@ function ModalCreate({ open, save, close, data }: modal) {
                     <Input
                       id="initial-company"
                       className="col-span-3"
-                      value={mutatedData.picEmail}
+                      value={mutatedData.picEksimEmail}
                       onChange={(e) =>
                         setMutatedData({
                           ...mutatedData,
-                          picEmail: e.target.value,
+                          picEksimEmail: e.target.value,
                         })
                       }
                     />
@@ -496,11 +496,11 @@ function ModalCreate({ open, save, close, data }: modal) {
                     <Input
                       id="initial-company"
                       className="col-span-3"
-                      value={mutatedData.picName}
+                      value={mutatedData.picFinanceName}
                       onChange={(e) =>
                         setMutatedData({
                           ...mutatedData,
-                          picName: e.target.value,
+                          picFinanceName: e.target.value,
                         })
                       }
                     />
@@ -510,13 +510,13 @@ function ModalCreate({ open, save, close, data }: modal) {
                       Mobile Phone <span className="text-red-500">*</span>
                     </Label>
                     <NumericFormat
-                      value={mutatedData.picPhone}
+                      value={mutatedData.picFinancePhone}
                       customInput={Input}
                       className="col-span-3"
                       onValueChange={(values: any, sourceInfo) =>
                         setMutatedData({
                           ...mutatedData,
-                          picPhone: values.value,
+                          picFinancePhone: values.value,
                         })
                       }
                     />
@@ -528,11 +528,11 @@ function ModalCreate({ open, save, close, data }: modal) {
                     <Input
                       id="initial-company"
                       className="col-span-3"
-                      value={mutatedData.picEmail}
+                      value={mutatedData.picFinanceEmail}
                       onChange={(e) =>
                         setMutatedData({
                           ...mutatedData,
-                          picEmail: e.target.value,
+                          picFinanceEmail: e.target.value,
                         })
                       }
                     />
