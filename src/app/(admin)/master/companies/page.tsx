@@ -49,7 +49,7 @@ function ModalCreate({ open, save, close, data }: modal) {
 
   const [mutatedData, setMutatedData] = useState(new Data());
   useEffect(() => {
-    setMutatedData({ ...data });
+    setMutatedData({ ...data, timezone: "7" });
   }, [data]);
 
   const [columnDefs, setColumnDefs] = useState<ColDef[]>([
@@ -183,34 +183,34 @@ function ModalCreate({ open, save, close, data }: modal) {
             />
           </div>
 
-          <div className="grid grid-cols-2 gap-x-4">
-            <div className="grid grid-cols-4 gap-4 items-center">
-              <Label htmlFor="phone" className="text-right">
-                Phone
-              </Label>
+          <div className="grid grid-cols-4 gap-4 items-center">
+            <Label htmlFor="phone" className="text-right">
+              Phone
+            </Label>
+            <div className="col-span-3 grid grid-cols-3 gap-4 items-center">
               <Input
                 type="number"
                 id="phone"
-                className="col-span-3"
                 value={mutatedData.phone}
                 onChange={(e) =>
                   setMutatedData({ ...mutatedData, phone: e.target.value })
                 }
               />
-            </div>
-            <div className="grid grid-cols-4 gap-4 items-center">
-              <Label htmlFor="fax" className="text-right">
-                Fax
-              </Label>
-              <Input
-                type="number"
-                id="fax"
-                className="col-span-3"
-                value={mutatedData.fax}
-                onChange={(e) =>
-                  setMutatedData({ ...mutatedData, fax: e.target.value })
-                }
-              />
+
+              <div className="col-span-2 grid grid-cols-4 gap-4 items-center">
+                <Label htmlFor="fax" className="text-right">
+                  Fax
+                </Label>
+                <Input
+                  type="number"
+                  id="fax"
+                  className="col-span-3"
+                  value={mutatedData.fax}
+                  onChange={(e) =>
+                    setMutatedData({ ...mutatedData, fax: e.target.value })
+                  }
+                />
+              </div>
             </div>
           </div>
 
@@ -308,20 +308,6 @@ function ModalCreate({ open, save, close, data }: modal) {
               id="continent"
               className="col-span-3"
               value={mutatedData.city?.country?.continent?.name}
-            />
-          </div>
-
-          <div className="grid grid-cols-4 gap-4 items-center">
-            <Label htmlFor="timezone" className="text-right">
-              Timezone <span className="text-red-500">*</span>
-            </Label>
-            <Input
-              id="timezone"
-              className="col-span-3"
-              value={mutatedData.timezone}
-              onChange={(e) =>
-                setMutatedData({ ...mutatedData, timezone: e.target.value })
-              }
             />
           </div>
 
