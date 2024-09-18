@@ -78,7 +78,7 @@ function ModalCreate({ open, save, close, data }: modal) {
             />
           </div>
           <div className="grid grid-cols-4 gap-4 items-center">
-            <Label htmlFor="initial-company" className="text-right">
+            <Label mandatory htmlFor="initial-company" className="text-right">
               Name
             </Label>
             <Input

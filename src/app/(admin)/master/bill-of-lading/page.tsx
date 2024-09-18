@@ -78,7 +78,7 @@ function ModalCreate({ open, save, close, data }: modal) {
             />
           </div>
           <div className="grid grid-cols-4 gap-4 items-center">
-            <Label htmlFor="int-name" className="text-right">
+            <Label mandatory htmlFor="int-name" className="text-right">
               Shipment By
             </Label>
             <RadioGroup
@@ -99,7 +99,7 @@ function ModalCreate({ open, save, close, data }: modal) {
             </RadioGroup>
           </div>
           <div className="grid grid-cols-4 gap-4 items-center">
-            <Label htmlFor="from_code" className="text-right">
+            <Label mandatory htmlFor="from_code" className="text-right">
               From Code
             </Label>
             <Input
@@ -112,7 +112,7 @@ function ModalCreate({ open, save, close, data }: modal) {
             />
           </div>
           <div className="grid grid-cols-4 gap-4 items-center">
-            <Label htmlFor="from_name" className="text-right">
+            <Label mandatory htmlFor="from_name" className="text-right">
               From Name
             </Label>
             <Input

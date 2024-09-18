@@ -152,7 +152,7 @@ function ModalCreate({ open, save, close, data }: modal) {
 
         <div className="grid gap-4 py-4">
           <div className="grid grid-cols-4 gap-4 items-center">
-            <Label htmlFor="code" className="text-right">
+            <Label mandatory htmlFor="code" className="text-right">
               User Code
             </Label>
             <Input
@@ -165,7 +165,7 @@ function ModalCreate({ open, save, close, data }: modal) {
             />
           </div>
           <div className="grid grid-cols-4 gap-4 items-center">
-            <Label htmlFor="int-name" className="text-right">
+            <Label mandatory htmlFor="int-name" className="text-right">
               Name
             </Label>
             <Input
@@ -178,7 +178,7 @@ function ModalCreate({ open, save, close, data }: modal) {
             />
           </div>
           <div className="grid grid-cols-4 gap-4 items-center">
-            <Label htmlFor="password" className="text-right">
+            <Label mandatory htmlFor="password" className="text-right">
               Password
             </Label>
             <Input
@@ -192,7 +192,7 @@ function ModalCreate({ open, save, close, data }: modal) {
             />
           </div>
           <div className="grid grid-cols-4 gap-4 items-center">
-            <Label htmlFor="confirmPassword" className="text-right">
+            <Label mandatory htmlFor="confirmPassword" className="text-right">
               Confirm Password
             </Label>
             <Input
@@ -215,7 +215,7 @@ function ModalCreate({ open, save, close, data }: modal) {
           </div>
 
           <div className="grid grid-cols-4 gap-4 items-center">
-            <Label htmlFor="email" className="text-right">
+            <Label mandatory htmlFor="email" className="text-right">
               Email
             </Label>
             <Input
@@ -228,7 +228,7 @@ function ModalCreate({ open, save, close, data }: modal) {
             />
           </div>
           <div className="grid grid-cols-4 gap-4 items-center">
-            <Label htmlFor="city" className="text-right">
+            <Label mandatory className="text-right">
               Company
             </Label>
             <div className="col-span-3 flex gap-2">
@@ -286,7 +286,7 @@ function ModalCreate({ open, save, close, data }: modal) {
             </div>
           </div>
           <div className="grid grid-cols-4 gap-4 items-center">
-            <Label htmlFor="initial-company" className="text-right">
+            <Label mandatory htmlFor="initial-company" className="text-right">
               User Type
             </Label>
             <Select
@@ -310,7 +310,7 @@ function ModalCreate({ open, save, close, data }: modal) {
 
             <div className="px-4 mt-4 space-y-4">
               <div className="grid grid-cols-4 gap-4 items-center">
-                <Label htmlFor="int-name" className="text-right">
+                <Label mandatory htmlFor="int-name" className="text-right">
                   Department
                 </Label>
                 <RadioGroup
@@ -341,7 +341,7 @@ function ModalCreate({ open, save, close, data }: modal) {
                 </RadioGroup>
               </div>
               <div className="grid grid-cols-4 gap-4 items-center">
-                <Label htmlFor="int-name" className="text-right">
+                <Label mandatory htmlFor="int-name" className="text-right">
                   Title
                 </Label>
                 <RadioGroup

@@ -108,7 +108,7 @@ function ModalCreate({ open, save, close, data }: modal) {
             />
           </div>
           <div className="grid grid-cols-4 gap-4 items-center">
-            <Label htmlFor="int-name" className="text-right">
+            <Label mandatory htmlFor="int-name" className="text-right">
               International Code
             </Label>
             <Input
@@ -124,7 +124,7 @@ function ModalCreate({ open, save, close, data }: modal) {
             />
           </div>
           <div className="grid grid-cols-4 gap-4 items-center">
-            <Label htmlFor="initial-company" className="text-right">
+            <Label mandatory htmlFor="initial-company" className="text-right">
               Name
             </Label>
             <Input
@@ -137,7 +137,7 @@ function ModalCreate({ open, save, close, data }: modal) {
             />
           </div>
           <div className="grid grid-cols-4 gap-4 items-center">
-            <Label htmlFor="city" className="text-right">
+            <Label mandatory htmlFor="city" className="text-right">
               Country
             </Label>
             <div className="col-span-3 flex gap-2">

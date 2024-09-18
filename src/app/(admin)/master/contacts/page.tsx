@@ -47,6 +47,9 @@ import { Toaster } from "@/components/ui/toaster";
 import { useToast } from "@/components/ui/use-toast";
 import { NumericFormat } from "react-number-format";
 
+import phoneCode from "@/const/phoneCode";
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+
 interface modal {
   open: boolean;
   save: (data: any) => void;
@@ -357,27 +360,6 @@ function ModalCreate({ open, save, close, data }: modal) {
               }
             />
           </div>
-          {/* <div className="grid grid-cols-4">
-            <Button
-              size={"sm"}
-              className="bg-green-500 hover:bg-green-600 col-start-2"
-            >
-              Multi Addreses
-            </Button>
-          </div> */}
-          <div className="grid grid-cols-4 gap-4 items-center">
-            <Label htmlFor="initial-company" className="text-right">
-              Contact <span className="text-red-500">*</span>
-            </Label>
-            <Input
-              id="initial-company"
-              className="col-span-3"
-              value={mutatedData.contact}
-              onChange={(e) =>
-                setMutatedData({ ...mutatedData, contact: e.target.value })
-              }
-            />
-          </div>
           <div className="grid grid-cols-4 gap-4 items-center">
             <Label htmlFor="initial-company" className="text-right">
               Postal Code <span className="text-red-500">*</span>
@@ -417,17 +399,38 @@ function ModalCreate({ open, save, close, data }: modal) {
             </RadioGroup>
           </div>
           <div className="grid grid-cols-4 gap-4 items-center">
-            <Label htmlFor="initial-company" className="text-right">
-              Phone
+            <Label mandatory htmlFor="initial-company" className="text-right">
+              Office Number
             </Label>
-            <Input
-              id="initial-company"
-              className="col-span-3"
-              value={mutatedData.phone}
-              onChange={(e) =>
-                setMutatedData({ ...mutatedData, phone: e.target.value })
-              }
-            />
+            <div className="col-span-3 flex gap-x-2">
+              <Select
+              // value={mutatedData.phone}
+              //   onValueChange={(value) => {
+              //     setSelectedPrinciple(
+              //       principlesData.find((item) => item.id == value)
+              //     );
+              //   }}
+              >
+                <SelectTrigger className="w-5/12">
+                  <SelectValue placeholder="Job Owner" />
+                </SelectTrigger>
+                <SelectContent>
+                  {phoneCode.map((country) => (
+                    <SelectItem key={country.code} value={country.code}>
+                      {`${country.country} (${country.code})`}
+                    </SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
+              <Input
+                id="initial-company"
+                className="w-full"
+                value={mutatedData.phone}
+                onChange={(e) =>
+                  setMutatedData({ ...mutatedData, phone: e.target.value })
+                }
+              />
+            </div>
           </div>
           <div className="grid grid-cols-4 gap-4 items-center">
             <Label htmlFor="initial-company" className="text-right">
@@ -483,57 +486,175 @@ function ModalCreate({ open, save, close, data }: modal) {
             />
           </div>
           <div className="grid grid-cols-4 gap-4 items-center">
-            <Label htmlFor="initial-company" className="text-right">
-              Email
-            </Label>
-            <Input
-              id="initial-company"
-              className="col-span-3"
-              value={mutatedData.email}
-              onChange={(e) =>
-                setMutatedData({ ...mutatedData, email: e.target.value })
-              }
-            />
-          </div>
-          <div className="grid grid-cols-4 gap-4 items-center">
-            <Label htmlFor="initial-company" className="text-right">
-              PIC Name <span className="text-red-500">*</span>
-            </Label>
-            <Input
-              id="initial-company"
-              className="col-span-3"
-              value={mutatedData.picName}
-              onChange={(e) =>
-                setMutatedData({ ...mutatedData, picName: e.target.value })
-              }
-            />
-          </div>
-          <div className="grid grid-cols-4 gap-4 items-center">
-            <Label htmlFor="initial-company" className="text-right">
-              PIC Phone <span className="text-red-500">*</span>
-            </Label>
-            <Input
-              type="number"
-              id="initial-company"
-              className="col-span-3"
-              value={mutatedData.picPhone}
-              onChange={(e) =>
-                setMutatedData({ ...mutatedData, picPhone: e.target.value })
-              }
-            />
-          </div>
-          <div className="grid grid-cols-4 gap-4 items-center">
-            <Label htmlFor="initial-company" className="text-right">
-              PIC Email <span className="text-red-500">*</span>
-            </Label>
-            <Input
-              id="initial-company"
-              className="col-span-3"
-              value={mutatedData.picEmail}
-              onChange={(e) =>
-                setMutatedData({ ...mutatedData, picEmail: e.target.value })
-              }
-            />
+            <Tabs
+              defaultValue="pic"
+              className="col-span-3 col-start-2 border rounded-md"
+            >
+              <TabsList className="grid w-full grid-cols-3">
+                <TabsTrigger value="pic">PIC</TabsTrigger>
+                <TabsTrigger value="picEksim">PIC Eksim</TabsTrigger>
+                <TabsTrigger value="picFinance">PIC Finance</TabsTrigger>
+              </TabsList>
+              <TabsContent value="pic">
+                <section className="grid gap-4 p-4">
+                  <div className="grid grid-cols-4 gap-4 items-center">
+                    <Label htmlFor="initial-company" className="text-right">
+                      Name <span className="text-red-500">*</span>
+                    </Label>
+                    <Input
+                      id="initial-company"
+                      className="col-span-3"
+                      value={mutatedData.picName}
+                      onChange={(e) =>
+                        setMutatedData({
+                          ...mutatedData,
+                          picName: e.target.value,
+                        })
+                      }
+                    />
+                  </div>
+                  <div className="grid grid-cols-4 gap-4 items-center">
+                    <Label htmlFor="initial-company" className="text-right">
+                      Mobile Phone <span className="text-red-500">*</span>
+                    </Label>
+                    <Input
+                      type="number"
+                      id="initial-company"
+                      className="col-span-3"
+                      value={mutatedData.picPhone}
+                      onChange={(e) =>
+                        setMutatedData({
+                          ...mutatedData,
+                          picPhone: e.target.value,
+                        })
+                      }
+                    />
+                  </div>
+                  <div className="grid grid-cols-4 gap-4 items-center">
+                    <Label htmlFor="initial-company" className="text-right">
+                      Email <span className="text-red-500">*</span>
+                    </Label>
+                    <Input
+                      id="initial-company"
+                      className="col-span-3"
+                      value={mutatedData.picEmail}
+                      onChange={(e) =>
+                        setMutatedData({
+                          ...mutatedData,
+                          picEmail: e.target.value,
+                        })
+                      }
+                    />
+                  </div>
+                </section>
+              </TabsContent>
+              <TabsContent value="picEksim">
+                <section className="grid gap-4 p-4">
+                  <div className="grid grid-cols-4 gap-4 items-center">
+                    <Label htmlFor="initial-company" className="text-right">
+                      Name <span className="text-red-500">*</span>
+                    </Label>
+                    <Input
+                      id="initial-company"
+                      className="col-span-3"
+                      value={mutatedData.picName}
+                      onChange={(e) =>
+                        setMutatedData({
+                          ...mutatedData,
+                          picName: e.target.value,
+                        })
+                      }
+                    />
+                  </div>
+                  <div className="grid grid-cols-4 gap-4 items-center">
+                    <Label htmlFor="initial-company" className="text-right">
+                      Mobile Phone <span className="text-red-500">*</span>
+                    </Label>
+                    <Input
+                      type="number"
+                      id="initial-company"
+                      className="col-span-3"
+                      value={mutatedData.picPhone}
+                      onChange={(e) =>
+                        setMutatedData({
+                          ...mutatedData,
+                          picPhone: e.target.value,
+                        })
+                      }
+                    />
+                  </div>
+                  <div className="grid grid-cols-4 gap-4 items-center">
+                    <Label htmlFor="initial-company" className="text-right">
+                      Email <span className="text-red-500">*</span>
+                    </Label>
+                    <Input
+                      id="initial-company"
+                      className="col-span-3"
+                      value={mutatedData.picEmail}
+                      onChange={(e) =>
+                        setMutatedData({
+                          ...mutatedData,
+                          picEmail: e.target.value,
+                        })
+                      }
+                    />
+                  </div>
+                </section>
+              </TabsContent>
+              <TabsContent value="picFinance">
+                <section className="grid gap-4 p-4">
+                  <div className="grid grid-cols-4 gap-4 items-center">
+                    <Label htmlFor="initial-company" className="text-right">
+                      Name <span className="text-red-500">*</span>
+                    </Label>
+                    <Input
+                      id="initial-company"
+                      className="col-span-3"
+                      value={mutatedData.picName}
+                      onChange={(e) =>
+                        setMutatedData({
+                          ...mutatedData,
+                          picName: e.target.value,
+                        })
+                      }
+                    />
+                  </div>
+                  <div className="grid grid-cols-4 gap-4 items-center">
+                    <Label htmlFor="initial-company" className="text-right">
+                      Mobile Phone <span className="text-red-500">*</span>
+                    </Label>
+                    <Input
+                      type="number"
+                      id="initial-company"
+                      className="col-span-3"
+                      value={mutatedData.picPhone}
+                      onChange={(e) =>
+                        setMutatedData({
+                          ...mutatedData,
+                          picPhone: e.target.value,
+                        })
+                      }
+                    />
+                  </div>
+                  <div className="grid grid-cols-4 gap-4 items-center">
+                    <Label htmlFor="initial-company" className="text-right">
+                      Email <span className="text-red-500">*</span>
+                    </Label>
+                    <Input
+                      id="initial-company"
+                      className="col-span-3"
+                      value={mutatedData.picEmail}
+                      onChange={(e) =>
+                        setMutatedData({
+                          ...mutatedData,
+                          picEmail: e.target.value,
+                        })
+                      }
+                    />
+                  </div>
+                </section>
+              </TabsContent>
+            </Tabs>
           </div>
           <div className="grid grid-cols-4 gap-4 items-center">
             <Label htmlFor="city" className="text-right">
@@ -660,27 +781,6 @@ function ModalCreate({ open, save, close, data }: modal) {
           </div>
           <div className="grid grid-cols-4 gap-4 items-center">
             <Label htmlFor="int-name" className="text-right">
-              Oversea (Luar Negeri)
-            </Label>
-            <RadioGroup
-              value={mutatedData.oversea === true ? "true" : "false"}
-              onValueChange={(e) =>
-                setMutatedData({ ...mutatedData, oversea: e === "true" })
-              }
-              className="flex col-span-3"
-            >
-              <div className="flex items-center space-x-2">
-                <RadioGroupItem value={"true"} id="o1" />
-                <Label htmlFor="o1">yes</Label>
-              </div>
-              <div className="flex items-center space-x-2">
-                <RadioGroupItem value={"false"} id="o2" />
-                <Label htmlFor="o2">No</Label>
-              </div>
-            </RadioGroup>
-          </div>
-          <div className="grid grid-cols-4 gap-4 items-center">
-            <Label htmlFor="int-name" className="text-right">
               Contact Type <span className="text-red-500">*</span>
             </Label>
             <div className="col-span-3 grid grid-cols-5 gap-x-4 gap-y-3">
@@ -802,35 +902,6 @@ function ModalCreate({ open, save, close, data }: modal) {
               </div>
               <div className="flex items-center space-x-2">
                 <Checkbox
-                  id="IATA"
-                  checked={mutatedData.contactType?.includes("IATA")}
-                  onCheckedChange={(checked) => {
-                    if (checked) {
-                      setMutatedData({
-                        ...mutatedData,
-                        contactType: Array.isArray(mutatedData.contactType)
-                          ? [...mutatedData.contactType, "IATA"]
-                          : ["IATA"],
-                      });
-                    } else {
-                      setMutatedData({
-                        ...mutatedData,
-                        contactType: mutatedData.contactType.filter(
-                          (item) => item !== "IATA"
-                        ),
-                      });
-                    }
-                  }}
-                />
-                <label
-                  htmlFor="IATA"
-                  className="text-sm font-medium leading-none peer-disabled:cursor-not-allowed peer-disabled:opacity-70"
-                >
-                  IATA
-                </label>
-              </div>
-              <div className="flex items-center space-x-2">
-                <Checkbox
                   id="ssline"
                   checked={mutatedData.contactType?.includes("SSLine")}
                   onCheckedChange={(checked) => {
@@ -948,117 +1019,30 @@ function ModalCreate({ open, save, close, data }: modal) {
             </div>
           </div>
 
-          <div className="border rounded pb-4">
-            <h3 className="py-1 px-4 bg-blue-100">Contact as Agent</h3>
-
-            <div className="px-4 mt-4 space-y-4">
-              <div className="grid grid-cols-4 gap-4 items-center">
-                <Label htmlFor="city" className="text-right">
-                  Group
-                </Label>
-                <div className="col-span-3 flex gap-2">
-                  <Input
-                    id="continent_code"
-                    className="w-16"
-                    disabled
-                    value={mutatedData.group?.code}
-                  />
-                  <ModalTable
-                    title="Group"
-                    loading={false}
-                    trigger={":"}
-                    open={groupModal}
-                    onOpenChange={setGroupModal}
-                    columnDefs={groupColumn}
-                    rowData={groupsData}
-                    dataOnly
-                    setRowSelection={setGroupSelected}
-                    limit={groupsPagination.limit}
-                    setLimit={groupsPagination.setLimit}
-                    currentPage={groupsPagination.currentPage}
-                    totalData={groupsPagination.totalData}
-                    totalPages={groupsPagination.totalPages}
-                    setPage={groupsPagination.setPage}
-                    addCustomPagination={(data) => {
-                      groupSetCustomPagination({
-                        ...groupCustomPagination,
-                        ...data,
-                      });
-                    }}
-                  />
-                  <Input
-                    id="continent_name"
-                    className="flex-1"
-                    disabled
-                    value={mutatedData.group?.groupName}
-                  />
-                </div>
-              </div>
-              <div className="grid grid-cols-4 gap-4 items-center">
-                <Label htmlFor="int-name" className="text-right self-start">
-                  Principle
-                </Label>
-                <div className="col-span-3 space-y-4">
-                  <Select
-                    onValueChange={(value) => {
-                      setSelectedPrinciple(
-                        principlesData.find((item) => item.id == value)
-                      );
-                    }}
-                  >
-                    <SelectTrigger className="w-[180px]">
-                      <SelectValue placeholder="Job Owner" />
-                    </SelectTrigger>
-                    <SelectContent>
-                      {principlesData.map(
-                        (principle: DataPrinciples, index: number) => {
-                          return (
-                            <SelectItem
-                              key={index}
-                              value={
-                                principle.id ? principle.id.toString() : ""
-                              }
-                            >
-                              {principle.name}
-                            </SelectItem>
-                          );
-                        }
-                      )}
-                    </SelectContent>
-                  </Select>
-
-                  <Table
-                    loading={false}
-                    rowData={mutatedData.principles}
-                    columnDefs={principleColumn}
-                    setRowSelection={setSelectedPrinciple}
-                    dataOnly
-                  />
-
-                  <div className="flex gap-x-2">
-                    <Button
-                      size={"sm"}
-                      onClick={addJob}
-                      className="bg-green-500 hover:bg-green-600"
-                    >
-                      Add
-                    </Button>
-                    <Button
-                      onClick={deleteJob}
-                      size={"sm"}
-                      className="bg-green-500 hover:bg-green-600"
-                    >
-                      Delete
-                    </Button>
-                  </div>
-                </div>
-              </div>
-            </div>
-          </div>
-
           <div className="grid grid-cols-4 gap-4 items-center">
-            <Label htmlFor="city" className="text-right">
-              Credit Term <span className="text-red-500">*</span>
+            <Label htmlFor="int-name" className="text-right">
+              Oversea (Luar Negeri)
+            </Label>
+            <RadioGroup
+              value={mutatedData.oversea === true ? "true" : "false"}
+              onValueChange={(e) =>
+                setMutatedData({ ...mutatedData, oversea: e === "true" })
+              }
+              className="flex col-span-3"
+            >
+              <div className="flex items-center space-x-2">
+                <RadioGroupItem value={"true"} id="o1" />
+                <Label htmlFor="o1">yes</Label>
+              </div>
+              <div className="flex items-center space-x-2">
+                <RadioGroupItem value={"false"} id="o2" />
+                <Label htmlFor="o2">No</Label>
+              </div>
+            </RadioGroup>
+          </div>
+          <div className="grid grid-cols-4 gap-4 items-center">
+            <Label mandatory className="text-right">
+              Term of Payment
             </Label>
             <Input
               type="number"
@@ -1075,40 +1059,19 @@ function ModalCreate({ open, save, close, data }: modal) {
             <p>Days</p>
           </div>
           <div className="grid grid-cols-4 gap-4 items-center">
-            <Label htmlFor="city" className="text-right">
-              Credit Term IDR (Max) <span className="text-red-500">*</span>
+            <Label mandatory className="text-right">
+              Credit Term
             </Label>
             <NumericFormat
               value={mutatedData.creditTermIDR}
               customInput={Input}
               className="w-64"
               thousandSeparator
-              prefix="Rp "
+              prefix={mutatedData.oversea ? "$ " : "Rp "}
               onValueChange={(values: any, sourceInfo) =>
                 handleCreditTermIdr(values.value)
               }
             />
-          </div>
-          <div className="grid grid-cols-4 gap-4 items-center">
-            <Label htmlFor="city" className="text-right">
-              Credit Term USD (Max)
-            </Label>
-            <NumericFormat
-              value={mutatedData.creditTermUSD}
-              customInput={Input}
-              className="w-64"
-              thousandSeparator
-              prefix="$ "
-              onValueChange={(values: any, sourceInfo) =>
-                handleCreditTermUsd(values.value)
-              }
-            />
-          </div>
-          <div className="grid grid-cols-4 gap-4 items-center">
-            <Label htmlFor="city" className="text-right">
-              Latest Shipment Date
-            </Label>
-            <Input id="initial-company" className="col-span-3" />
           </div>
 
           <div className="border rounded pb-4">
@@ -1116,7 +1079,7 @@ function ModalCreate({ open, save, close, data }: modal) {
 
             <div className="px-4 mt-4 space-y-4">
               <div className="grid grid-cols-4 gap-4 items-center">
-                <Label htmlFor="city" className="text-right">
+                <Label mandatory className="text-right">
                   Account No
                 </Label>
                 <Input
@@ -1127,7 +1090,7 @@ function ModalCreate({ open, save, close, data }: modal) {
                 />
               </div>
               <div className="grid grid-cols-4 gap-4 items-center">
-                <Label htmlFor="city" className="text-right">
+                <Label mandatory className="text-right">
                   Account Bank Name
                 </Label>
                 <Input
@@ -1138,7 +1101,7 @@ function ModalCreate({ open, save, close, data }: modal) {
                 />
               </div>
               <div className="grid grid-cols-4 gap-4 items-center">
-                <Label htmlFor="city" className="text-right">
+                <Label mandatory className="text-right">
                   Account Name
                 </Label>
                 <Input

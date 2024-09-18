@@ -77,7 +77,7 @@ function ModalCreate({ open, save, close, data }: modal) {
             />
           </div>
           <div className="grid grid-cols-4 gap-4 items-center">
-            <Label htmlFor="int_code" className="text-right">
+            <Label mandatory htmlFor="int_code" className="text-right">
               International Code
             </Label>
             <Input
@@ -93,7 +93,7 @@ function ModalCreate({ open, save, close, data }: modal) {
             />
           </div>
           <div className="grid grid-cols-4 gap-4 items-center">
-            <Label htmlFor="vessel_name" className="text-right">
+            <Label mandatory htmlFor="vessel_name" className="text-right">
               Name
             </Label>
             <Input

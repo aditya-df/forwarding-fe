@@ -30,6 +30,7 @@ import TitleContainer from "@/components/layouts/TitledContainer";
 import useStoreData from "@/hooks/general/useStoreData";
 import { useToast } from "@/components/ui/use-toast";
 import { Toaster } from "@/components/ui/toaster";
+import { NumericFormat } from "react-number-format";
 
 interface modal {
   open: boolean;
@@ -329,13 +330,12 @@ function ModalCreate({ open, save, close, data }: modal) {
               <Label htmlFor="npwp" className="text-right">
                 NPWP <span className="text-red-500">*</span>
               </Label>
-              <Input
-                type="number"
-                id="npwp"
-                className="col-span-3"
+              <NumericFormat
                 value={mutatedData.npwp}
-                onChange={(e) =>
-                  setMutatedData({ ...mutatedData, npwp: e.target.value })
+                customInput={Input}
+                className="col-span-3"
+                onValueChange={(values: any) =>
+                  setMutatedData({ ...mutatedData, npwp: values.value })
                 }
               />
             </div>
@@ -343,12 +343,12 @@ function ModalCreate({ open, save, close, data }: modal) {
               <Label htmlFor="nppkp" className="text-right">
                 NPPKP
               </Label>
-              <Input
-                id="nppkp"
-                className="col-span-3"
+              <NumericFormat
                 value={mutatedData.nppkp}
-                onChange={(e) =>
-                  setMutatedData({ ...mutatedData, nppkp: e.target.value })
+                customInput={Input}
+                className="col-span-3"
+                onValueChange={(values: any) =>
+                  setMutatedData({ ...mutatedData, nppkp: values.value })
                 }
               />
             </div>

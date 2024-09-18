@@ -181,7 +181,7 @@ function ModalCreate({ open, save, close, data }: modal) {
     {
       field: "contactAddress",
       headerName: "Address",
-      valueFormatter: (p) => p.value?.[0].address,
+      valueFormatter: (p) => p.value?.[0]?.address,
     },
   ]);
 
@@ -3099,9 +3099,7 @@ function ModalCreate({ open, save, close, data }: modal) {
                     </h1>
                     <div className="p-2 space-y-2">
                       <div className="grid grid-cols-4 gap-x-2">
-                        <Label
-                          htmlFor="initial-company"
-                        >
+                        <Label htmlFor="initial-company">
                           Buying Rate<span className="text-red-500">*</span>
                         </Label>
                         <Input
@@ -3117,9 +3115,7 @@ function ModalCreate({ open, save, close, data }: modal) {
                         />
                       </div>
                       <div className="grid grid-cols-4 gap-x-2">
-                        <Label
-                          htmlFor="initial-company"
-                        >
+                        <Label htmlFor="initial-company">
                           Selling Rate<span className="text-red-500">*</span>
                         </Label>
                         <Input
