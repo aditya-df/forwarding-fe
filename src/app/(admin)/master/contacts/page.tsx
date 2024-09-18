@@ -1105,6 +1105,8 @@ export default function ContactPage() {
       field: "isDeleted",
       headerName: "del",
       width: 100,
+      cellDataType: "text",
+      valueFormatter: (params) => (params.value ? "X" : ""),
     },
     {
       field: "id",

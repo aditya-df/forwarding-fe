@@ -112,6 +112,9 @@ export default function PrinciplePage() {
     {
       field: "isDeleted",
       headerName: "del",
+      width: 100,
+      cellDataType: "text",
+      valueFormatter: (params) => (params.value ? "X" : ""),
     },
     {
       field: "id",
@@ -132,13 +135,13 @@ export default function PrinciplePage() {
     setModalType("");
   };
 
-  const handleSaveModal = async(data: any) => {
+  const handleSaveModal = async (data: any) => {
     if (modalType === "edit") {
       await store.update(data);
     } else {
       await store.create(data);
     }
-    
+
     if (!pagination.error) {
       closeModal();
       setSelectedData(new Data());

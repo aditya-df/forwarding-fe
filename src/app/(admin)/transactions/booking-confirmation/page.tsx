@@ -3717,6 +3717,8 @@ export default function BookingConfirmationPage() {
       field: "isDeleted",
       headerName: "del",
       width: 100,
+      cellDataType: "text",
+      valueFormatter: (params) => (params.value ? "X" : ""),
     },
     {
       field: "approvalStatus",
@@ -3826,6 +3828,7 @@ export default function BookingConfirmationPage() {
     }
   }, [modalType]);
   const [approveModal, setApproveModal] = useState(false);
+  const [unapproveModal, setUnapproveModal] = useState(false);
   const [PostponedModal, setPostponedModal] = useState(false);
   const [remark, setRemark] = useState("");
   const aproveBookingConfirmation = async (approvalStatus: string) => {
@@ -3879,6 +3882,42 @@ export default function BookingConfirmationPage() {
                     <SubHeader
                       save={() => aproveBookingConfirmation("APPROVED")}
                       close={() => setApproveModal(false)}
+                    />
+                  </div>
+                  <div className="grid grid-cols-4 gap-4 items-center">
+                    <Label htmlFor="code" className="text-right">
+                      Aproval Remark
+                    </Label>
+                    <Input
+                      id="code"
+                      className="col-span-3"
+                      value={remark}
+                      onChange={(e) => setRemark(e.target.value)}
+                    />
+                  </div>
+                </DialogContent>
+              </Dialog>
+              <Dialog open={unapproveModal} onOpenChange={setUnapproveModal}>
+                <DialogTrigger asChild>
+                  <Button
+                    variant={"ghost"}
+                    size={"sm"}
+                    className="hover:bg-gray-200"
+                    onClick={() => setUnapproveModal(true)}
+                  >
+                    <Cross2Icon className="mr-2 h-4 w-4" /> Unapproval
+                  </Button>
+                </DialogTrigger>
+                <DialogContent className="min-w-[70vw]">
+                  <div className="flex items-center justify-between">
+                    <h1 className="text-2xl font-bold">
+                      Unapprove Booking Confirmation
+                    </h1>
+                  </div>
+                  <div className="w-fit">
+                    <SubHeader
+                      save={() => aproveBookingConfirmation("UNAPPROVED")}
+                      close={() => setUnapproveModal(false)}
                     />
                   </div>
                   <div className="grid grid-cols-4 gap-4 items-center">

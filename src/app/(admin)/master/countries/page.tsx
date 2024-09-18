@@ -193,6 +193,8 @@ export default function CountryPage() {
       field: "isDeleted",
       headerName: "del",
       width: 100,
+      cellDataType: "text",
+      valueFormatter: (params) => (params.value ? "X" : ""),
     },
     {
       field: "internationalCode",

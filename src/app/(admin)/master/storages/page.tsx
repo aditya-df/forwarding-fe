@@ -309,6 +309,9 @@ export default function StoragePage() {
     {
       field: "isDeleted",
       headerName: "del",
+      width: 100,
+      cellDataType: "text",
+      valueFormatter: (params) => (params.value ? "X" : ""),
     },
     { field: "name", headerName: "Name" },
     {

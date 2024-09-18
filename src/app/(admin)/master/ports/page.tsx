@@ -238,6 +238,8 @@ export default function PortPage() {
       field: "isDeleted",
       headerName: "del",
       width: 100,
+      cellDataType: "text",
+      valueFormatter: (params) => (params.value ? "X" : ""),
     },
     { field: "code", headerName: "Code", cellStyle: { textAlign: "center" } },
     { field: "portName", headerName: "Port Name" },
