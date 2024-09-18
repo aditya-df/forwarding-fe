@@ -29,6 +29,8 @@ import {
 import ModalConfirmation from "@/components/widget/modal/modalConfirmation";
 import ModalNotification from "@/components/widget/modal/modalNotification";
 import useStoreData from "@/hooks/general/useStoreData";
+import { toast } from "@/components/ui/use-toast";
+import { Toaster } from "@/components/ui/toaster";
 
 interface modal {
   open: boolean;
@@ -107,7 +109,7 @@ function ModalCreate({ open, save, close, data }: modal) {
 
   return (
     <>
-      <Dialog open={open} onOpenChange={close}>
+      <Dialog open={open}>
         <DialogContent className="sm:max-w-[800px] max-h-[90vh] overflow-y-auto pt-0">
           <DialogHeader className="sticky top-0 bg-background pt-6 pb-2 border-b">
             <DialogTitle>Master Storage</DialogTitle>
@@ -330,14 +332,18 @@ export default function StoragePage() {
     setModalType("");
   };
 
-  const handleSaveModal = (data: any) => {
+  const handleSaveModal = async (data: any) => {
     if (modalType === "edit") {
-      store.update(data);
+      await store.update(data);
     } else {
-      store.create(data);
+      await store.create(data);
     }
-    closeModal();
-    setSelectedData(new Data());
+
+    if (!pagination.error) {
+      closeModal();
+      setSelectedData(new Data());
+      loadData();
+    }
   };
   const handleDelete = () => {
     if (selectedData?.id) {
@@ -346,6 +352,27 @@ export default function StoragePage() {
       setSelectedData(new Data());
     }
   };
+  useEffect(() => {
+    if (pagination.error) {
+      const errorMessage = pagination.errorData.result.map((error: any) => {
+        return error.messages.map((message: string) => {
+          return message;
+        });
+      });
+      toast({
+        variant: "destructive",
+        title: "Uh oh! Something went wrong.",
+        duration: 30000,
+        description: (
+          <ul className="list-disc list-inside">
+            {errorMessage.flat().map((message: string, index: number) => (
+              <li key={index}>{message}</li>
+            ))}
+          </ul>
+        ),
+      });
+    }
+  }, [pagination.error]);
   useEffect(() => {
     if (modalType === "create") {
       setSelectedData(new Data());
@@ -404,6 +431,7 @@ export default function StoragePage() {
         close={closeModal}
         save={handleDelete}
       />
+      <Toaster />
     </div>
   );
 }

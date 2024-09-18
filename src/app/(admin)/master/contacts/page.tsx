@@ -76,12 +76,8 @@ function ModalCreate({ open, save, close, data }: modal) {
     setCustomPagination: groupSetCustomPagination,
   } = useStoreData(useStoreGroups());
 
-  const principlesStore = useStorePrinciples();
-  const { data: principlesData } = principlesStore;
-
   const [mutatedData, setMutatedData] = useState(new Data());
   useEffect(() => {
-    principlesStore.getList({ page: 1, limit: 100 });
     setfilteredContactBank([]);
   }, []);
   useEffect(() => {
@@ -128,55 +124,6 @@ function ModalCreate({ open, save, close, data }: modal) {
         marketingUser,
       });
     }
-  };
-  const [groupColumn, setGroupColumn] = useState<ColDef[]>([
-    {
-      field: "code",
-      headerName: "Code",
-      cellStyle: { textAlign: "center" },
-    },
-    { field: "groupName", headerName: "Group Name" },
-  ]);
-
-  const [groupModal, setGroupModal] = useState(false);
-  const setGroupSelected = (group: DataGroups) => {
-    if (group && group.id !== undefined) {
-      setGroupModal(false);
-      setMutatedData({
-        ...mutatedData,
-        group,
-      });
-    }
-  };
-
-  const [principleColumn, setPrincipleColumn] = useState<ColDef[]>([
-    { field: "name", headerName: "Name" },
-  ]);
-  const [selectedPrinciple, setSelectedPrinciple] = useState<DataPrinciples>();
-  const addJob = () => {
-    if (Array.isArray(mutatedData.principles)) {
-      setMutatedData({
-        ...mutatedData,
-        principles: [...mutatedData.principles, selectedPrinciple],
-      });
-    } else {
-      setMutatedData({
-        ...mutatedData,
-        principles: [selectedPrinciple],
-      });
-    }
-    setSelectedPrinciple(new DataPrinciples());
-  };
-  const deleteJob = () => {
-    if (Array.isArray(mutatedData.principles)) {
-      setMutatedData({
-        ...mutatedData,
-        principles: mutatedData.principles.filter(
-          (j) => j.code !== selectedPrinciple?.code
-        ),
-      });
-    }
-    setSelectedPrinciple(new DataPrinciples());
   };
 
   const [bankName, setBankName] = useState("");
@@ -263,7 +210,7 @@ function ModalCreate({ open, save, close, data }: modal) {
   }, [countryCode, phoneNumber]);
 
   return (
-    <Dialog open={open} onOpenChange={close}>
+    <Dialog open={open}>
       <DialogContent className="sm:max-w-[800px] max-h-[90vh] overflow-y-auto pt-0">
         <DialogHeader className="sticky top-0 bg-background pt-6 pb-2 border-b z-10">
           <DialogTitle>Master Contact</DialogTitle>

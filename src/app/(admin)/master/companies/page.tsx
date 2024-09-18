@@ -70,7 +70,7 @@ function ModalCreate({ open, save, close, data }: modal) {
   };
 
   return (
-    <Dialog open={open} onOpenChange={close}>
+    <Dialog open={open}>
       <DialogContent className="sm:max-w-[800px] max-h-[90vh] overflow-y-auto pt-0">
         <DialogHeader className="sticky top-0 bg-background pt-6 pb-2 border-b">
           <DialogTitle>Master Company</DialogTitle>
