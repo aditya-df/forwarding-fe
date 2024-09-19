@@ -17,6 +17,8 @@ import { Button } from "@/components/ui/button";
 
 import { IoReturnUpBack } from "react-icons/io5";
 import { IoMdPrint } from "react-icons/io";
+import { Cross2Icon, Pencil1Icon, PlusIcon } from "@radix-ui/react-icons";
+import { Check } from "lucide-react";
 
 export default function ShipmentOrderTable() {
   const {
@@ -45,20 +47,51 @@ export default function ShipmentOrderTable() {
         rowData={data}
         columnDefs={columnDefs}
         loading={pagination.loading}
-        add={addNewEPL}
-        edit={() => openDetailPage(selectedData.id)}
+        buttons={[
+          {
+            key: "create",
+            icon: PlusIcon,
+            label: "Add New",
+            action: addNewEPL,
+            position: 1,
+          },
+          {
+            key: "edit",
+            icon: Pencil1Icon,
+            label: "Edit Data",
+            action: () => openDetailPage(selectedData.id),
+            position: 2,
+          },
+          {
+            key: "undelete",
+            icon: IoReturnUpBack,
+            label: "Un-Delete",
+            action: () => openDetailPage(selectedData.id),
+            position: 4,
+          },
+          {
+            key: "print",
+            icon: IoMdPrint,
+            label: "Print EPL",
+            action: () => openDetailPage(selectedData.id),
+            position: 5,
+          },
+          {
+            key: "approve",
+            icon: Check,
+            label: "Approve",
+            action: () => openDetailPage(selectedData.id),
+            position: 6,
+          },
+          {
+            key: "unapprove",
+            icon: Cross2Icon,
+            label: "Un-Approve",
+            action: () => openDetailPage(selectedData.id),
+            position: 7,
+          },
+        ]}
         reload={loadData}
-        additionalButton={
-          <>
-            <Button variant={"ghost"} size={"sm"} className="hover:bg-gray-200">
-              <IoReturnUpBack className="mr-2 h-4 w-4" /> Un-Delete
-            </Button>
-            <Button variant={"ghost"} size={"sm"} className="hover:bg-gray-200">
-              <IoMdPrint className="mr-2 h-4 w-4" />
-              Print EPL
-            </Button>
-          </>
-        }
         setModalType={setModalType}
         setRowSelection={setSelectedData}
         limit={pagination.limit}

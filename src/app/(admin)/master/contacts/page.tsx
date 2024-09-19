@@ -1005,7 +1005,7 @@ function ModalCreate({ open, save, close, data }: modal) {
           </div>
           <div className="grid grid-cols-4 gap-4 items-center">
             <Label mandatory className="text-right">
-              Credit Term
+              Credit Limit
             </Label>
             <NumericFormat
               value={mutatedData.creditTermIDR}

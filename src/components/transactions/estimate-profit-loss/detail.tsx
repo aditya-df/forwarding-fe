@@ -52,6 +52,7 @@ import { toast } from "@/components/ui/use-toast";
 import { Toaster } from "@/components/ui/toaster";
 import { NumericFormat } from "react-number-format";
 import {
+  dateFormat,
   formatCurrencyIDR,
   formatCurrencyUSD,
   formatNumber,
@@ -674,17 +675,6 @@ export default function DetailShipmentOrder() {
               }
             />
           </div>
-
-          <div className="flex gap-x-4 text-sm">
-            <div className="flex gap-x-2 items-center">
-              <Label htmlFor="shipmentOrderNumber">Job Number</Label>
-              <Input className="w-20" />
-            </div>
-            <div className="flex gap-x-2 items-center">
-              <Label htmlFor="shipmentOrderNumber">Sub Job No</Label>
-              <Input className="w-20" />
-            </div>
-          </div>
         </div>
 
         <div className="grid gap-y-2 w-10/12">
@@ -778,17 +768,13 @@ export default function DetailShipmentOrder() {
                 />
               </div>
               <div className="grid grid-cols-4 gap-x-2">
-                <Label htmlFor="shipmentOrderNumber">Close EPL</Label>
-                <div className="col-span-3 grid grid-cols-4 gap-x-2">
-                  <Input id="shipmentOrderNumber" disabled />
-                  <Label htmlFor="shipmentOrderNumber">Shipment Status</Label>
-                  <Input
-                    id="shipmentOrderNumber"
-                    disabled
-                    className="col-span-2"
-                    value={mutatedData?.shipmentOrder?.shipmentStatus}
-                  />
-                </div>
+                <Label htmlFor="shipmentOrderNumber">Shipment Status</Label>
+                <Input
+                  id="shipmentOrderNumber"
+                  disabled
+                  className="col-span-3"
+                  value={mutatedData?.shipmentOrder?.shipmentStatus}
+                />
               </div>
             </div>
             <div className="grid gap-4">
@@ -798,6 +784,7 @@ export default function DetailShipmentOrder() {
                   id="shipmentOrderNumber"
                   disabled
                   className="col-span-3"
+                  value={dateFormat(mutatedData.createdAt || "")}
                 />
               </div>
               <div className="grid grid-cols-4 gap-x-2">
@@ -821,7 +808,9 @@ export default function DetailShipmentOrder() {
                   id="shipmentOrderNumber"
                   disabled
                   className="col-span-3"
-                  value={mutatedData?.shipmentOrder?.dateShipper}
+                  value={dateFormat(
+                    mutatedData?.shipmentOrder?.dateShipper || ""
+                  )}
                 />
               </div>
             </div>
@@ -1040,12 +1029,6 @@ export default function DetailShipmentOrder() {
                       onClick={() => setModalType("delete")}
                     >
                       Delete
-                    </Button>
-                    <Button
-                      size={"sm"}
-                      className="bg-amber-300 hover:bg-amber-400 text-rose-600"
-                    >
-                      Ignore
                     </Button>
                   </div>
                 </div>
@@ -1607,13 +1590,17 @@ export default function DetailShipmentOrder() {
       >
         <table>
           <tr>
-            <td className="border p-2">Invoice To</td>
+            <td className="border p-2">
+              <Label>Invoice To</Label>
+            </td>
             <td className="border p-2" colSpan={3}>
               <p>{inputIncomeCostItem.customerType}</p>
             </td>
           </tr>
           <tr>
-            <td className="border p-2">{inputIncomeCostItem.customerType}</td>
+            <td className="border p-2">
+              <Label mandatory>{inputIncomeCostItem.customerType}</Label>
+            </td>
             <td className="border p-2" colSpan={3}>
               <div className="flex gap-x-2">
                 <Input
@@ -1656,7 +1643,9 @@ export default function DetailShipmentOrder() {
             </td>
           </tr>
           <tr>
-            <td className="border p-2">Account</td>
+            <td className="border p-2">
+              <Label mandatory>Account</Label>
+            </td>
             <td className="border p-2" colSpan={3}>
               <div className="flex gap-x-2 justify-around">
                 <div className="flex gap-x-2">
@@ -1734,7 +1723,9 @@ export default function DetailShipmentOrder() {
             </td>
           </tr>
           <tr>
-            <td className="border p-2">Account Name</td>
+            <td className="border p-2">
+              <Label mandatory>Account Name</Label>
+            </td>
             <td className="border p-2" colSpan={3}>
               <Input
                 disabled
@@ -1743,7 +1734,9 @@ export default function DetailShipmentOrder() {
             </td>
           </tr>
           <tr>
-            <td className="border p-2">Description</td>
+            <td className="border p-2">
+              <Label mandatory>Description</Label>
+            </td>
             <td className="border p-2" colSpan={3}>
               <Textarea
                 id="remarks"
@@ -1828,7 +1821,9 @@ export default function DetailShipmentOrder() {
             </td>
           </tr>
           <tr>
-            <td className="border p-2">Quantity Unit</td>
+            <td className="border p-2">
+              <Label mandatory>Quantity Unit</Label>
+            </td>
             <td className="border p-2" colSpan={3}>
               <NumericFormat
                 value={inputIncomeCostItem?.quantity}
@@ -1845,7 +1840,9 @@ export default function DetailShipmentOrder() {
             </td>
           </tr>
           <tr>
-            <td className="border p-2">Per Unit Cost</td>
+            <td className="border p-2">
+              <Label mandatory>Per Unit Cost</Label>
+            </td>
             <td className="border p-2">
               <NumericFormat
                 value={inputIncomeCostItem?.perUnitCost}

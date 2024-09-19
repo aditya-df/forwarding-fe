@@ -70,6 +70,28 @@ export const useTable = () => {
       headerName: "Type",
       cellStyle: { textAlign: "center" },
     },
+    {
+      field: "isDeleted",
+      headerName: "Acc Op Mgr",
+      width: 100,
+      cellDataType: "boolean",
+      valueFormatter: (params) => (params.value ? "X" : ""),
+    },
+    {
+      field: "isDeleted",
+      headerName: "Acc GM",
+      width: 100,
+      cellDataType: "boolean",
+      valueFormatter: (params) => (params.value ? "X" : ""),
+    },
+    {
+      field: "combined",
+      headerName: "Is Paid",
+      cellDataType: "boolean",
+      valueGetter: (params) => {
+        return params.data.isPaidIDR || params.data.isPaidUSD ? true : false;
+      },
+    },
     { field: "costToCost", headerName: "Ctc" },
     { field: "airlineName", headerName: "PR no" },
     { field: "referenceNumber", headerName: "Reference" },

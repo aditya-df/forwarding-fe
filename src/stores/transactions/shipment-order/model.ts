@@ -272,8 +272,8 @@ export class Data extends BaseData {
   jobType?: JobType;
   jobCategory?: JobCategory;
   orderBLNumber?: string;
-  volumeBL?: number;
-  volumeInvoice?: number;
+  volumeBL?: string;
+  volumeInvoice?: any;
   actualTimeDelivery?: string;
   actualTimeArrival?: string;
 

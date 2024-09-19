@@ -55,10 +55,10 @@ export default function ModalFind({ open, close, save }: any) {
             title="Find Shipment Order"
             open={open}
             contentClassName='min-w-[80vw]'
-            find={find}
-            edit={find}
-            report={find}
-            reportExcel={find}
+            // find={find}
+            // edit={find}
+            // report={find}
+            // reportExcel={find}
             close={close}
             appendContent={
                 <>

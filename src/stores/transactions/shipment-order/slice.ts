@@ -1,7 +1,14 @@
 import { StateCreator } from "zustand";
 import { State } from "@/stores/basemodel";
 import { Data } from "./model";
-import { getData, postData, putData, deleteData, Action } from "@/lib/utils";
+import {
+  getData,
+  postData,
+  putData,
+  deleteData,
+  Action,
+  convertKeysToNumber,
+} from "@/lib/utils";
 
 const endpoint = "shipment-orders";
 
@@ -35,11 +42,22 @@ export const createSlice: StateCreator<Slice, [], [], Slice> = (set, get) => ({
     );
   },
   getDetail: async (id: string) => {
-    return await getData(
+    const response = await getData(
       `${process.env.NEXT_PUBLIC_BACKEND_API_URL}/${endpoint}/${id}`,
       set,
       get
     );
+    const keysToConvert = [
+      "bookingConfirmation.bookingConfirmationDetail.cbmValue",
+      "bookingConfirmation.bookingConfirmationDetail.collieValue",
+      "bookingConfirmation.bookingConfirmationDetail.heightValue",
+      "bookingConfirmation.bookingConfirmationDetail.kgsValue",
+      "bookingConfirmation.bookingConfirmationDetail.lengthValue",
+      "bookingConfirmation.bookingConfirmationDetail.widthValue",
+    ];
+    const convertedData = convertKeysToNumber(response, keysToConvert);
+    get().setSelectedData(convertedData);
+    return convertedData;
   },
   create: async (obj: Data) => {
     const body = { bookingConfirmationId: obj.id };

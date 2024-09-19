@@ -16,6 +16,7 @@ import ModalFind from "./modalFind";
 
 import { useTable } from "@/hooks/transaction/shipment-order/use-shipment-order";
 import { Toaster } from "@/components/ui/toaster";
+import * as Icons from "@radix-ui/react-icons";
 
 export default function ShipmentOrderTable() {
   const {
@@ -43,8 +44,22 @@ export default function ShipmentOrderTable() {
         columnDefs={columnDefs}
         loading={pagination.loading}
         reload={loadData}
-        find={find}
-        edit={openEditPage}
+        buttons={[
+          {
+            key: "edit",
+            icon: Icons.Pencil1Icon,
+            label: "Edit Data",
+            action: openEditPage,
+            position: 3,
+          },
+          {
+            key: "find",
+            icon: Icons.MagnifyingGlassIcon,
+            label: "Find",
+            action: find,
+            position: 4,
+          },
+        ]}
         setModalType={setModalType}
         setRowSelection={setSelectedData}
         limit={pagination.limit}

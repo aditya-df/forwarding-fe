@@ -3750,7 +3750,7 @@ export default function BookingConfirmationPage() {
       headerName: "Entry Date",
       valueFormatter: (p) => dateFormat(p.value),
     },
-    { field: "createdBy", headerName: "Created By" },
+    { field: "createdBy", headerName: "Created By", valueFormatter: (p) => p.value?.name },
     { field: "airlineName", headerName: "Shipment No" },
     {
       field: "updatedAt",
@@ -3866,6 +3866,11 @@ export default function BookingConfirmationPage() {
                   <Button
                     variant={"ghost"}
                     size={"sm"}
+                    disabled={
+                      !selectedData ||
+                      (selectedData &&
+                        ["APPROVED"].includes(selectedData.approvalStatus))
+                    }
                     className="hover:bg-gray-200"
                     onClick={() => setApproveModal(true)}
                   >
@@ -3903,6 +3908,12 @@ export default function BookingConfirmationPage() {
                     variant={"ghost"}
                     size={"sm"}
                     className="hover:bg-gray-200"
+                    disabled={
+                      !selectedData ||
+                      (selectedData &&
+                        !["APPROVED"].includes(selectedData.approvalStatus)) ||
+                      selectedData.shipmentOrder !== null
+                    }
                     onClick={() => setUnapproveModal(true)}
                   >
                     <Cross2Icon className="mr-2 h-4 w-4" /> Unapproval
@@ -3937,6 +3948,13 @@ export default function BookingConfirmationPage() {
                 <DialogTrigger asChild>
                   <Button
                     variant={"ghost"}
+                    disabled={
+                      !selectedData ||
+                      (selectedData &&
+                        ["APPROVED", "POSTPONED"].includes(
+                          selectedData.approvalStatus
+                        ))
+                    }
                     size={"sm"}
                     className="hover:bg-gray-200"
                     onClick={() => setPostponedModal(true)}
@@ -4140,6 +4158,17 @@ export default function BookingConfirmationPage() {
           addCustomPagination={(data) => {
             setCustomPagination({ ...customPagination, ...data });
           }}
+          disableDelete={
+            !selectedData ||
+            (selectedData &&
+              !["UNAPPROVED", "NEW"].includes(selectedData.approvalStatus))
+          }
+          // disableEdit={
+          //   !selectedData ||
+          //   (selectedData &&
+          //     ["APPROVED"].includes(selectedData.approvalStatus) &&
+          //     selectedData.shipmentOrder !== null)
+          // }
         />
       </div>
       <ModalCreate

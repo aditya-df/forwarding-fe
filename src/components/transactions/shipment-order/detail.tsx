@@ -799,10 +799,40 @@ export default function DetailShipmentOrder() {
       shipmentOrderStore.getDetail(id);
     }
   }, [id]);
+  const [volumeType, setVolumeType] = useState("");
   useEffect(() => {
     if (selectedShipmentOrder) {
       const arr = selectedShipmentOrder?.shipmentOrderNumber?.split(".");
       let code = arr?.shift();
+      let volumeInvoice;
+      const volumeTypes = {
+        lengthValue: "GP",
+        widthValue: "HC",
+        cbmValue: "CBM",
+        kgsValue: "KGS",
+        collieValue: "Collie",
+      };
+
+      const bookingConfirmationDetail =
+        selectedShipmentOrder?.bookingConfirmation?.bookingConfirmationDetail;
+
+      if (bookingConfirmationDetail) {
+        for (const [key, value] of Object.entries(volumeTypes)) {
+          if (
+            key in bookingConfirmationDetail &&
+            bookingConfirmationDetail[
+              key as keyof typeof bookingConfirmationDetail
+            ]
+          ) {
+            volumeInvoice =
+              bookingConfirmationDetail[
+                key as keyof typeof bookingConfirmationDetail
+              ];
+            setVolumeType(value);
+            break;
+          }
+        }
+      }
 
       setMutatedData({
         ...selectedShipmentOrder,
@@ -817,6 +847,10 @@ export default function DetailShipmentOrder() {
           : format(new Date(), "yyyy-MM-dd"),
         loadStatus: selectedShipmentOrder?.bookingConfirmation
           ?.bookingConfirmationDetail?.volumeType as LoadStatus,
+        volumeBL:
+          selectedShipmentOrder?.bookingConfirmation?.bookingConfirmationDetail
+            ?.volumeType || "",
+        volumeInvoice,
 
         portDischarge:
           selectedShipmentOrder?.bookingConfirmation?.bookingConfirmationDetail
@@ -975,6 +1009,7 @@ export default function DetailShipmentOrder() {
                     Print SJ
                   </Button>
                   <Button
+                    disabled={!mutatedData.releaseStatus}
                     onClick={() => generatePDF("tlx-print")}
                     variant={"ghost"}
                     size={"sm"}
@@ -1088,7 +1123,13 @@ export default function DetailShipmentOrder() {
                   />
                 </div>
                 <div className="grid grid-cols-4 gap-x-2">
-                  <Label htmlFor="int-name">Ref. Sl From Shipper</Label>
+                  <Label
+                    htmlFor="int-name"
+                    mandatory
+                    tooltip="input 000.000.000.000 if no data"
+                  >
+                    Ref. Sl From Shipper
+                  </Label>
                   <Input
                     id="int-name"
                     className="col-span-3"
@@ -1102,7 +1143,7 @@ export default function DetailShipmentOrder() {
                   />
                 </div>
                 <div className="grid grid-cols-4 gap-2">
-                  <Label htmlFor="date-si-from-shipper">
+                  <Label htmlFor="date-si-from-shipper" mandatory>
                     Date SI From Shipper
                   </Label>
                   <div className="relative col-span-3">
@@ -1148,7 +1189,7 @@ export default function DetailShipmentOrder() {
                   </div>
                 </div>
                 <div className="grid grid-cols-4 gap-2">
-                  <Label htmlFor="goods-received-at-origin">
+                  <Label htmlFor="goods-received-at-origin" mandatory>
                     Goods Received at Origin
                   </Label>
                   <div className="relative col-span-3">
@@ -1204,7 +1245,9 @@ export default function DetailShipmentOrder() {
                   </div>
                 </div>
                 <div className="grid grid-cols-4 gap-2">
-                  <Label htmlFor="principle-by">Principle By</Label>
+                  <Label htmlFor="principle-by" mandatory>
+                    Principle By
+                  </Label>
                   <Select
                     value={mutatedData?.bookingConfirmation?.principle?.id}
                     onValueChange={(value) =>
@@ -1240,7 +1283,7 @@ export default function DetailShipmentOrder() {
               </div>
 
               <div className="grid grid-cols-4 gap-x-2">
-                <TitleContainer title="Load Status">
+                <TitleContainer mandatory title="Load Status">
                   <RadioGroup
                     className="col-span-3 grid gap-y-3"
                     value={mutatedData?.loadStatus}
@@ -1260,7 +1303,7 @@ export default function DetailShipmentOrder() {
                   </RadioGroup>
                 </TitleContainer>
                 <div className="col-span-2">
-                  <TitleContainer title="Type of Service">
+                  <TitleContainer mandatory title="Type of Service">
                     <RadioGroup
                       className="col-span-3 grid grid-rows-3 gap-x-4 gap-y-3"
                       value={mutatedData?.typeOfService}
@@ -1283,7 +1326,7 @@ export default function DetailShipmentOrder() {
                     </RadioGroup>
                   </TitleContainer>
                 </div>
-                <TitleContainer title="Container Status">
+                <TitleContainer mandatory title="Container Status">
                   <RadioGroup
                     className="col-span-3 grid gap-y-3"
                     value={mutatedData?.containerStatus}
@@ -1306,7 +1349,7 @@ export default function DetailShipmentOrder() {
 
               <div className="grid grid-cols-8 gap-x-2">
                 <div className="col-start-2 col-span-7">
-                  <TitleContainer title="Job Type">
+                  <TitleContainer mandatory title="Job Type">
                     <RadioGroup
                       className="flex gap-x-4 gap-y-3"
                       value={mutatedData?.jobType}
@@ -1410,7 +1453,7 @@ export default function DetailShipmentOrder() {
                   />
                 </div>
               </TitleContainer>
-              <TitleContainer title="Job Category">
+              <TitleContainer mandatory title="Job Category">
                 <RadioGroup
                   className="flex gap-x-4 gap-y-3"
                   value={mutatedData?.jobCategory}
@@ -1433,11 +1476,34 @@ export default function DetailShipmentOrder() {
 
             <Tabs defaultValue="vessel" className="border">
               <TabsList>
-                <TabsTrigger value="vessel">Vessel</TabsTrigger>
+                <TabsTrigger value="vessel">
+                  <Label mandatory className="cursor-pointer">
+                    Vessel
+                  </Label>
+                </TabsTrigger>
                 <TabsTrigger value="container">Container</TabsTrigger>
-                <TabsTrigger value="freight">Freight</TabsTrigger>
-                <TabsTrigger value="transporter">Transporter</TabsTrigger>
-                <TabsTrigger value="description">Description</TabsTrigger>
+                <TabsTrigger value="freight">
+                  <Label mandatory className="cursor-pointer">
+                    Freight
+                  </Label>
+                </TabsTrigger>
+                <TabsTrigger value="transporter">
+                  <Label
+                    mandatory={
+                      mutatedData?.bookingConfirmation?.job?.jobName
+                        .split(" ")?.[0]
+                        ?.toLowerCase() === "ppjk"
+                    }
+                    className="cursor-pointer"
+                  >
+                    Transporter
+                  </Label>
+                </TabsTrigger>
+                <TabsTrigger value="description">
+                  <Label mandatory className="cursor-pointer">
+                    Description
+                  </Label>
+                </TabsTrigger>
               </TabsList>
               <TabsContent value="vessel">
                 <div className="p-4">
@@ -1580,9 +1646,13 @@ export default function DetailShipmentOrder() {
                         </div>
                       </div>
                       <div className="grid grid-cols-4 gap-4 items-center mb-4">
-                        <label htmlFor="name" className="text-sm font-medium">
+                        <Label
+                          mandatory
+                          htmlFor="name"
+                          className="text-sm font-medium"
+                        >
                           ATD (Actual )
-                        </label>
+                        </Label>
                         <Popover>
                           <PopoverTrigger asChild>
                             <Button
@@ -1781,9 +1851,13 @@ export default function DetailShipmentOrder() {
                         </div>
                       </div>
                       <div className="grid grid-cols-4 gap-4 items-center mb-4">
-                        <label htmlFor="name" className="text-sm font-medium">
+                        <Label
+                          htmlFor="name"
+                          className="text-sm font-medium"
+                          mandatory
+                        >
                           ATA ( Actual )
-                        </label>
+                        </Label>
 
                         <Popover>
                           <PopoverTrigger asChild>
@@ -2348,7 +2422,7 @@ export default function DetailShipmentOrder() {
               </TabsContent>
               <TabsContent value="freight">
                 <div className="grid grid-cols-2 gap-x-4 gap-y-2 p-2">
-                  <TitleContainer title="Status per OB/L">
+                  <TitleContainer mandatory title="Status per OB/L">
                     <RadioGroup
                       className="grid gap-y-3"
                       value={mutatedData?.freightStatusOBL}
@@ -2370,9 +2444,9 @@ export default function DetailShipmentOrder() {
                     </RadioGroup>
 
                     <div className="grid grid-cols-4 gap-4 items-center mb-4">
-                      <label htmlFor="name" className="text-sm font-medium">
+                      <Label mandatory className="text-sm font-medium">
                         Freight Collect at
-                      </label>
+                      </Label>
                       <div className="flex col-span-3 items-center gap-x-2">
                         <Input
                           disabled
@@ -2410,9 +2484,9 @@ export default function DetailShipmentOrder() {
                       </div>
                     </div>
                     <div className="grid grid-cols-4 gap-4 items-center mb-4">
-                      <label htmlFor="name" className="text-sm font-medium">
+                      <Label mandatory className="text-sm font-medium">
                         Payable By
-                      </label>
+                      </Label>
                       <div className="flex col-span-3 items-center gap-x-2">
                         <Input
                           disabled
@@ -2620,7 +2694,7 @@ export default function DetailShipmentOrder() {
                 <div className="grid grid-cols-3 gap-x-4 gap-y-2 p-2">
                   <div className="flex flex-col justify-between">
                     <div className="grid gap-2">
-                      <Label>Type</Label>
+                      <Label mandatory>Type</Label>
                       <Select
                         value={inputShipmentTransporter.type}
                         onValueChange={(value: string) =>
@@ -2645,17 +2719,22 @@ export default function DetailShipmentOrder() {
                       </Select>
                     </div>
                     <div className="grid gap-2">
-                      <Label htmlFor="quantityTransporter">Quantity</Label>
-                      <Input
+                      <Label mandatory htmlFor="quantityTransporter">
+                        Quantity
+                      </Label>
+
+                      <NumericFormat
                         id="quantityTransporter"
-                        className="col-span-3"
                         value={inputShipmentTransporter.quantity}
-                        onChange={(e) =>
+                        customInput={Input}
+                        className="col-span-3"
+                        thousandSeparator
+                        onValueChange={(values: any, sourceInfo) => {
                           setInputShipmentTransporter({
                             ...inputShipmentTransporter,
-                            quantity: parseInt(e.target.value),
-                          })
-                        }
+                            quantity: values.value,
+                          });
+                        }}
                       />
                     </div>
 
@@ -2724,7 +2803,9 @@ export default function DetailShipmentOrder() {
             </Tabs>
 
             <div className="grid grid-cols-4 gap-x-2">
-              <Label htmlFor="int-name">Ocean/Mst. B/L Nr.</Label>
+              <Label mandatory htmlFor="int-name">
+                Ocean/Mst. B/L Nr.
+              </Label>
               <Input
                 id="int-name"
                 className="col-span-3"
@@ -2740,34 +2821,41 @@ export default function DetailShipmentOrder() {
             <div className="grid grid-cols-4 gap-x-2">
               <Label htmlFor="volumeBL">Volume Shipment</Label>
               <div className="col-span-3 grid grid-cols-7 gap-x-2">
-                <NumericFormat
+                <Input
                   id="volumeBL"
-                  value={mutatedData?.volumeBL}
-                  customInput={Input}
                   className="col-span-3"
-                  thousandSeparator
-                  onValueChange={(values: any, sourceInfo) => {
-                    setMutatedData({ ...mutatedData, volumeBL: values.value });
-                  }}
+                  value={mutatedData?.volumeBL}
+                  disabled
                 />
                 <Label htmlFor="volumeInvoice">(CBM/Jumlah Container)</Label>
-                <NumericFormat
-                  id="volumeInvoice"
-                  value={mutatedData?.volumeInvoice}
-                  customInput={Input}
-                  className="col-span-3"
-                  thousandSeparator
-                  onValueChange={(values: any, sourceInfo) => {
-                    setMutatedData({
-                      ...mutatedData,
-                      volumeInvoice: values.value,
-                    });
-                  }}
-                />
+                <div className="col-span-3 flex gap-x-4 items-center">
+                  <NumericFormat
+                    id="volumeInvoice"
+                    value={mutatedData?.volumeInvoice}
+                    customInput={Input}
+                    disabled
+                    className="w-full"
+                  />
+                  <p className="whitespace-nowrap">X {volumeType}</p>
+                </div>
               </div>
             </div>
             <div className="grid grid-cols-4 gap-4 items-center mb-4">
-              <label className="text-sm font-medium">SSLine Name</label>
+              <Label
+                mandatory={[
+                  "PPJK Sea Export",
+                  "PPJK Sea Import",
+                  "Air Export",
+                  "Air Import",
+                  "Sea Export",
+                  "Sea Import",
+                ].includes(
+                  mutatedData?.bookingConfirmation?.job?.jobName || ""
+                )}
+                className="text-sm font-medium"
+              >
+                SSLine Name
+              </Label>
               <div className="flex col-span-3 items-center gap-x-2">
                 <Input
                   disabled
@@ -2821,7 +2909,19 @@ export default function DetailShipmentOrder() {
               </div>
             </div>
             <div className="grid grid-cols-4 gap-4 items-center mb-4">
-              <label className="text-sm font-medium">EMKL Name</label>
+              <Label
+                mandatory={[
+                  "PPJK Sea Export",
+                  "PPJK Sea Import",
+                  "Air Export",
+                  "Air Import",
+                ].includes(
+                  mutatedData?.bookingConfirmation?.job?.jobName || ""
+                )}
+                className="text-sm font-medium"
+              >
+                EMKL Name
+              </Label>
               <div className="flex col-span-3 items-center gap-x-2">
                 <Input
                   disabled
@@ -2875,7 +2975,19 @@ export default function DetailShipmentOrder() {
               </div>
             </div>
             <div className="grid grid-cols-4 gap-4 items-center mb-4">
-              <label className="text-sm font-medium">Depo Name</label>
+              <Label
+                mandatory={[
+                  "PPJK Sea Export",
+                  "PPJK Sea Import",
+                  "Air Export",
+                  "Air Import",
+                ].includes(
+                  mutatedData?.bookingConfirmation?.job?.jobName || ""
+                )}
+                className="text-sm font-medium"
+              >
+                Depo Name
+              </Label>
               <div className="flex col-span-3 items-center gap-x-2">
                 <Input
                   disabled
@@ -2929,9 +3041,20 @@ export default function DetailShipmentOrder() {
               </div>
             </div>
             <div className="grid grid-cols-4 gap-4 items-center mb-4">
-              <label htmlFor="name" className="text-sm font-medium">
+              <Label
+                mandatory={[
+                  "PPJK Sea Export",
+                  "PPJK Sea Import",
+                  "Air Export",
+                  "Air Import",
+                ].includes(
+                  mutatedData?.bookingConfirmation?.job?.jobName || ""
+                )}
+                htmlFor="name"
+                className="text-sm font-medium"
+              >
                 Transporter Name
-              </label>
+              </Label>
               <div className="flex col-span-3 items-center gap-x-2">
                 <Input
                   disabled
@@ -2986,495 +3109,6 @@ export default function DetailShipmentOrder() {
             </div>
           </TitleContainer>
 
-          <TitleContainer title="Bill Of Lading">
-            <section className="grid grid-cols-12 gap-x-2">
-              <div className="col-span-9 grid gap-y-2">
-                <div className="grid grid-cols-4 gap-x-2">
-                  <Label htmlFor="blNumber">BL Number</Label>
-                  <Input
-                    id="blNumber"
-                    className="col-span-3"
-                    value={mutatedData?.blNumber || ""}
-                    onChange={(e) =>
-                      setMutatedData({
-                        ...mutatedData,
-                        blNumber: e.target.value,
-                      })
-                    }
-                  />
-                </div>
-                <div className="grid grid-cols-4 gap-2">
-                  <Label htmlFor="date-si-from-shipper">
-                    Place Date Of Issue
-                  </Label>
-                  <div className="relative col-span-3">
-                    <Popover>
-                      <PopoverTrigger asChild>
-                        <Button
-                          variant={"outline"}
-                          className={cn(
-                            "justify-start text-left font-normal w-full"
-                          )}
-                        >
-                          <CalendarIcon className="mr-2 h-4 w-4" />
-                          {mutatedData?.issueDate ? (
-                            format(mutatedData?.issueDate, "yyyy-MM-dd")
-                          ) : (
-                            <span>Pick a date</span>
-                          )}
-                        </Button>
-                      </PopoverTrigger>
-                      <PopoverContent className="w-auto p-0" align="start">
-                        <Calendar
-                          mode="single"
-                          selected={new Date(mutatedData?.issueDate || "")}
-                          onSelect={(date: Date | undefined) => {
-                            if (date) {
-                              setMutatedData({
-                                ...mutatedData,
-                                issueDate: format(date, "yyyy-MM-dd"),
-                              });
-                            }
-                          }}
-                          initialFocus
-                        />
-                      </PopoverContent>
-                    </Popover>
-                  </div>
-                </div>
-                <div className="grid grid-cols-4 gap-2">
-                  <Label>No Of B(s)/L</Label>
-                  <RadioGroup
-                    className="flex gap-x-4 gap-y-3 col-span-3"
-                    value={mutatedData?.printSetting}
-                    onValueChange={(e: PrintSetting) =>
-                      setMutatedData({
-                        ...mutatedData,
-                        printSetting: e,
-                      })
-                    }
-                  >
-                    {Object.entries(PrintSetting).map(([key, label]) => (
-                      <div key={key} className="flex items-center space-x-0.5">
-                        <RadioGroupItem value={label} id={key} />
-                        <Label htmlFor={key}>{label}</Label>
-                      </div>
-                    ))}
-                  </RadioGroup>
-                </div>
-                <div className="grid grid-cols-4 gap-2">
-                  <Label htmlFor="date-si-from-shipper">BL Form</Label>
-                  <div className="flex col-span-3 items-center gap-x-2">
-                    <Input
-                      disabled
-                      className="w-20"
-                      value={mutatedData?.billOfLading?.fromCode}
-                    />
-                    <ModalTable
-                      title="List BL"
-                      trigger={":"}
-                      open={blModal}
-                      columnDefs={blColumn}
-                      loading={false}
-                      dataOnly
-                      onOpenChange={setblModal}
-                      rowData={billOfLadingData}
-                      setRowSelection={setBillOfLading}
-                      limit={billOfLadingPagination.limit}
-                      setLimit={billOfLadingPagination.setLimit}
-                      currentPage={billOfLadingPagination.currentPage}
-                      totalData={billOfLadingPagination.totalData}
-                      totalPages={billOfLadingPagination.totalPages}
-                      setPage={billOfLadingPagination.setPage}
-                      addCustomPagination={(data) => {
-                        billOfLadingSetCustomPagination({
-                          ...billOfLadingCustomPagination,
-                          ...data,
-                        });
-                      }}
-                    />
-                    <Input
-                      disabled
-                      className="w-full"
-                      value={mutatedData?.billOfLading?.fromName}
-                    />
-                  </div>
-                </div>
-              </div>
-
-              {/* <div className="col-start-11 col-span-2">
-                                <TitleContainer title="Print Status">
-                                    <div className="grid grid-cols-4 gap-x-2">
-                                        <Label htmlFor="int-name">
-                                            Print Draft
-                                        </Label>
-                                        <Input
-                                            id="int-name"
-                                            className="col-span-3"
-                                            value={mutatedData?.printDraft}
-                                        />
-                                    </div>
-                                    <div className="grid grid-cols-4 gap-x-2">
-                                        <Label htmlFor="int-name">
-                                            Print Fixed
-                                        </Label>
-                                        <Input
-                                            id="int-name"
-                                            className="col-span-3"
-                                            value={mutatedData?.id}
-                                            onChange={(e) => setMutatedData({ ...mutatedData, id: e.target.value })}
-                                        />
-                                    </div>
-                                </TitleContainer>
-                            </div> */}
-            </section>
-
-            <Tabs defaultValue="agent" className="border w-3/4">
-              <TabsList>
-                <TabsTrigger value="agent">Agent</TabsTrigger>
-                <TabsTrigger value="shipper">Shipper</TabsTrigger>
-                <TabsTrigger value="consignee">Consignee</TabsTrigger>
-                <TabsTrigger value="nparty">N' Party</TabsTrigger>
-              </TabsList>
-              <TabsContent value="agent">
-                <div className="p-4">
-                  <div className="grid grid-cols-4 gap-4 items-center mb-4">
-                    <label className="text-sm font-medium">Name</label>
-                    <div className="flex col-span-3 items-center gap-x-2">
-                      <Input
-                        disabled
-                        className="w-20"
-                        value={
-                          mutatedData?.bookingConfirmation
-                            ?.bookingConfirmationDetail?.agent?.id
-                        }
-                      />
-                      <ModalTable
-                        title="List Agent"
-                        trigger={":"}
-                        open={agentModal}
-                        columnDefs={agentColumn}
-                        loading={false}
-                        dataOnly
-                        onOpenChange={setagentModal}
-                        select={close}
-                        close={close}
-                        disabled
-                      />
-                      <Input
-                        disabled
-                        className="flex-1"
-                        value={
-                          mutatedData?.bookingConfirmation
-                            ?.bookingConfirmationDetail?.agent
-                            ? mutatedData?.bookingConfirmation
-                                ?.bookingConfirmationDetail?.agent?.name
-                            : ""
-                        }
-                      />
-                    </div>
-                  </div>
-                  <div className="grid grid-cols-4 gap-4 items-start">
-                    <label className="text-sm font-medium">Address</label>
-                    <Textarea
-                      disabled
-                      className="col-span-3 h-24"
-                      value={
-                        mutatedData?.bookingConfirmation
-                          ?.bookingConfirmationDetail?.agent
-                          ?.contactAddress?.[0].address
-                      }
-                    />
-                  </div>
-                </div>
-              </TabsContent>
-              <TabsContent value="shipper">
-                <div className="p-4 space-y-4">
-                  <div className="grid grid-cols-4 gap-4 items-center">
-                    <label className="text-sm font-medium">Name</label>
-                    <div className="flex col-span-3 items-center gap-x-2">
-                      <Input
-                        disabled
-                        className="w-20"
-                        value={mutatedData?.bookingConfirmation?.shipper?.id}
-                      />
-                      <ModalTable
-                        title="List Shipper"
-                        trigger={":"}
-                        open={openAgentModal}
-                        columnDefs={shipperColumn}
-                        loading={false}
-                        dataOnly
-                        onOpenChange={setOpenAgentModal}
-                        select={close}
-                        close={close}
-                        disabled
-                      />
-                      <Input
-                        disabled
-                        className="flex-1"
-                        value={
-                          mutatedData?.bookingConfirmation?.shipper
-                            ? mutatedData?.bookingConfirmation?.shipper?.name
-                            : ""
-                        }
-                      />
-                    </div>
-                  </div>
-                  <div className="grid grid-cols-4 gap-4 items-start">
-                    <label className="text-sm font-medium">Address</label>
-                    <Textarea
-                      disabled
-                      className="col-span-3 h-24"
-                      value={
-                        mutatedData?.bookingConfirmation?.shipper
-                          ?.contactAddress?.[0].address
-                      }
-                    />
-                  </div>
-                </div>
-              </TabsContent>
-              <TabsContent value="consignee">
-                <div className="p-4">
-                  <div className="grid grid-cols-4 gap-4 items-center mb-4">
-                    <label className="text-sm font-medium">Name</label>
-                    <div className="flex col-span-3 items-center gap-x-2">
-                      <Input
-                        disabled
-                        className="w-20"
-                        value={mutatedData?.bookingConfirmation?.consignee?.id}
-                      />
-                      <ModalTable
-                        title="List Consignee"
-                        trigger={":"}
-                        open={openAgentModal}
-                        columnDefs={shipperColumn}
-                        loading={false}
-                        dataOnly
-                        onOpenChange={setOpenAgentModal}
-                        select={close}
-                        close={close}
-                        disabled
-                      />
-                      <Input
-                        disabled
-                        className="flex-1"
-                        value={
-                          mutatedData?.bookingConfirmation?.consignee
-                            ? mutatedData?.bookingConfirmation?.consignee?.name
-                            : ""
-                        }
-                      />
-                    </div>
-                  </div>
-                  <div className="grid grid-cols-4 gap-4 items-start">
-                    <label className="text-sm font-medium">Address</label>
-                    <Textarea
-                      disabled
-                      className="col-span-3 h-24"
-                      value={
-                        mutatedData?.bookingConfirmation?.consignee
-                          ?.contactAddress?.[0].address
-                      }
-                    />
-                  </div>
-                </div>
-              </TabsContent>
-              <TabsContent value="nparty">
-                <div className="p-4">
-                  <div className="grid grid-cols-4 gap-4 items-center mb-4">
-                    <label htmlFor="name" className="text-sm font-medium">
-                      Name
-                    </label>
-                    <div className="flex col-span-3 items-center gap-x-2">
-                      <Input
-                        disabled
-                        className="w-20"
-                        value={
-                          mutatedData?.bookingConfirmation?.bookingParty?.id
-                        }
-                      />
-                      <ModalTable
-                        title="List N'Party"
-                        trigger={":"}
-                        open={openAgentModal}
-                        columnDefs={contactColumn}
-                        loading={false}
-                        dataOnly
-                        onOpenChange={(open) => {
-                          contactsPagination.getList({
-                            limit: contactsPagination.limit,
-                            page: contactsPagination.page,
-                          });
-                          setOpenAgentModal(open);
-                        }}
-                        rowData={contactsData}
-                        setRowSelection={setPartyInstruction}
-                        disabled
-                        limit={contactsPagination.limit}
-                        setLimit={contactsPagination.setLimit}
-                        currentPage={contactsPagination.currentPage}
-                        totalData={contactsPagination.totalData}
-                        totalPages={contactsPagination.totalPages}
-                        setPage={contactsPagination.setPage}
-                        addCustomPagination={(data) => {
-                          contactsSetCustomPagination({
-                            ...contactsCustomPagination,
-                            ...data,
-                          });
-                        }}
-                      />
-                      <Input
-                        disabled
-                        className="flex-1"
-                        value={
-                          mutatedData?.bookingConfirmation?.bookingParty
-                            ? mutatedData?.bookingConfirmation?.bookingParty
-                                ?.name
-                            : ""
-                        }
-                      />
-                    </div>
-                  </div>
-                  <div className="grid grid-cols-4 gap-4 items-start">
-                    <label htmlFor="address" className="text-sm font-medium">
-                      Address
-                    </label>
-                    <Textarea
-                      disabled
-                      className="col-span-3 h-24"
-                      value={
-                        mutatedData?.bookingConfirmation?.bookingParty
-                          ?.contactAddress?.[0].address
-                      }
-                    />
-                  </div>
-                </div>
-              </TabsContent>
-            </Tabs>
-
-            <div className="grid grid-cols-4 gap-2">
-              <Label>Shipment On Board</Label>
-              <div className="relative col-span-3">
-                <Popover>
-                  <PopoverTrigger asChild>
-                    <Button
-                      variant={"outline"}
-                      className={cn(
-                        "justify-start text-left font-normal w-full"
-                      )}
-                    >
-                      <CalendarIcon className="mr-2 h-4 w-4" />
-                      {mutatedData?.shipmentOnBoard ? (
-                        format(mutatedData?.shipmentOnBoard, "yyyy-MM-dd")
-                      ) : (
-                        <span>Pick a date</span>
-                      )}
-                    </Button>
-                  </PopoverTrigger>
-                  <PopoverContent className="w-auto p-0" align="start">
-                    <Calendar
-                      mode="single"
-                      selected={new Date(mutatedData?.shipmentOnBoard || "")}
-                      onSelect={(date: Date | undefined) => {
-                        if (date) {
-                          setMutatedData({
-                            ...mutatedData,
-                            shipmentOnBoard: format(date, "yyyy-MM-dd"),
-                          });
-                        }
-                      }}
-                      initialFocus
-                    />
-                  </PopoverContent>
-                </Popover>
-              </div>
-            </div>
-            <div className="grid grid-cols-4 gap-x-2">
-              <Label htmlFor="int-name">
-                Total Number Of Container (In Word)
-              </Label>
-              <Input
-                id="int-name"
-                className="col-span-3"
-                value={mutatedData?.totalNumberContainer}
-                onChange={(e) =>
-                  setMutatedData({
-                    ...mutatedData,
-                    totalNumberContainer: e.target.value,
-                  })
-                }
-              />
-            </div>
-            <div className="grid grid-cols-4 gap-2">
-              <Label>Cargo Insurance</Label>
-              <RadioGroup
-                className="flex gap-x-4 gap-y-3 col-span-3"
-                value={mutatedData?.cargoInsurance}
-                onValueChange={(e) =>
-                  setMutatedData({
-                    ...mutatedData,
-                    cargoInsurance: e,
-                  })
-                }
-              >
-                <div className="flex items-center space-x-0.5">
-                  <RadioGroupItem value="Not covered" id="notCovered" />
-                  <Label htmlFor="notCovered">Not Covered</Label>
-                </div>
-                <div className="flex items-center space-x-0.5">
-                  <RadioGroupItem value="Full coverage" id="covered" />
-                  <Label htmlFor="covered">Covered</Label>
-                </div>
-              </RadioGroup>
-            </div>
-            <div className="grid grid-cols-4 gap-x-2">
-              <Label htmlFor="freightAmount">Freight Amount</Label>
-              <Input
-                id="freightAmount"
-                className="col-span-3"
-                value={mutatedData?.freightAmount}
-                onChange={(e) =>
-                  setMutatedData({
-                    ...mutatedData,
-                    freightAmount: e.target.value,
-                  })
-                }
-              />
-            </div>
-            <div className="grid grid-cols-4 gap-x-2">
-              <Label htmlFor="freightPayable">Freight Payable At</Label>
-              <Input
-                id="freightPayable"
-                className="col-span-3"
-                value={mutatedData?.freightPayable}
-                placeholder="Name of Port"
-                onChange={(e) =>
-                  setMutatedData({
-                    ...mutatedData,
-                    freightPayable: e.target.value,
-                  })
-                }
-              />
-            </div>
-            <div className="grid grid-cols-4 gap-4 items-start">
-              <label htmlFor="description" className="text-sm font-medium">
-                Description (Add Clause)
-              </label>
-              <Textarea
-                id="description"
-                className="col-span-3 h-24"
-                value={mutatedData?.description}
-                onChange={(e) =>
-                  setMutatedData({
-                    ...mutatedData,
-                    description: e.target.value,
-                  })
-                }
-              />
-            </div>
-          </TitleContainer>
-
           <TitleContainer title="Shipping Instruction">
             <section className="grid grid-cols-12 gap-x-2 gap-y-4">
               <div className="row-span-3 col-span-9 grid gap-y-2">
@@ -3491,7 +3125,9 @@ export default function DetailShipmentOrder() {
                   />
                 </div>
                 <div className="grid grid-cols-4 gap-2">
-                  <Label htmlFor="date-si-from-shipper">Attention</Label>
+                  <Label htmlFor="date-si-from-shipper" mandatory>
+                    Shipping Instruction Date
+                  </Label>
                   <div className="relative col-span-3">
                     <Popover>
                       <PopoverTrigger asChild>
@@ -3816,6 +3452,664 @@ export default function DetailShipmentOrder() {
             </div>
           </TitleContainer>
 
+          <TitleContainer
+            title="Bill Of Lading"
+            mandatory={
+              !!mutatedData.freightStatusHBL ||
+              !!mutatedData.freightHBLCollect ||
+              !!mutatedData.payableHBLBy
+            }
+          >
+            <section className="grid grid-cols-12 gap-x-2">
+              <div className="col-span-9 grid gap-y-2">
+                <div className="grid grid-cols-4 gap-x-2">
+                  <Label
+                    htmlFor="blNumber"
+                    mandatory={
+                      !!mutatedData.freightStatusHBL ||
+                      !!mutatedData.freightHBLCollect ||
+                      !!mutatedData.payableHBLBy
+                    }
+                  >
+                    BL Number
+                  </Label>
+                  <Input
+                    id="blNumber"
+                    className="col-span-3"
+                    value={mutatedData?.blNumber || ""}
+                    onChange={(e) =>
+                      setMutatedData({
+                        ...mutatedData,
+                        blNumber: e.target.value,
+                      })
+                    }
+                  />
+                </div>
+                <div className="grid grid-cols-4 gap-2">
+                  <Label
+                    htmlFor="date-si-from-shipper"
+                    mandatory={
+                      !!mutatedData.freightStatusHBL ||
+                      !!mutatedData.freightHBLCollect ||
+                      !!mutatedData.payableHBLBy
+                    }
+                  >
+                    Place Date Of Issue
+                  </Label>
+                  <div className="relative col-span-3">
+                    <Popover>
+                      <PopoverTrigger asChild>
+                        <Button
+                          variant={"outline"}
+                          className={cn(
+                            "justify-start text-left font-normal w-full"
+                          )}
+                        >
+                          <CalendarIcon className="mr-2 h-4 w-4" />
+                          {mutatedData?.issueDate ? (
+                            format(mutatedData?.issueDate, "yyyy-MM-dd")
+                          ) : (
+                            <span>Pick a date</span>
+                          )}
+                        </Button>
+                      </PopoverTrigger>
+                      <PopoverContent className="w-auto p-0" align="start">
+                        <Calendar
+                          mode="single"
+                          selected={new Date(mutatedData?.issueDate || "")}
+                          onSelect={(date: Date | undefined) => {
+                            if (date) {
+                              setMutatedData({
+                                ...mutatedData,
+                                issueDate: format(date, "yyyy-MM-dd"),
+                              });
+                            }
+                          }}
+                          initialFocus
+                        />
+                      </PopoverContent>
+                    </Popover>
+                  </div>
+                </div>
+                <div className="grid grid-cols-4 gap-2">
+                  <Label
+                    mandatory={
+                      !!mutatedData.freightStatusHBL ||
+                      !!mutatedData.freightHBLCollect ||
+                      !!mutatedData.payableHBLBy
+                    }
+                  >
+                    No Of B(s)/L
+                  </Label>
+                  <RadioGroup
+                    className="flex gap-x-4 gap-y-3 col-span-3"
+                    value={mutatedData?.printSetting}
+                    onValueChange={(e: PrintSetting) =>
+                      setMutatedData({
+                        ...mutatedData,
+                        printSetting: e,
+                      })
+                    }
+                  >
+                    {Object.entries(PrintSetting).map(([key, label]) => (
+                      <div key={key} className="flex items-center space-x-0.5">
+                        <RadioGroupItem value={label} id={key} />
+                        <Label htmlFor={key}>{label}</Label>
+                      </div>
+                    ))}
+                  </RadioGroup>
+                </div>
+                <div className="grid grid-cols-4 gap-2">
+                  <Label
+                    htmlFor="date-si-from-shipper"
+                    mandatory={
+                      !!mutatedData.freightStatusHBL ||
+                      !!mutatedData.freightHBLCollect ||
+                      !!mutatedData.payableHBLBy
+                    }
+                  >
+                    BL Form
+                  </Label>
+                  <div className="flex col-span-3 items-center gap-x-2">
+                    <Input
+                      disabled
+                      className="w-20"
+                      value={mutatedData?.billOfLading?.fromCode}
+                    />
+                    <ModalTable
+                      title="List BL"
+                      trigger={":"}
+                      open={blModal}
+                      columnDefs={blColumn}
+                      loading={false}
+                      dataOnly
+                      onOpenChange={setblModal}
+                      rowData={billOfLadingData}
+                      setRowSelection={setBillOfLading}
+                      limit={billOfLadingPagination.limit}
+                      setLimit={billOfLadingPagination.setLimit}
+                      currentPage={billOfLadingPagination.currentPage}
+                      totalData={billOfLadingPagination.totalData}
+                      totalPages={billOfLadingPagination.totalPages}
+                      setPage={billOfLadingPagination.setPage}
+                      addCustomPagination={(data) => {
+                        billOfLadingSetCustomPagination({
+                          ...billOfLadingCustomPagination,
+                          ...data,
+                        });
+                      }}
+                    />
+                    <Input
+                      disabled
+                      className="w-full"
+                      value={mutatedData?.billOfLading?.fromName}
+                    />
+                  </div>
+                </div>
+              </div>
+            </section>
+
+            <Tabs defaultValue="agent" className="border w-3/4">
+              <TabsList>
+                <TabsTrigger value="agent">Agent</TabsTrigger>
+                <TabsTrigger value="shipper">Shipper</TabsTrigger>
+                <TabsTrigger value="consignee">Consignee</TabsTrigger>
+                <TabsTrigger value="nparty">N' Party</TabsTrigger>
+              </TabsList>
+              <TabsContent value="agent">
+                <div className="p-4">
+                  <div className="grid grid-cols-4 gap-4 items-center mb-4">
+                    <label className="text-sm font-medium">Name</label>
+                    <div className="flex col-span-3 items-center gap-x-2">
+                      <Input
+                        disabled
+                        className="w-20"
+                        value={
+                          mutatedData?.bookingConfirmation
+                            ?.bookingConfirmationDetail?.agent?.id
+                        }
+                      />
+
+                      <ModalTable
+                        title="List Agent"
+                        trigger={":"}
+                        open={agentModal}
+                        columnDefs={contactColumn}
+                        loading={false}
+                        dataOnly
+                        onOpenChange={(open) => {
+                          contactsPagination.getList({
+                            limit: contactsPagination.limit,
+                            page: contactsPagination.page,
+                            searchByContactType: "Agent",
+                          });
+                          setagentModal(open);
+                        }}
+                        rowData={contactsData}
+                        setRowSelection={setShipperInstruction}
+                        limit={contactsPagination.limit}
+                        setLimit={contactsPagination.setLimit}
+                        currentPage={contactsPagination.currentPage}
+                        totalData={contactsPagination.totalData}
+                        totalPages={contactsPagination.totalPages}
+                        setPage={contactsPagination.setPage}
+                        addCustomPagination={(data) => {
+                          contactsSetCustomPagination({
+                            ...contactsCustomPagination,
+                            ...data,
+                          });
+                        }}
+                      />
+                      <Input
+                        disabled
+                        className="flex-1"
+                        value={
+                          mutatedData?.bookingConfirmation
+                            ?.bookingConfirmationDetail?.agent?.name || ""
+                        }
+                      />
+                    </div>
+                  </div>
+                  <div className="grid grid-cols-4 gap-4 items-start">
+                    <label className="text-sm font-medium">Address</label>
+                    <Textarea
+                      disabled
+                      className="col-span-3 h-24"
+                      value={
+                        mutatedData?.bookingConfirmation
+                          ?.bookingConfirmationDetail?.agent
+                          ?.contactAddress?.[0].address
+                      }
+                    />
+                  </div>
+                </div>
+              </TabsContent>
+              <TabsContent value="shipper">
+                <div className="p-4 space-y-4">
+                  <div className="grid grid-cols-4 gap-4 items-center">
+                    <label className="text-sm font-medium">Name</label>
+                    <div className="flex col-span-3 items-center gap-x-2">
+                      <Input
+                        disabled
+                        className="w-20"
+                        value={mutatedData?.bookingConfirmation?.shipper?.id}
+                      />
+                      <ModalTable
+                        title="List Shipper"
+                        trigger={":"}
+                        open={openAgentModal}
+                        columnDefs={shipperColumn}
+                        loading={false}
+                        dataOnly
+                        onOpenChange={setOpenAgentModal}
+                        close={close}
+                        disabled
+                      />
+                      <Input
+                        disabled
+                        className="flex-1"
+                        value={
+                          mutatedData?.bookingConfirmation?.shipper
+                            ? mutatedData?.bookingConfirmation?.shipper?.name
+                            : ""
+                        }
+                      />
+                    </div>
+                  </div>
+                  <div className="grid grid-cols-4 gap-4 items-start">
+                    <label className="text-sm font-medium">Address</label>
+                    <Textarea
+                      disabled
+                      className="col-span-3 h-24"
+                      value={
+                        mutatedData?.bookingConfirmation?.shipper
+                          ?.contactAddress?.[0].address
+                      }
+                    />
+                  </div>
+                </div>
+              </TabsContent>
+              <TabsContent value="consignee">
+                <div className="p-4">
+                  <div className="grid grid-cols-4 gap-4 items-center mb-4">
+                    <label className="text-sm font-medium">Name</label>
+                    <div className="flex col-span-3 items-center gap-x-2">
+                      <Input
+                        disabled
+                        className="w-20"
+                        value={mutatedData?.bookingConfirmation?.consignee?.id}
+                      />
+                      <ModalTable
+                        title="List Consignee"
+                        trigger={":"}
+                        open={openAgentModal}
+                        columnDefs={shipperColumn}
+                        loading={false}
+                        dataOnly
+                        onOpenChange={setOpenAgentModal}
+                        close={close}
+                        disabled
+                      />
+                      <Input
+                        disabled
+                        className="flex-1"
+                        value={
+                          mutatedData?.bookingConfirmation?.consignee
+                            ? mutatedData?.bookingConfirmation?.consignee?.name
+                            : ""
+                        }
+                      />
+                    </div>
+                  </div>
+                  <div className="grid grid-cols-4 gap-4 items-start">
+                    <label className="text-sm font-medium">Address</label>
+                    <Textarea
+                      disabled
+                      className="col-span-3 h-24"
+                      value={
+                        mutatedData?.bookingConfirmation?.consignee
+                          ?.contactAddress?.[0].address
+                      }
+                    />
+                  </div>
+                </div>
+              </TabsContent>
+              <TabsContent value="nparty">
+                <div className="p-4">
+                  <div className="grid grid-cols-4 gap-4 items-center mb-4">
+                    <label htmlFor="name" className="text-sm font-medium">
+                      Name
+                    </label>
+                    <div className="flex col-span-3 items-center gap-x-2">
+                      <Input
+                        disabled
+                        className="w-20"
+                        value={
+                          mutatedData?.bookingConfirmation?.bookingParty?.id
+                        }
+                      />
+                      <ModalTable
+                        title="List N'Party"
+                        trigger={":"}
+                        open={openAgentModal}
+                        columnDefs={contactColumn}
+                        loading={false}
+                        dataOnly
+                        onOpenChange={(open) => {
+                          contactsPagination.getList({
+                            limit: contactsPagination.limit,
+                            page: contactsPagination.page,
+                          });
+                          setOpenAgentModal(open);
+                        }}
+                        rowData={contactsData}
+                        setRowSelection={setPartyInstruction}
+                        disabled
+                        limit={contactsPagination.limit}
+                        setLimit={contactsPagination.setLimit}
+                        currentPage={contactsPagination.currentPage}
+                        totalData={contactsPagination.totalData}
+                        totalPages={contactsPagination.totalPages}
+                        setPage={contactsPagination.setPage}
+                        addCustomPagination={(data) => {
+                          contactsSetCustomPagination({
+                            ...contactsCustomPagination,
+                            ...data,
+                          });
+                        }}
+                      />
+                      <Input
+                        disabled
+                        className="flex-1"
+                        value={
+                          mutatedData?.bookingConfirmation?.bookingParty
+                            ? mutatedData?.bookingConfirmation?.bookingParty
+                                ?.name
+                            : ""
+                        }
+                      />
+                    </div>
+                  </div>
+                  <div className="grid grid-cols-4 gap-4 items-start">
+                    <label htmlFor="address" className="text-sm font-medium">
+                      Address
+                    </label>
+                    <Textarea
+                      disabled
+                      className="col-span-3 h-24"
+                      value={
+                        mutatedData?.bookingConfirmation?.bookingParty
+                          ?.contactAddress?.[0].address
+                      }
+                    />
+                  </div>
+                </div>
+              </TabsContent>
+            </Tabs>
+
+            <div className="grid grid-cols-4 gap-2">
+              <Label
+                mandatory={
+                  !!mutatedData.freightStatusHBL ||
+                  !!mutatedData.freightHBLCollect ||
+                  !!mutatedData.payableHBLBy
+                }
+              >
+                Shipment On Board
+              </Label>
+              <div className="relative col-span-3">
+                <Popover>
+                  <PopoverTrigger asChild>
+                    <Button
+                      variant={"outline"}
+                      className={cn(
+                        "justify-start text-left font-normal w-full"
+                      )}
+                    >
+                      <CalendarIcon className="mr-2 h-4 w-4" />
+                      {mutatedData?.shipmentOnBoard ? (
+                        format(mutatedData?.shipmentOnBoard, "yyyy-MM-dd")
+                      ) : (
+                        <span>Pick a date</span>
+                      )}
+                    </Button>
+                  </PopoverTrigger>
+                  <PopoverContent className="w-auto p-0" align="start">
+                    <Calendar
+                      mode="single"
+                      selected={new Date(mutatedData?.shipmentOnBoard || "")}
+                      onSelect={(date: Date | undefined) => {
+                        if (date) {
+                          setMutatedData({
+                            ...mutatedData,
+                            shipmentOnBoard: format(date, "yyyy-MM-dd"),
+                          });
+                        }
+                      }}
+                      initialFocus
+                    />
+                  </PopoverContent>
+                </Popover>
+              </div>
+            </div>
+            <div className="grid grid-cols-4 gap-x-2">
+              <Label
+                htmlFor="int-name"
+                mandatory={
+                  !!mutatedData.freightStatusHBL ||
+                  !!mutatedData.freightHBLCollect ||
+                  !!mutatedData.payableHBLBy
+                }
+              >
+                Total Number Of Container (In Word)
+              </Label>
+              <Input
+                id="int-name"
+                className="col-span-3"
+                value={mutatedData?.totalNumberContainer}
+                onChange={(e) => {
+                  const alphabeticValue = e.target.value.replace(
+                    /[^a-zA-Z\s]/g,
+                    ""
+                  );
+                  setMutatedData({
+                    ...mutatedData,
+                    totalNumberContainer: alphabeticValue,
+                  });
+                }}
+              />
+            </div>
+            <div className="grid grid-cols-4 gap-2">
+              <Label
+                mandatory={
+                  !!mutatedData.freightStatusHBL ||
+                  !!mutatedData.freightHBLCollect ||
+                  !!mutatedData.payableHBLBy
+                }
+              >
+                Cargo Insurance
+              </Label>
+              <RadioGroup
+                className="flex gap-x-4 gap-y-3 col-span-3"
+                value={mutatedData?.cargoInsurance}
+                onValueChange={(e) =>
+                  setMutatedData({
+                    ...mutatedData,
+                    cargoInsurance: e,
+                  })
+                }
+              >
+                <div className="flex items-center space-x-0.5">
+                  <RadioGroupItem value="Not covered" id="notCovered" />
+                  <Label htmlFor="notCovered">Not Covered</Label>
+                </div>
+                <div className="flex items-center space-x-0.5">
+                  <RadioGroupItem value="Full coverage" id="covered" />
+                  <Label htmlFor="covered">Covered</Label>
+                </div>
+              </RadioGroup>
+            </div>
+            <div className="grid grid-cols-4 gap-x-2">
+              <Label htmlFor="freightAmount">Freight Amount</Label>
+              <Input
+                id="freightAmount"
+                className="col-span-3"
+                value={mutatedData?.freightAmount}
+                onChange={(e) =>
+                  setMutatedData({
+                    ...mutatedData,
+                    freightAmount: e.target.value,
+                  })
+                }
+              />
+            </div>
+            <div className="grid grid-cols-4 gap-x-2">
+              <Label
+                htmlFor="freightPayable"
+                mandatory={
+                  !!mutatedData.freightStatusHBL ||
+                  !!mutatedData.freightHBLCollect ||
+                  !!mutatedData.payableHBLBy
+                }
+              >
+                Freight Payable At
+              </Label>
+              <Input
+                id="freightPayable"
+                disabled
+                className="col-span-3"
+                value={mutatedData?.freightHBLCollect?.portName}
+                placeholder="Name of Port"
+              />
+            </div>
+            <div className="grid grid-cols-4 gap-4 items-start">
+              <Label htmlFor="description" className="text-sm font-medium">
+                Description (Add Clause)
+              </Label>
+              <Textarea
+                id="description"
+                className="col-span-3 h-24"
+                value={mutatedData?.description}
+                onChange={(e) =>
+                  setMutatedData({
+                    ...mutatedData,
+                    description: e.target.value,
+                  })
+                }
+              />
+            </div>
+          </TitleContainer>
+
+          <TitleContainer title="Telex Release">
+            <div className="flex justify-between">
+              <div className="flex gap-x-4">
+                <TitleContainer title="Fullset" mandatory>
+                  <RadioGroup
+                    className="flex gap-x-4 gap-y-3 col-span-3"
+                    value={mutatedData?.fullset}
+                    onValueChange={(e) =>
+                      setMutatedData({
+                        ...mutatedData,
+                        fullset: e,
+                      })
+                    }
+                  >
+                    <div className="flex items-center space-x-0.5">
+                      <RadioGroupItem value="Original" id="original" />
+                      <Label htmlFor="original">Original</Label>
+                    </div>
+                    <div className="flex items-center space-x-0.5">
+                      <RadioGroupItem value="Copy" id="copy" />
+                      <Label htmlFor="copy">Copy</Label>
+                    </div>
+                  </RadioGroup>
+                </TitleContainer>
+                <TitleContainer title="Release Status">
+                  <RadioGroup
+                    disabled={mutatedData?.fullset === "Original"}
+                    className="flex gap-x-4 gap-y-3 col-span-3"
+                    value={mutatedData?.releaseStatus}
+                    onValueChange={(e) =>
+                      setMutatedData({
+                        ...mutatedData,
+                        releaseStatus: e,
+                      })
+                    }
+                  >
+                    <div className="flex items-center space-x-0.5">
+                      <RadioGroupItem
+                        value="Telex Release"
+                        id="originalReleaseStatus"
+                      />
+                      <Label htmlFor="originalReleaseStatus">
+                        Telex Release
+                      </Label>
+                    </div>
+                    <div className="flex items-center space-x-0.5">
+                      <RadioGroupItem
+                        value="Seawaybill"
+                        id="copyReleaseStatus"
+                      />
+                      <Label htmlFor="copyReleaseStatus">Seawaybill</Label>
+                    </div>
+                  </RadioGroup>
+                </TitleContainer>
+              </div>
+              <TitleContainer title="Print">
+                <div className="grid grid-cols-4 gap-x-2">
+                  <Label htmlFor="telexPrintCount">Print</Label>
+                  <Input
+                    id="telexPrintCount"
+                    className="col-span-3"
+                    value={mutatedData?.telexPrintCount}
+                    onChange={(e) =>
+                      setMutatedData({
+                        ...mutatedData,
+                        telexPrintCount: parseInt(e.target.value),
+                      })
+                    }
+                  />
+                </div>
+                <div className="grid grid-cols-4 gap-x-2">
+                  <Label htmlFor="telexPrintDate">Date</Label>
+                  <Popover>
+                    <PopoverTrigger asChild>
+                      <Button
+                        id="telexPrintDate"
+                        variant={"outline"}
+                        className={cn(
+                          "justify-start text-left font-normal col-span-3"
+                        )}
+                      >
+                        <CalendarIcon className="mr-2 h-4 w-4" />
+                        {mutatedData?.telexPrintDate ? (
+                          format(mutatedData?.telexPrintDate, "yyyy-MM-dd")
+                        ) : (
+                          <span>Pick a date</span>
+                        )}
+                      </Button>
+                    </PopoverTrigger>
+                    <PopoverContent className="w-auto p-0" align="start">
+                      <Calendar
+                        mode="single"
+                        selected={new Date(mutatedData?.telexPrintDate || "")}
+                        onSelect={(date: Date | undefined) => {
+                          if (date) {
+                            setMutatedData({
+                              ...mutatedData,
+                              telexPrintDate: format(date, "yyyy-MM-dd"),
+                            });
+                          }
+                        }}
+                        initialFocus
+                      />
+                    </PopoverContent>
+                  </Popover>
+                </div>
+              </TitleContainer>
+            </div>
+          </TitleContainer>
+
           <TitleContainer title="Shipment Advice">
             <div className="grid grid-cols-3 gap-4">
               <Label htmlFor="shipmentAdviceRef">Reference</Label>
@@ -3947,115 +4241,6 @@ export default function DetailShipmentOrder() {
                   });
                 }}
               />
-            </div>
-          </TitleContainer>
-
-          <TitleContainer title="Telex Release">
-            <div className="flex justify-between">
-              <div className="flex gap-x-4">
-                <TitleContainer title="Fullset">
-                  <RadioGroup
-                    className="flex gap-x-4 gap-y-3 col-span-3"
-                    value={mutatedData?.fullset}
-                    onValueChange={(e) =>
-                      setMutatedData({
-                        ...mutatedData,
-                        fullset: e,
-                      })
-                    }
-                  >
-                    <div className="flex items-center space-x-0.5">
-                      <RadioGroupItem value="Original" id="original" />
-                      <Label htmlFor="original">Original</Label>
-                    </div>
-                    <div className="flex items-center space-x-0.5">
-                      <RadioGroupItem value="Copy" id="copy" />
-                      <Label htmlFor="copy">Copy</Label>
-                    </div>
-                  </RadioGroup>
-                </TitleContainer>
-                <TitleContainer title="Release Status">
-                  <RadioGroup
-                    className="flex gap-x-4 gap-y-3 col-span-3"
-                    value={mutatedData?.releaseStatus}
-                    onValueChange={(e) =>
-                      setMutatedData({
-                        ...mutatedData,
-                        releaseStatus: e,
-                      })
-                    }
-                  >
-                    <div className="flex items-center space-x-0.5">
-                      <RadioGroupItem
-                        value="Telex Release"
-                        id="originalReleaseStatus"
-                      />
-                      <Label htmlFor="originalReleaseStatus">
-                        Telex Release
-                      </Label>
-                    </div>
-                    <div className="flex items-center space-x-0.5">
-                      <RadioGroupItem
-                        value="Seawaybill"
-                        id="copyReleaseStatus"
-                      />
-                      <Label htmlFor="copyReleaseStatus">Seawaybill</Label>
-                    </div>
-                  </RadioGroup>
-                </TitleContainer>
-              </div>
-              <TitleContainer title="Print">
-                <div className="grid grid-cols-4 gap-x-2">
-                  <Label htmlFor="telexPrintCount">Print</Label>
-                  <Input
-                    id="telexPrintCount"
-                    className="col-span-3"
-                    value={mutatedData?.telexPrintCount}
-                    onChange={(e) =>
-                      setMutatedData({
-                        ...mutatedData,
-                        telexPrintCount: parseInt(e.target.value),
-                      })
-                    }
-                  />
-                </div>
-                <div className="grid grid-cols-4 gap-x-2">
-                  <Label htmlFor="telexPrintDate">Date</Label>
-                  <Popover>
-                    <PopoverTrigger asChild>
-                      <Button
-                        id="telexPrintDate"
-                        variant={"outline"}
-                        className={cn(
-                          "justify-start text-left font-normal col-span-3"
-                        )}
-                      >
-                        <CalendarIcon className="mr-2 h-4 w-4" />
-                        {mutatedData?.telexPrintDate ? (
-                          format(mutatedData?.telexPrintDate, "yyyy-MM-dd")
-                        ) : (
-                          <span>Pick a date</span>
-                        )}
-                      </Button>
-                    </PopoverTrigger>
-                    <PopoverContent className="w-auto p-0" align="start">
-                      <Calendar
-                        mode="single"
-                        selected={new Date(mutatedData?.telexPrintDate || "")}
-                        onSelect={(date: Date | undefined) => {
-                          if (date) {
-                            setMutatedData({
-                              ...mutatedData,
-                              telexPrintDate: format(date, "yyyy-MM-dd"),
-                            });
-                          }
-                        }}
-                        initialFocus
-                      />
-                    </PopoverContent>
-                  </Popover>
-                </div>
-              </TitleContainer>
             </div>
           </TitleContainer>
 

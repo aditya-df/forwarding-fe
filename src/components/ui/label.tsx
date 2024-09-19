@@ -17,7 +17,7 @@ const labelVariants = cva(
   "text-sm font-medium leading-none peer-disabled:cursor-not-allowed peer-disabled:opacity-70"
 );
 
-interface LabelProps
+export interface LabelProps
   extends React.ComponentPropsWithoutRef<typeof LabelPrimitive.Root>,
     VariantProps<typeof labelVariants> {
   mandatory?: boolean;
@@ -39,7 +39,7 @@ const Label = React.forwardRef<
           <TooltipTrigger asChild>
             <InfoIcon className="w-4 h-4 ml-1 text-muted-foreground cursor-help inline-flex mr-1" />
           </TooltipTrigger>
-          <TooltipContent>{tooltip}</TooltipContent>
+          <TooltipContent side="right">{tooltip}</TooltipContent>
         </Tooltip>
       </TooltipProvider>
     )}

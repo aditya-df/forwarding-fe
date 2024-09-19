@@ -48,6 +48,7 @@ import { toast } from "@/components/ui/use-toast";
 import { useParams, useRouter } from "next/navigation";
 import { generateUUID } from "@/lib/utils";
 import ModalConfirmation from "@/components/widget/modal/modalConfirmation";
+import { Check, Folder, Undo } from "lucide-react";
 
 export default function DetailShipmentOrder() {
   const params = useParams();
@@ -412,6 +413,15 @@ export default function DetailShipmentOrder() {
       closeModal();
     }
   };
+  const isCreatedAtDifferentMonth = () => {
+    const createdAt = new Date(mutatedData.shipmentOrder?.createdAt || "");
+    const today = new Date();
+
+    return (
+      createdAt.getMonth() !== today.getMonth() ||
+      createdAt.getFullYear() !== today.getFullYear()
+    );
+  };
 
   return (
     <div className="p-4">
@@ -425,10 +435,36 @@ export default function DetailShipmentOrder() {
             <ModalSubHeader
               save={handleSaveModal}
               close={close}
-              approvalByAccMgr={find}
-              openApprovalByAccMgr={find}
-              approvalGeneralPR={find}
-              approvalMKT={find}
+              buttons={[
+                {
+                  key: "approveOpMgr",
+                  icon: Check,
+                  label: "Approve Op Mgr",
+                  action: find,
+                  position: 6,
+                },
+                {
+                  key: "unapprovalByOpMgr",
+                  icon: Undo,
+                  label: "Un-Approval Op Mgr",
+                  action: find,
+                  position: 7,
+                },
+                {
+                  key: "approveGeneralMgr",
+                  icon: Check,
+                  label: "Approve General Mgr",
+                  action: find,
+                  position: 8,
+                },
+                {
+                  key: "unapprovalByGeneralMgr",
+                  icon: Undo,
+                  label: "Un-Approval General Mgr",
+                  action: find,
+                  position: 9,
+                },
+              ]}
             />
           </div>
 
@@ -477,7 +513,9 @@ export default function DetailShipmentOrder() {
           <div className="grid grid-cols-2 gap-x-4">
             <div className="grid row-span-3">
               <div className="grid grid-cols-4 gap-x-2 items-center">
-                <Label className="text-rose-600">Payment Form</Label>
+                <Label className="text-rose-600" mandatory>
+                  Payment Form
+                </Label>
                 <RadioGroup
                   className="col-span-3 flex justify-between"
                   value={mutatedData.paymentRequestType}
@@ -490,14 +528,31 @@ export default function DetailShipmentOrder() {
                 >
                   {Object.entries(PaymentRequestType).map(([key, label]) => (
                     <div key={key} className="flex items-center space-x-0.5">
-                      <RadioGroupItem value={label} id={key} />
-                      <Label htmlFor={key}>{label}</Label>
+                      <RadioGroupItem
+                        value={label}
+                        id={key}
+                        disabled={
+                          key === "PAYMENTREQUEST" &&
+                          isCreatedAtDifferentMonth()
+                        }
+                      />
+                      <Label
+                        htmlFor={key}
+                        className={
+                          key === "PAYMENTREQUEST" &&
+                          isCreatedAtDifferentMonth()
+                            ? "text-gray-400"
+                            : ""
+                        }
+                      >
+                        {label}
+                      </Label>
                     </div>
                   ))}
                 </RadioGroup>
               </div>
               <div className="grid grid-cols-4 gap-x-2 items-center">
-                <Label>Type</Label>
+                <Label mandatory>Type</Label>
                 <RadioGroup
                   className="col-span-3 flex justify-between"
                   value={mutatedData.costToCost?.toString()}
@@ -536,10 +591,6 @@ export default function DetailShipmentOrder() {
                   <Input />
                   <Input />
                 </div>
-              </div>
-              <div className="grid grid-cols-4 gap-x-2 items-center">
-                <Label>DN Vendor</Label>
-                <Input className="col-span-3" />
               </div>
             </div>
 
@@ -593,13 +644,41 @@ export default function DetailShipmentOrder() {
                     </div>
                   </div>
                   <div className="grid grid-cols-4 gap-2">
-                    <Label htmlFor="booking-confirmation-no">ETD / ETA</Label>
+                    <Label htmlFor="booking-confirmation-no">ETD</Label>
                     <div className="flex items-center space-x-2 col-span-3">
                       <Input
                         disabled
                         value={
                           mutatedData.shipmentOrder?.bookingConfirmation
-                            ?.bookingConfirmationDetail?.estimateTimeDelivery ||
+                            ?.bookingConfirmationDetail?.estimateTimeDelivery
+                        }
+                      />
+                    </div>
+                  </div>
+                </div>
+
+                <div className="grid gap-y-2 row-span-2">
+                  <div className="grid grid-cols-4 gap-2">
+                    <Label htmlFor="booking-confirmation-no">
+                      Principle By
+                    </Label>
+                    <div className="flex items-center space-x-2 col-span-3">
+                      <Input
+                        disabled
+                        value={
+                          mutatedData.shipmentOrder?.bookingConfirmation
+                            ?.principle?.name
+                        }
+                      />
+                    </div>
+                  </div>
+
+                  <div className="grid grid-cols-4 gap-2">
+                    <Label htmlFor="booking-confirmation-no">ETA</Label>
+                    <div className="flex items-center space-x-2 col-span-3">
+                      <Input
+                        disabled
+                        value={
                           mutatedData.shipmentOrder?.bookingConfirmation
                             ?.bookingConfirmationDetail?.estimateTimeArrival
                         }
@@ -607,24 +686,15 @@ export default function DetailShipmentOrder() {
                     </div>
                   </div>
                 </div>
-
-                <div className="grid grid-cols-4 gap-2">
-                  <Label htmlFor="booking-confirmation-no">Principle By</Label>
-                  <div className="flex items-center space-x-2 col-span-3">
-                    <Input
-                      disabled
-                      value={
-                        mutatedData.shipmentOrder?.bookingConfirmation
-                          ?.principle?.name
-                      }
-                    />
-                  </div>
-                </div>
               </section>
 
               <div className="grid grid-cols-3 gap-x-4">
                 <div className="col-span-2">
-                  <TitleContainer title="Payment To" className="h-full">
+                  <TitleContainer
+                    title="Payment To"
+                    className="h-full"
+                    mandatory
+                  >
                     <RadioGroup
                       className="flex justify-between"
                       value={mutatedData.paymentTo}
@@ -715,9 +785,13 @@ export default function DetailShipmentOrder() {
 
               <div className="grid gap-y-2">
                 <div className="grid grid-cols-4 gap-4 items-center">
-                  <label htmlFor="name" className="text-sm font-medium">
-                    Customer
-                  </label>
+                  <Label
+                    mandatory
+                    htmlFor="name"
+                    className="text-sm font-medium"
+                  >
+                    Vendor
+                  </Label>
                   <div className="flex col-span-3 items-center gap-x-2">
                     <Input
                       disabled
@@ -765,9 +839,13 @@ export default function DetailShipmentOrder() {
                   </div>
                 </div>
                 <div className="grid grid-cols-4 gap-4 items-center">
-                  <label htmlFor="name" className="text-sm font-medium">
-                    Personal
-                  </label>
+                  <Label
+                    mandatory
+                    htmlFor="name"
+                    className="text-sm font-medium"
+                  >
+                    Marketing
+                  </Label>
                   <div className="flex col-span-3 items-center gap-x-2">
                     <Input
                       disabled
@@ -940,7 +1018,9 @@ export default function DetailShipmentOrder() {
         >
           <table>
             <tr>
-              <td className="border p-2">Account</td>
+              <td className="border p-2">
+                <Label mandatory>Account</Label>
+              </td>
               <td colSpan={3} className="border p-2">
                 <div className="flex gap-x-8">
                   <div className="flex items-center space-x-2 col-span-3">
@@ -993,7 +1073,9 @@ export default function DetailShipmentOrder() {
               </td>
             </tr>
             <tr>
-              <td className="border p-2">Account Name</td>
+              <td className="border p-2">
+                <Label mandatory>Account Name</Label>
+              </td>
               <td colSpan={3} className="border p-2">
                 <Input
                   disabled
@@ -1002,7 +1084,9 @@ export default function DetailShipmentOrder() {
               </td>
             </tr>
             <tr>
-              <td className="border p-2">Description</td>
+              <td className="border p-2">
+                <Label mandatory>Description</Label>
+              </td>
               <td colSpan={3} className="border p-2">
                 <Textarea
                   value={selectedIncomeCost?.description}
@@ -1080,7 +1164,9 @@ export default function DetailShipmentOrder() {
               </td>
             </tr>
             <tr>
-              <td className="border p-2">Quantity Unit</td>
+              <td className="border p-2">
+                <Label mandatory>Quantity Unit</Label>
+              </td>
               <td className="border p-2">
                 <NumericFormat
                   value={selectedIncomeCost?.quantity}
@@ -1113,7 +1199,9 @@ export default function DetailShipmentOrder() {
               </td>
             </tr>
             <tr>
-              <td className="border p-2">Per Unit Cost</td>
+              <td className="border p-2">
+                <Label mandatory>Per Unit Cost</Label>
+              </td>
               <td className="border p-2">
                 <NumericFormat
                   value={selectedIncomeCost?.perUnitCost}

@@ -9,6 +9,7 @@ import { Data as DataPort } from "../../master/ports/model";
 import { Data as DataAirport } from "../../master/airports/model";
 import { Data as DataAirline } from "../../master/airlines/model";
 import { Data as DataVessel } from "../../master/vessels/model";
+import { Data as DataShipmentOrder } from "../shipment-order/model";
 
 export enum TransactionType {
   COST = "COST",
@@ -79,6 +80,7 @@ export class EstimatedProfitLossItem {
 }
 
 export class Data extends BaseData {
+  approvalStatus!: string;
   bookingDate!: string;
   job!: DataJob | undefined;
   customer!: DataContact;
@@ -162,4 +164,6 @@ export class Data extends BaseData {
   reference?: string;
   refShipper?: string;
   bookingNumber?: string;
+
+  shipmentOrder?: DataShipmentOrder;
 }
