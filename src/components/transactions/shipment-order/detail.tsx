@@ -389,6 +389,47 @@ export default function DetailShipmentOrder() {
     customPagination: contactsCustomPagination,
     setCustomPagination: contactsSetCustomPagination,
   } = useStoreData(useStoreContact());
+
+  const [agentModal, setagentModal] = useState(false);
+  const setAgentBL = (agent: DataContact) => {
+    if (agent && agent.id !== undefined) {
+      setMutatedData({
+        ...mutatedData,
+        shipmentInstructionDetail: {
+          ...mutatedData.shipmentInstructionDetail,
+          agent,
+          agentId: parseInt(agent.id),
+          agentAddress: agent?.contactAddress?.[0].address || "",
+        },
+      });
+      setagentModal(false);
+    }
+  };
+
+  const [shipperModal, setshipperModal] = useState(false);
+  const setShipperBL = (shipper: DataContact) => {
+    if (shipper && shipper.id !== undefined) {
+      setMutatedData({
+        ...mutatedData,
+        blShipper: shipper,
+        blShipperId: parseInt(shipper.id),
+        blShipperAddress: shipper?.contactAddress?.[0].address || "",
+      });
+      setshipperModal(false);
+    }
+  };
+  const [consigneeModal, setconsigneeModal] = useState(false);
+  const setConsigneeBL = (consignee: DataContact) => {
+    if (consignee && consignee.id !== undefined) {
+      setMutatedData({
+        ...mutatedData,
+        blConsignee: consignee,
+        blConsigneeId: parseInt(consignee.id),
+        blConsigneeAddress: consignee?.contactAddress?.[0].address || "",
+      });
+      setconsigneeModal(false);
+    }
+  };
   const setShipperInstruction = (shipper: DataContact) => {
     if (shipper && shipper.id !== undefined) {
       setMutatedData({
@@ -713,7 +754,6 @@ export default function DetailShipmentOrder() {
     },
   ]);
 
-  const [agentModal, setagentModal] = useState(false);
   const [containerInfoModal, setcontainerInfoModal] = useState(false);
   const [invalidBLModal, setinvalidBLModal] = useState(false);
   const [isLoading, setIsLoading] = useState<boolean>(false);
@@ -757,9 +797,20 @@ export default function DetailShipmentOrder() {
   }, [mutatedData]);
 
   const handleSaveModal = async () => {
-    console.log(selectedShipmentOrder);
+    if (
+      !mutatedData.shipmentVesselDetail?.some(
+        (vessel) => vessel.vesselType === VesselType.FEEDER
+      )
+    ) {
+      toast({
+        variant: "destructive",
+        title: "Uh oh! Something went wrong.",
+        duration: 30000,
+        description: "Please fill in the feeder vessel.",
+      });
+      return;
+    }
     await shipmentOrderStore.update(mutatedData);
-    console.log(errorData);
 
     if (!error) {
       toast({
@@ -1906,12 +1957,17 @@ export default function DetailShipmentOrder() {
                   </div>
 
                   <div>
-                    <Button
-                      variant={"link"}
-                      className="text-xs"
-                      onClick={addVessel}
-                    >
-                      Add New Vessel
+                    <Button variant={"link"} onClick={addVessel}>
+                      <Label
+                        mandatory={
+                          !mutatedData.shipmentVesselDetail?.some(
+                            (vessel) => vessel.vesselType === VesselType.FEEDER
+                          )
+                        }
+                        className="text-xs cursor-pointer"
+                      >
+                        Add New Vessel
+                      </Label>
                     </Button>
                     <table className="w-full">
                       <thead>
@@ -3625,6 +3681,7 @@ export default function DetailShipmentOrder() {
                         disabled
                         className="w-20"
                         value={
+                          mutatedData?.shipmentInstructionDetail?.agentId ||
                           mutatedData?.bookingConfirmation
                             ?.bookingConfirmationDetail?.agent?.id
                         }
@@ -3646,7 +3703,7 @@ export default function DetailShipmentOrder() {
                           setagentModal(open);
                         }}
                         rowData={contactsData}
-                        setRowSelection={setShipperInstruction}
+                        setRowSelection={setAgentBL}
                         limit={contactsPagination.limit}
                         setLimit={contactsPagination.setLimit}
                         currentPage={contactsPagination.currentPage}
@@ -3664,8 +3721,10 @@ export default function DetailShipmentOrder() {
                         disabled
                         className="flex-1"
                         value={
+                          mutatedData?.shipmentInstructionDetail?.agent?.name ||
                           mutatedData?.bookingConfirmation
-                            ?.bookingConfirmationDetail?.agent?.name || ""
+                            ?.bookingConfirmationDetail?.agent?.name ||
+                          ""
                         }
                       />
                     </div>
@@ -3676,6 +3735,7 @@ export default function DetailShipmentOrder() {
                       disabled
                       className="col-span-3 h-24"
                       value={
+                        mutatedData?.shipmentInstructionDetail?.agentAddress ||
                         mutatedData?.bookingConfirmation
                           ?.bookingConfirmationDetail?.agent
                           ?.contactAddress?.[0].address
@@ -3692,26 +3752,47 @@ export default function DetailShipmentOrder() {
                       <Input
                         disabled
                         className="w-20"
-                        value={mutatedData?.bookingConfirmation?.shipper?.id}
+                        value={
+                          mutatedData?.blShipperId ||
+                          mutatedData?.bookingConfirmation?.shipper?.id
+                        }
                       />
                       <ModalTable
                         title="List Shipper"
                         trigger={":"}
-                        open={openAgentModal}
-                        columnDefs={shipperColumn}
+                        open={shipperModal}
+                        columnDefs={contactColumn}
                         loading={false}
                         dataOnly
-                        onOpenChange={setOpenAgentModal}
-                        close={close}
-                        disabled
+                        onOpenChange={(open) => {
+                          contactsPagination.getList({
+                            limit: contactsPagination.limit,
+                            page: contactsPagination.page,
+                            searchByContactType: "shipper",
+                          });
+                          setshipperModal(open);
+                        }}
+                        rowData={contactsData}
+                        setRowSelection={setShipperBL}
+                        limit={contactsPagination.limit}
+                        setLimit={contactsPagination.setLimit}
+                        currentPage={contactsPagination.currentPage}
+                        totalData={contactsPagination.totalData}
+                        totalPages={contactsPagination.totalPages}
+                        setPage={contactsPagination.setPage}
+                        addCustomPagination={(data) => {
+                          contactsSetCustomPagination({
+                            ...contactsCustomPagination,
+                            ...data,
+                          });
+                        }}
                       />
                       <Input
                         disabled
                         className="flex-1"
                         value={
-                          mutatedData?.bookingConfirmation?.shipper
-                            ? mutatedData?.bookingConfirmation?.shipper?.name
-                            : ""
+                          mutatedData?.blShipper?.name ||
+                          mutatedData?.bookingConfirmation?.shipper?.name
                         }
                       />
                     </div>
@@ -3722,6 +3803,7 @@ export default function DetailShipmentOrder() {
                       disabled
                       className="col-span-3 h-24"
                       value={
+                        mutatedData?.blShipperAddress ||
                         mutatedData?.bookingConfirmation?.shipper
                           ?.contactAddress?.[0].address
                       }
@@ -3737,26 +3819,48 @@ export default function DetailShipmentOrder() {
                       <Input
                         disabled
                         className="w-20"
-                        value={mutatedData?.bookingConfirmation?.consignee?.id}
+                        value={
+                          mutatedData?.blConsigneeId ||
+                          mutatedData?.bookingConfirmation?.consignee?.id
+                        }
                       />
+
                       <ModalTable
                         title="List Consignee"
                         trigger={":"}
-                        open={openAgentModal}
-                        columnDefs={shipperColumn}
+                        open={consigneeModal}
+                        columnDefs={contactColumn}
                         loading={false}
                         dataOnly
-                        onOpenChange={setOpenAgentModal}
-                        close={close}
-                        disabled
+                        onOpenChange={(open) => {
+                          contactsPagination.getList({
+                            limit: contactsPagination.limit,
+                            page: contactsPagination.page,
+                            searchByContactType: "consignee",
+                          });
+                          setconsigneeModal(open);
+                        }}
+                        rowData={contactsData}
+                        setRowSelection={setConsigneeBL}
+                        limit={contactsPagination.limit}
+                        setLimit={contactsPagination.setLimit}
+                        currentPage={contactsPagination.currentPage}
+                        totalData={contactsPagination.totalData}
+                        totalPages={contactsPagination.totalPages}
+                        setPage={contactsPagination.setPage}
+                        addCustomPagination={(data) => {
+                          contactsSetCustomPagination({
+                            ...contactsCustomPagination,
+                            ...data,
+                          });
+                        }}
                       />
                       <Input
                         disabled
                         className="flex-1"
                         value={
-                          mutatedData?.bookingConfirmation?.consignee
-                            ? mutatedData?.bookingConfirmation?.consignee?.name
-                            : ""
+                          mutatedData?.blConsignee?.name ||
+                          mutatedData?.bookingConfirmation?.consignee?.name
                         }
                       />
                     </div>
@@ -3767,6 +3871,7 @@ export default function DetailShipmentOrder() {
                       disabled
                       className="col-span-3 h-24"
                       value={
+                        mutatedData?.blConsigneeAddress ||
                         mutatedData?.bookingConfirmation?.consignee
                           ?.contactAddress?.[0].address
                       }
@@ -3785,13 +3890,14 @@ export default function DetailShipmentOrder() {
                         disabled
                         className="w-20"
                         value={
+                          mutatedData?.shipmentInstructionDetail?.partyId ||
                           mutatedData?.bookingConfirmation?.bookingParty?.id
                         }
                       />
                       <ModalTable
                         title="List N'Party"
                         trigger={":"}
-                        open={openAgentModal}
+                        open={partyInstructionModal}
                         columnDefs={contactColumn}
                         loading={false}
                         dataOnly
@@ -3799,12 +3905,12 @@ export default function DetailShipmentOrder() {
                           contactsPagination.getList({
                             limit: contactsPagination.limit,
                             page: contactsPagination.page,
+                            searchByContactType: "party",
                           });
-                          setOpenAgentModal(open);
+                          setPartyInstructionModal(open);
                         }}
                         rowData={contactsData}
                         setRowSelection={setPartyInstruction}
-                        disabled
                         limit={contactsPagination.limit}
                         setLimit={contactsPagination.setLimit}
                         currentPage={contactsPagination.currentPage}
@@ -3822,10 +3928,8 @@ export default function DetailShipmentOrder() {
                         disabled
                         className="flex-1"
                         value={
-                          mutatedData?.bookingConfirmation?.bookingParty
-                            ? mutatedData?.bookingConfirmation?.bookingParty
-                                ?.name
-                            : ""
+                          mutatedData?.shipmentInstructionDetail?.party?.name ||
+                          mutatedData?.bookingConfirmation?.bookingParty?.name
                         }
                       />
                     </div>
@@ -3838,6 +3942,7 @@ export default function DetailShipmentOrder() {
                       disabled
                       className="col-span-3 h-24"
                       value={
+                        mutatedData?.shipmentInstructionDetail?.partyAddress ||
                         mutatedData?.bookingConfirmation?.bookingParty
                           ?.contactAddress?.[0].address
                       }

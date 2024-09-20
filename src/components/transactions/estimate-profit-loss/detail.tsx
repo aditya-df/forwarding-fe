@@ -1073,12 +1073,6 @@ export default function DetailShipmentOrder() {
                     >
                       Delete
                     </Button>
-                    <Button
-                      size={"sm"}
-                      className="bg-amber-300 hover:bg-amber-400 text-rose-600"
-                    >
-                      Ignore
-                    </Button>
                   </div>
                 </div>
               </div>
@@ -1121,12 +1115,6 @@ export default function DetailShipmentOrder() {
                       onClick={() => setModalType("delete")}
                     >
                       Delete
-                    </Button>
-                    <Button
-                      size={"sm"}
-                      className="bg-amber-300 hover:bg-amber-400 text-rose-600"
-                    >
-                      Ignore
                     </Button>
                   </div>
                 </div>
@@ -1171,12 +1159,6 @@ export default function DetailShipmentOrder() {
                     >
                       Delete
                     </Button>
-                    <Button
-                      size={"sm"}
-                      className="bg-amber-300 hover:bg-amber-400 text-rose-600"
-                    >
-                      Ignore
-                    </Button>
                   </div>
                 </div>
               </div>
@@ -1219,12 +1201,6 @@ export default function DetailShipmentOrder() {
                       onClick={() => setModalType("delete")}
                     >
                       Delete
-                    </Button>
-                    <Button
-                      size={"sm"}
-                      className="bg-amber-300 hover:bg-amber-400 text-rose-600"
-                    >
-                      Ignore
                     </Button>
                   </div>
                 </div>
@@ -1269,12 +1245,6 @@ export default function DetailShipmentOrder() {
                     >
                       Delete
                     </Button>
-                    <Button
-                      size={"sm"}
-                      className="bg-amber-300 hover:bg-amber-400 text-rose-600"
-                    >
-                      Ignore
-                    </Button>
                   </div>
                 </div>
               </div>
@@ -1317,12 +1287,6 @@ export default function DetailShipmentOrder() {
                       onClick={() => setModalType("delete")}
                     >
                       Delete
-                    </Button>
-                    <Button
-                      size={"sm"}
-                      className="bg-amber-300 hover:bg-amber-400 text-rose-600"
-                    >
-                      Ignore
                     </Button>
                   </div>
                 </div>

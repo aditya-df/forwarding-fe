@@ -608,8 +608,7 @@ function ModalCreate({ open, save, close, data }: modal) {
     ) {
       return mutatedData.bookingConfirmationProfitloss?.incomeCost?.reduce(
         (prev: number, curr: EstimatedProfitLossItem) => {
-          return curr.transactionType === TransactionType.INCOME &&
-            !curr.costToCost
+          return curr.transactionType === TransactionType.INCOME
             ? prev + (curr.convertedIDR > 0 ? curr.convertedIDR : 0)
             : prev;
         },
@@ -626,8 +625,7 @@ function ModalCreate({ open, save, close, data }: modal) {
     ) {
       return mutatedData.bookingConfirmationProfitloss?.incomeCost?.reduce(
         (prev: number, curr: EstimatedProfitLossItem) => {
-          return curr.transactionType === TransactionType.INCOME &&
-            !curr.costToCost
+          return curr.transactionType === TransactionType.INCOME
             ? prev + (curr.convertedUSD > 0 ? curr.convertedUSD : 0)
             : prev;
         },
@@ -642,7 +640,11 @@ function ModalCreate({ open, save, close, data }: modal) {
       marginIDR / mutatedData.bookingConfirmationProfitloss?.kursRate +
       marginUSD
     );
-  }, [marginIDR, marginUSD]);
+  }, [
+    marginIDR,
+    marginUSD,
+    mutatedData.bookingConfirmationProfitloss?.kursRate,
+  ]);
 
   const costIDR = useMemo(() => {
     if (
@@ -651,8 +653,7 @@ function ModalCreate({ open, save, close, data }: modal) {
     ) {
       return mutatedData.bookingConfirmationProfitloss?.incomeCost?.reduce(
         (prev: number, curr: EstimatedProfitLossItem) => {
-          return curr.transactionType === TransactionType.COST &&
-            !curr.costToCost
+          return curr.transactionType === TransactionType.COST
             ? prev + (curr.convertedIDR > 0 ? curr.convertedIDR : 0)
             : prev;
         },
@@ -668,8 +669,7 @@ function ModalCreate({ open, save, close, data }: modal) {
     ) {
       return mutatedData.bookingConfirmationProfitloss?.incomeCost?.reduce(
         (prev: number, curr: EstimatedProfitLossItem) => {
-          return curr.transactionType === TransactionType.COST &&
-            !curr.costToCost
+          return curr.transactionType === TransactionType.COST
             ? prev + (curr.convertedUSD > 0 ? curr.convertedUSD : 0)
             : prev;
         },
@@ -682,7 +682,7 @@ function ModalCreate({ open, save, close, data }: modal) {
     return (
       costIDR / mutatedData.bookingConfirmationProfitloss?.kursRate + costUSD
     );
-  }, [costIDR, costUSD]);
+  }, [costIDR, costUSD, mutatedData.bookingConfirmationProfitloss?.kursRate]);
 
   const profitIDR = useMemo(() => {
     return marginIDR - costIDR;
@@ -770,8 +770,7 @@ function ModalCreate({ open, save, close, data }: modal) {
         totalIncomeIDR:
           mutatedData.bookingConfirmationProfitloss?.incomeCost?.reduce(
             (prev: number, curr: EstimatedProfitLossItem) => {
-              return curr.transactionType === TransactionType.INCOME &&
-                !curr.costToCost
+              return curr.transactionType === TransactionType.INCOME
                 ? prev + (curr.convertedIDR || 0)
                 : prev;
             },
@@ -781,8 +780,7 @@ function ModalCreate({ open, save, close, data }: modal) {
         totalCostIDR:
           mutatedData.bookingConfirmationProfitloss?.incomeCost?.reduce(
             (prev: number, curr: EstimatedProfitLossItem) => {
-              return curr.transactionType === TransactionType.COST &&
-                !curr.costToCost
+              return curr.transactionType === TransactionType.COST
                 ? prev + (curr.convertedIDR || 0)
                 : prev;
             },
@@ -792,8 +790,7 @@ function ModalCreate({ open, save, close, data }: modal) {
         totalIncomeUSD:
           mutatedData.bookingConfirmationProfitloss?.incomeCost?.reduce(
             (prev: number, curr: EstimatedProfitLossItem) => {
-              return curr.transactionType === TransactionType.INCOME &&
-                !curr.costToCost
+              return curr.transactionType === TransactionType.INCOME
                 ? prev + (curr.convertedUSD || 0)
                 : prev;
             },
@@ -803,8 +800,7 @@ function ModalCreate({ open, save, close, data }: modal) {
         totalCostUSD:
           mutatedData.bookingConfirmationProfitloss?.incomeCost?.reduce(
             (prev: number, curr: EstimatedProfitLossItem) => {
-              return curr.transactionType === TransactionType.COST &&
-                !curr.costToCost
+              return curr.transactionType === TransactionType.COST
                 ? prev + (curr.convertedUSD || 0)
                 : prev;
             },
@@ -814,8 +810,7 @@ function ModalCreate({ open, save, close, data }: modal) {
         totalIDR:
           mutatedData.bookingConfirmationProfitloss?.incomeCost?.reduce(
             (prev: number, curr: EstimatedProfitLossItem) => {
-              return curr.transactionType === TransactionType.INCOME &&
-                !curr.costToCost
+              return curr.transactionType === TransactionType.INCOME
                 ? prev + (curr.convertedIDR || 0)
                 : prev;
             },
@@ -824,8 +819,7 @@ function ModalCreate({ open, save, close, data }: modal) {
           0 -
             mutatedData.bookingConfirmationProfitloss?.incomeCost?.reduce(
               (prev: number, curr: EstimatedProfitLossItem) => {
-                return curr.transactionType === TransactionType.COST &&
-                  !curr.costToCost
+                return curr.transactionType === TransactionType.COST
                   ? prev + (curr.convertedIDR || 0)
                   : prev;
               },
@@ -835,8 +829,7 @@ function ModalCreate({ open, save, close, data }: modal) {
         totalUSD:
           mutatedData.bookingConfirmationProfitloss?.incomeCost?.reduce(
             (prev: number, curr: EstimatedProfitLossItem) => {
-              return curr.transactionType === TransactionType.INCOME &&
-                !curr.costToCost
+              return curr.transactionType === TransactionType.INCOME
                 ? prev + (curr.convertedUSD || 0)
                 : prev;
             },
@@ -845,8 +838,7 @@ function ModalCreate({ open, save, close, data }: modal) {
           0 -
             mutatedData.bookingConfirmationProfitloss?.incomeCost?.reduce(
               (prev: number, curr: EstimatedProfitLossItem) => {
-                return curr.transactionType === TransactionType.COST &&
-                  !curr.costToCost
+                return curr.transactionType === TransactionType.COST
                   ? prev + (curr.convertedUSD || 0)
                   : prev;
               },
@@ -3536,8 +3528,7 @@ function ModalCreate({ open, save, close, data }: modal) {
                                     mutatedData.bookingConfirmationProfitloss?.incomeCost?.reduce(
                                       (prev, curr) =>
                                         curr.transactionType ==
-                                          TransactionType.INCOME &&
-                                        !curr.costToCost
+                                        TransactionType.INCOME
                                           ? prev + curr.convertedUSD
                                           : prev,
                                       0
@@ -3566,8 +3557,7 @@ function ModalCreate({ open, save, close, data }: modal) {
                                     mutatedData.bookingConfirmationProfitloss?.incomeCost.reduce(
                                       (prev, curr) =>
                                         curr.transactionType ==
-                                          TransactionType.INCOME &&
-                                        !curr.costToCost
+                                        TransactionType.INCOME
                                           ? prev + curr.convertedIDR
                                           : prev,
                                       0
@@ -3647,8 +3637,7 @@ function ModalCreate({ open, save, close, data }: modal) {
                                     mutatedData.bookingConfirmationProfitloss?.incomeCost.reduce(
                                       (prev, curr) =>
                                         curr.transactionType ==
-                                          TransactionType.COST &&
-                                        !curr.costToCost
+                                        TransactionType.COST
                                           ? prev + curr.convertedUSD
                                           : prev,
                                       0
@@ -3677,8 +3666,7 @@ function ModalCreate({ open, save, close, data }: modal) {
                                     mutatedData.bookingConfirmationProfitloss?.incomeCost.reduce(
                                       (prev, curr) =>
                                         curr.transactionType ==
-                                          TransactionType.COST &&
-                                        !curr.costToCost
+                                        TransactionType.COST
                                           ? prev + curr.convertedIDR
                                           : prev,
                                       0
@@ -3750,15 +3738,27 @@ export default function BookingConfirmationPage() {
       headerName: "Entry Date",
       valueFormatter: (p) => dateFormat(p.value),
     },
-    { field: "createdBy", headerName: "Created By", valueFormatter: (p) => p.value?.name },
+    {
+      field: "createdBy",
+      headerName: "Created By",
+      valueFormatter: (p) => p.value?.name,
+    },
     { field: "airlineName", headerName: "Shipment No" },
     {
       field: "updatedAt",
       headerName: "Modified Date",
       valueFormatter: (p) => dateFormat(p.value),
     },
-    { field: "updatedBy", headerName: "Modified By" },
-    { field: "approvedBy", headerName: "Approved By" },
+    {
+      field: "updatedBy",
+      headerName: "Modified By",
+      valueFormatter: (p) => p.value?.name,
+    },
+    {
+      field: "approvedBy",
+      headerName: "Approved By",
+      valueFormatter: (p) => p.value?.name,
+    },
     { field: "refShipper", headerName: "Ref SI Shipper" },
     { field: "approvalCredit", headerName: "Approval Credit" },
   ]);
@@ -3933,7 +3933,7 @@ export default function BookingConfirmationPage() {
                   </div>
                   <div className="grid grid-cols-4 gap-4 items-center">
                     <Label htmlFor="code" className="text-right">
-                      Aproval Remark
+                      Unaproval Remark
                     </Label>
                     <Input
                       id="code"

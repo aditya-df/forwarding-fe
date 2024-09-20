@@ -348,6 +348,16 @@ export class Data extends BaseData {
   deliveryId?: string;
   estimateProfitloss?: DataEPL;
 
+  blShipper?: DataContact | undefined;
+  blShipperId?: number;
+  blShipperAddress?: string;
+  blConsignee?: DataContact | undefined;
+  blConsigneeId?: number;
+  blConsigneeAddress?: string;
+  blNotifyParty?: DataContact | undefined;
+  blNotifyPartyId?: number;
+  blNotifyPartyAddress?: string;
+
   shipmentInstructionDetail!: {
     shippingInstructionRef: string;
     attention: string;
@@ -358,6 +368,9 @@ export class Data extends BaseData {
     printSISetting: PrintSetting;
     specialInstructionSI: string;
     freightOBLSI: string;
+    agent: DataContact | undefined;
+    agentId: number;
+    agentAddress: string;
     shipper: DataContact | undefined;
     shipperId: number;
     shipperAddress: string;
