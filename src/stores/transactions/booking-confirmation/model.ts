@@ -166,4 +166,19 @@ export class Data extends BaseData {
   bookingNumber?: string;
 
   shipmentOrder?: DataShipmentOrder;
+
+  approvalList?: [
+    {
+      id: number;
+      approvalDate: Date;
+      approvalStatus: string;
+      approvalRemark: string;
+      positionTitle: string;
+      approvedBy: {
+        id: number;
+        code: string;
+        name: string;
+      };
+    }
+  ];
 }

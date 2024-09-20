@@ -2,7 +2,7 @@
 
 import { useEffect, useMemo, useState } from "react";
 import { ColDef } from "ag-grid-community";
-import { format } from "date-fns";
+import { format, set } from "date-fns";
 import { NumericFormat } from "react-number-format";
 
 import { useStore } from "@/stores/transactions/booking-confirmation/useStore";
@@ -758,12 +758,21 @@ function ModalCreate({ open, save, close, data }: modal) {
         incomeCost: mutatedData.bookingConfirmationProfitloss?.incomeCost
           ? mutatedData.bookingConfirmationProfitloss.incomeCost.map(
               (incomeCost) => {
-                const { account, customer, id, ...data } = incomeCost;
-                return {
-                  ...data,
-                  accountId: account?.id,
-                  customerId: customer?.id,
-                };
+                if (typeof incomeCost.id === "string") {
+                  const { account, customer, id, ...data } = incomeCost;
+                  return {
+                    ...data,
+                    accountId: account?.id,
+                    customerId: customer?.id,
+                  };
+                } else {
+                  const { account, customer, ...data } = incomeCost;
+                  return {
+                    ...data,
+                    accountId: account?.id,
+                    customerId: customer?.id,
+                  };
+                }
               }
             )
           : [],
@@ -3757,7 +3766,10 @@ export default function BookingConfirmationPage() {
     {
       field: "approvedBy",
       headerName: "Approved By",
-      valueFormatter: (p) => p.value?.name,
+      valueGetter: (p) =>
+        p.data.approvalList.length > 0
+          ? p.data.approvalList[0].approvedBy.name
+          : "",
     },
     { field: "refShipper", headerName: "Ref SI Shipper" },
     { field: "approvalCredit", headerName: "Approval Credit" },
@@ -3797,6 +3809,7 @@ export default function BookingConfirmationPage() {
   };
   useEffect(() => {
     if (pagination.error) {
+      console.log(pagination.errorData);
       const errorMessage = pagination.errorData.result.map((error: any) => {
         return error.messages.map((message: string) => {
           return message;
@@ -3831,19 +3844,49 @@ export default function BookingConfirmationPage() {
   const [unapproveModal, setUnapproveModal] = useState(false);
   const [PostponedModal, setPostponedModal] = useState(false);
   const [remark, setRemark] = useState("");
+  const [isError, setIsError] = useState(false);
+  const [errorMessage, setErrorMessage] = useState("");
+
+  useEffect(() => {
+    if (isError) {
+      toast({
+        variant: "destructive",
+        title: "Uh oh! Something went wrong.",
+        description: errorMessage,
+      });
+    }
+  }, [isError]);
+
   const aproveBookingConfirmation = async (approvalStatus: string) => {
     const payload = {
       approvalStatus,
       approvalRemark: remark,
     };
-
-    await putData<any>(
-      `${process.env.NEXT_PUBLIC_BACKEND_API_URL}/booking-confirmations/approval/${selectedData?.id}`,
-      payload
-    );
-    loadData();
-    setApproveModal(false);
-    setPostponedModal(false);
+    try {
+      if (approvalStatus === "UNAPPROVED") {
+        if (selectedData?.approvalList) {
+          const approvalId = selectedData.approvalList[0].id;
+          await putData<any>(
+            `${process.env.NEXT_PUBLIC_BACKEND_API_URL}/booking-confirmations/unapprove/${approvalId}`,
+            payload
+          );
+          loadData();
+          setUnapproveModal(false);
+          setPostponedModal(false);
+        }
+      } else {
+        await putData<any>(
+          `${process.env.NEXT_PUBLIC_BACKEND_API_URL}/booking-confirmations/approval/${selectedData?.id}`,
+          payload
+        );
+        loadData();
+        setApproveModal(false);
+        setPostponedModal(false);
+      }
+    } catch (error: any) {
+      setIsError(true);
+      setErrorMessage(error.message);
+    }
   };
 
   return (
@@ -3859,6 +3902,11 @@ export default function BookingConfirmationPage() {
           setModalType={setModalType}
           reload={loadData}
           setRowSelection={setSelectedData}
+          disableEdit={
+            !selectedData ||
+            (selectedData &&
+              ["APPROVED", "POSTPONED"].includes(selectedData.approvalStatus))
+          }
           additionalButton={
             <>
               <Dialog open={approveModal} onOpenChange={setApproveModal}>
