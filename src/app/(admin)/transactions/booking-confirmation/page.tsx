@@ -3817,10 +3817,11 @@ export default function BookingConfirmationPage() {
     setSubmitLoading(true);
     if (modalType === "edit") {
       await store.update(data);
+      setSubmitLoading(false);
     } else {
       await store.create(data);
+      setSubmitLoading(false);
     }
-    setSubmitLoading(false);
     if (!pagination.error) {
       closeModal();
       setSelectedData(new Data());
