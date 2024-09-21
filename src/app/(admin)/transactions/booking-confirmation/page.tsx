@@ -3820,6 +3820,8 @@ export default function BookingConfirmationPage() {
     } else {
       await store.create(data);
     }
+
+    setSubmitLoading(false);
     if (!pagination.error) {
       closeModal();
       setSelectedData(new Data());
