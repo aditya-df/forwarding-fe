@@ -3817,10 +3817,8 @@ export default function BookingConfirmationPage() {
     setSubmitLoading(true);
     if (modalType === "edit") {
       await store.update(data);
-      setSubmitLoading(false);
     } else {
       await store.create(data);
-      setSubmitLoading(false);
     }
     if (!pagination.error) {
       closeModal();
@@ -3830,7 +3828,7 @@ export default function BookingConfirmationPage() {
   };
   useEffect(() => {
     if (pagination.error) {
-      console.log(pagination.errorData);
+      setSubmitLoading(false);
       const errorMessage = pagination.errorData.result.map((error: any) => {
         return error.messages.map((message: string) => {
           return message;
