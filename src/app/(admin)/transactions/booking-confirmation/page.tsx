@@ -3941,7 +3941,9 @@ export default function BookingConfirmationPage() {
                       disabled={
                         !selectedData ||
                         (selectedData &&
-                          ["APPROVED"].includes(selectedData.approvalStatus))
+                          ["APPROVED", "CREDIT LIMIT EXCEEDED"].includes(
+                            selectedData.approvalStatus
+                          ))
                       }
                       className="hover:bg-gray-200"
                       onClick={() => setApproveModal(true)}
@@ -4025,9 +4027,11 @@ export default function BookingConfirmationPage() {
                       disabled={
                         !selectedData ||
                         (selectedData &&
-                          ["APPROVED", "POSTPONED"].includes(
-                            selectedData.approvalStatus
-                          ))
+                          [
+                            "APPROVED",
+                            "POSTPONED",
+                            "CREDIT LIMIT EXCEEDED",
+                          ].includes(selectedData.approvalStatus))
                       }
                       size={"sm"}
                       className="hover:bg-gray-200"
