@@ -95,6 +95,7 @@ import { Calendar } from "@/components/ui/calendar";
 import { Toaster } from "@/components/ui/toaster";
 import { useToast } from "@/components/ui/use-toast";
 import useStoreData from "@/hooks/general/useStoreData";
+import { LoadingSubmit } from "@/components/widget/global/loading-submit";
 
 interface modal {
   open: boolean;
@@ -550,6 +551,7 @@ function ModalCreate({ open, save, close, data }: modal) {
     });
   };
   const addItemIncome = () => {
+    selectedIncomeCost.isDeleted = false;
     if (mutatedData.bookingConfirmationProfitloss?.incomeCost) {
       setMutatedData({
         ...mutatedData,
@@ -588,16 +590,32 @@ function ModalCreate({ open, save, close, data }: modal) {
     }
   };
   const removeIncomeData = () => {
-    setMutatedData({
-      ...mutatedData,
-      bookingConfirmationProfitloss: {
-        ...mutatedData.bookingConfirmationProfitloss,
-        incomeCost:
-          mutatedData.bookingConfirmationProfitloss?.incomeCost.filter(
-            (item) => item.id !== selectedIncomeCost.id
-          ),
-      },
-    });
+    if (typeof selectedIncomeCost.id === "string") {
+      setMutatedData({
+        ...mutatedData,
+        bookingConfirmationProfitloss: {
+          ...mutatedData.bookingConfirmationProfitloss,
+          incomeCost:
+            mutatedData.bookingConfirmationProfitloss?.incomeCost.filter(
+              (item) => item.id !== selectedIncomeCost.id
+            ),
+        },
+      });
+    } else {
+      const mutatedIncomeCost =
+        mutatedData.bookingConfirmationProfitloss?.incomeCost.map((item) =>
+          item.id === selectedIncomeCost.id
+            ? { ...item, isDeleted: true }
+            : item
+        );
+      setMutatedData({
+        ...mutatedData,
+        bookingConfirmationProfitloss: {
+          ...mutatedData.bookingConfirmationProfitloss,
+          incomeCost: mutatedIncomeCost,
+        },
+      });
+    }
     closeIncomeModal();
   };
 
@@ -865,6 +883,7 @@ function ModalCreate({ open, save, close, data }: modal) {
           : "",
       },
     };
+    // console.log(updatedData);
     save(updatedData);
   };
 
@@ -3145,7 +3164,8 @@ function ModalCreate({ open, save, close, data }: modal) {
                       rowData={
                         mutatedData.bookingConfirmationProfitloss?.incomeCost?.filter(
                           (data) =>
-                            data.transactionType === TransactionType.INCOME
+                            data.transactionType === TransactionType.INCOME &&
+                            data.isDeleted === false
                         ) || []
                       }
                       setRowSelection={setIncomeRowSelection}
@@ -3593,7 +3613,8 @@ function ModalCreate({ open, save, close, data }: modal) {
                       rowData={
                         mutatedData.bookingConfirmationProfitloss?.incomeCost?.filter(
                           (data) =>
-                            data.transactionType === TransactionType.COST
+                            data.transactionType === TransactionType.COST &&
+                            data.isDeleted === false
                         ) || []
                       }
                       setRowSelection={setIncomeRowSelection}
@@ -3793,14 +3814,13 @@ export default function BookingConfirmationPage() {
 
   const { toast } = useToast();
   const handleSaveModal = async (data: any) => {
-    console.log(pagination);
+    setSubmitLoading(true);
     if (modalType === "edit") {
       await store.update(data);
     } else {
       await store.create(data);
     }
-
-    console.log(pagination);
+    setSubmitLoading(false);
     if (!pagination.error) {
       closeModal();
       setSelectedData(new Data());
@@ -3846,6 +3866,7 @@ export default function BookingConfirmationPage() {
   const [remark, setRemark] = useState("");
   const [isError, setIsError] = useState(false);
   const [errorMessage, setErrorMessage] = useState("");
+  const [submitLoading, setSubmitLoading] = useState(false);
 
   useEffect(() => {
     if (isError) {
@@ -3890,364 +3911,375 @@ export default function BookingConfirmationPage() {
   };
 
   return (
-    <div className="p-4 sm:p-6 md:p-8">
-      <div className="mb-2 flex items-center justify-between">
-        <h1 className="text-2xl font-bold">Booking Confirmation</h1>
-      </div>
-      <div>
-        <Table
-          loading={pagination.loading}
-          rowData={dataStore}
-          columnDefs={columnDefs}
-          setModalType={setModalType}
-          reload={loadData}
-          setRowSelection={setSelectedData}
-          disableEdit={
-            !selectedData ||
-            (selectedData &&
-              ["APPROVED", "POSTPONED"].includes(selectedData.approvalStatus))
-          }
-          additionalButton={
-            <>
-              <Dialog open={approveModal} onOpenChange={setApproveModal}>
-                <DialogTrigger asChild>
-                  <Button
-                    variant={"ghost"}
-                    size={"sm"}
-                    disabled={
-                      !selectedData ||
-                      (selectedData &&
-                        ["APPROVED"].includes(selectedData.approvalStatus))
-                    }
-                    className="hover:bg-gray-200"
-                    onClick={() => setApproveModal(true)}
-                  >
-                    <FaCheck className="mr-2 h-4 w-4" /> Approval
-                  </Button>
-                </DialogTrigger>
-                <DialogContent className="min-w-[70vw]">
-                  <div className="flex items-center justify-between">
-                    <h1 className="text-2xl font-bold">
-                      Approve Booking Confirmation
-                    </h1>
-                  </div>
-                  <div className="w-fit">
-                    <SubHeader
-                      save={() => aproveBookingConfirmation("APPROVED")}
-                      close={() => setApproveModal(false)}
-                    />
-                  </div>
-                  <div className="grid grid-cols-4 gap-4 items-center">
-                    <Label htmlFor="code" className="text-right">
-                      Aproval Remark
-                    </Label>
-                    <Input
-                      id="code"
-                      className="col-span-3"
-                      value={remark}
-                      onChange={(e) => setRemark(e.target.value)}
-                    />
-                  </div>
-                </DialogContent>
-              </Dialog>
-              <Dialog open={unapproveModal} onOpenChange={setUnapproveModal}>
-                <DialogTrigger asChild>
-                  <Button
-                    variant={"ghost"}
-                    size={"sm"}
-                    className="hover:bg-gray-200"
-                    disabled={
-                      !selectedData ||
-                      (selectedData &&
-                        !["APPROVED"].includes(selectedData.approvalStatus)) ||
-                      selectedData.shipmentOrder !== null
-                    }
-                    onClick={() => setUnapproveModal(true)}
-                  >
-                    <Cross2Icon className="mr-2 h-4 w-4" /> Unapproval
-                  </Button>
-                </DialogTrigger>
-                <DialogContent className="min-w-[70vw]">
-                  <div className="flex items-center justify-between">
-                    <h1 className="text-2xl font-bold">
-                      Unapprove Booking Confirmation
-                    </h1>
-                  </div>
-                  <div className="w-fit">
-                    <SubHeader
-                      save={() => aproveBookingConfirmation("UNAPPROVED")}
-                      close={() => setUnapproveModal(false)}
-                    />
-                  </div>
-                  <div className="grid grid-cols-4 gap-4 items-center">
-                    <Label htmlFor="code" className="text-right">
-                      Unaproval Remark
-                    </Label>
-                    <Input
-                      id="code"
-                      className="col-span-3"
-                      value={remark}
-                      onChange={(e) => setRemark(e.target.value)}
-                    />
-                  </div>
-                </DialogContent>
-              </Dialog>
-              <Dialog open={PostponedModal} onOpenChange={setPostponedModal}>
-                <DialogTrigger asChild>
-                  <Button
-                    variant={"ghost"}
-                    disabled={
-                      !selectedData ||
-                      (selectedData &&
-                        ["APPROVED", "POSTPONED"].includes(
-                          selectedData.approvalStatus
-                        ))
-                    }
-                    size={"sm"}
-                    className="hover:bg-gray-200"
-                    onClick={() => setPostponedModal(true)}
-                  >
-                    <MdBlock className="mr-2 h-4 w-4" /> Postponed
-                  </Button>
-                </DialogTrigger>
-                <DialogContent className="min-w-[70vw]">
-                  <div className="flex items-center justify-between">
-                    <h1 className="text-2xl font-bold">
-                      Postponed Booking Confirmation
-                    </h1>
-                  </div>
-                  <div className="w-fit">
-                    <SubHeader
-                      save={() => aproveBookingConfirmation("POSTPONED")}
-                      close={() => setPostponedModal(false)}
-                    />
-                  </div>
-                  <div className="grid grid-cols-4 gap-4 items-center">
-                    <Label htmlFor="code" className="text-right">
-                      Postponed Remark
-                    </Label>
-                    <Input
-                      id="code"
-                      className="col-span-3"
-                      value={remark}
-                      onChange={(e) => setRemark(e.target.value)}
-                    />
-                  </div>
-                </DialogContent>
-              </Dialog>
-              <Dialog>
-                <DialogTrigger>
-                  <Button
-                    variant={"ghost"}
-                    size={"sm"}
-                    className="hover:bg-gray-200"
-                  >
-                    <FaRegCopy className="mr-2 h-4 w-4" /> Copy BC
-                  </Button>
-                </DialogTrigger>
-                <DialogContent className="min-w-[60vw]">
-                  <div className="mb-2 flex items-center justify-between">
-                    <h1 className="text-2xl font-bold">List Customer</h1>
-                  </div>
-                  <div className="grid gap-y-2">
-                    <div className="grid grid-cols-4 gap-4 items-center">
-                      <Label htmlFor="initial-company" className="text-right">
-                        Job Type
-                      </Label>
-                      <Select>
-                        <SelectTrigger className="w-[180px]">
-                          <SelectValue placeholder="User Type" />
-                        </SelectTrigger>
-                        <SelectContent>
-                          <SelectItem value="light">Sea Export</SelectItem>
-                          <SelectItem value="light">Sea Import</SelectItem>
-                          <SelectItem value="light">Air Export</SelectItem>
-                          <SelectItem value="light">Air Import</SelectItem>
-                          <SelectItem value="light">PPJK Sea Export</SelectItem>
-                          <SelectItem value="light">PPJK Sea Import</SelectItem>
-                          <SelectItem value="light">PPJK Air Export</SelectItem>
-                          <SelectItem value="light">Domestic</SelectItem>
-                          <SelectItem value="light">Trucking</SelectItem>
-                        </SelectContent>
-                      </Select>
-                    </div>
-
-                    <div className="grid grid-cols-4 gap-4 items-center">
-                      <Label htmlFor="city" className="text-right">
-                        Booking Confirmation No.
-                      </Label>
-                      <div className="col-span-3 flex gap-2">
-                        <Input id="continent_code" disabled />
-                        <Dialog>
-                          <DialogTrigger>
-                            <Button variant={"outline"}>:</Button>
-                          </DialogTrigger>
-                          <DialogContent>
-                            <div className="mb-2 flex items-center justify-between">
-                              <h1 className="text-2xl font-bold">
-                                List Booking Confirmation
-                              </h1>
-                            </div>
-                            <Table
-                              columnDefs={bookingConfirmationColumn}
-                              dataOnly
-                            />
-                          </DialogContent>
-                        </Dialog>
-                      </div>
-                    </div>
-
-                    <div className="grid grid-cols-4 gap-4 items-center">
-                      <Label htmlFor="city" className="text-right">
-                        Booking Date
-                      </Label>
-                      <Input
-                        id="continent_code"
-                        className="col-span-3"
-                        disabled
-                      />
-                    </div>
-
-                    <div className="grid grid-cols-4 gap-4 items-center">
-                      <Label htmlFor="city" className="text-right">
-                        Customer Name
-                      </Label>
-                      <Input
-                        id="continent_code"
-                        className="col-span-3"
-                        disabled
-                      />
-                    </div>
-                    <div className="grid grid-cols-4 gap-4 items-center">
-                      <Label htmlFor="city" className="text-right">
-                        PIC Name
-                      </Label>
-                      <Input
-                        id="continent_code"
-                        className="col-span-3"
-                        disabled
-                      />
-                    </div>
-                    <div className="grid grid-cols-4 gap-4 items-center">
-                      <Label htmlFor="city" className="text-right">
-                        Receipt Place
-                      </Label>
-                      <Input
-                        id="continent_code"
-                        className="col-span-3"
-                        disabled
-                      />
-                    </div>
-                    <div className="grid grid-cols-4 gap-4 items-center">
-                      <Label htmlFor="city" className="text-right">
-                        Delivery Place
-                      </Label>
-                      <Input
-                        id="continent_code"
-                        className="col-span-3"
-                        disabled
-                      />
-                    </div>
-                  </div>
-
-                  <div className="grid grid-cols-4 gap-4 items-center">
-                    <Label
-                      htmlFor="int-name"
-                      className="flex gap-x-2 items-center justify-end"
+    <>
+      {submitLoading ? <LoadingSubmit /> : <></>}
+      <div className="p-4 sm:p-6 md:p-8">
+        <div className="mb-2 flex items-center justify-between">
+          <h1 className="text-2xl font-bold">Booking Confirmation</h1>
+        </div>
+        <div>
+          <Table
+            loading={pagination.loading}
+            rowData={dataStore}
+            columnDefs={columnDefs}
+            setModalType={setModalType}
+            reload={loadData}
+            setRowSelection={setSelectedData}
+            disableEdit={
+              !selectedData ||
+              (selectedData &&
+                ["APPROVED", "POSTPONED"].includes(selectedData.approvalStatus))
+            }
+            additionalButton={
+              <>
+                <Dialog open={approveModal} onOpenChange={setApproveModal}>
+                  <DialogTrigger asChild>
+                    <Button
+                      variant={"ghost"}
+                      size={"sm"}
+                      disabled={
+                        !selectedData ||
+                        (selectedData &&
+                          ["APPROVED"].includes(selectedData.approvalStatus))
+                      }
+                      className="hover:bg-gray-200"
+                      onClick={() => setApproveModal(true)}
                     >
-                      Copy All Data
-                      <TooltipProvider>
-                        <Tooltip>
-                          <TooltipTrigger>
-                            <BsFillQuestionCircleFill />
-                          </TooltipTrigger>
-                          <TooltipContent>
-                            <p className="w-64 text-center">
-                              If you choose Yes. then ALL data will be copied
-                              including Cargo and Profit Loss
-                            </p>
-                          </TooltipContent>
-                        </Tooltip>
-                      </TooltipProvider>
-                    </Label>
-                    <RadioGroup
-                      defaultValue="option-one"
-                      className="col-span-3 flex gap-x-4 gap-y-3"
+                      <FaCheck className="mr-2 h-4 w-4" /> Approval
+                    </Button>
+                  </DialogTrigger>
+                  <DialogContent className="min-w-[70vw]">
+                    <div className="flex items-center justify-between">
+                      <h1 className="text-2xl font-bold">
+                        Approve Booking Confirmation
+                      </h1>
+                    </div>
+                    <div className="w-fit">
+                      <SubHeader
+                        save={() => aproveBookingConfirmation("APPROVED")}
+                        close={() => setApproveModal(false)}
+                      />
+                    </div>
+                    <div className="grid grid-cols-4 gap-4 items-center">
+                      <Label htmlFor="code" className="text-right">
+                        Aproval Remark
+                      </Label>
+                      <Input
+                        id="code"
+                        className="col-span-3"
+                        value={remark}
+                        onChange={(e) => setRemark(e.target.value)}
+                      />
+                    </div>
+                  </DialogContent>
+                </Dialog>
+                <Dialog open={unapproveModal} onOpenChange={setUnapproveModal}>
+                  <DialogTrigger asChild>
+                    <Button
+                      variant={"ghost"}
+                      size={"sm"}
+                      className="hover:bg-gray-200"
+                      disabled={
+                        !selectedData ||
+                        (selectedData &&
+                          !["APPROVED"].includes(
+                            selectedData.approvalStatus
+                          )) ||
+                        selectedData.shipmentOrder !== null
+                      }
+                      onClick={() => setUnapproveModal(true)}
                     >
-                      <div className="flex items-center space-x-0.5">
-                        <RadioGroupItem value="option-one" id="option-one" />
-                        <Label htmlFor="option-one">Yes</Label>
+                      <Cross2Icon className="mr-2 h-4 w-4" /> Unapproval
+                    </Button>
+                  </DialogTrigger>
+                  <DialogContent className="min-w-[70vw]">
+                    <div className="flex items-center justify-between">
+                      <h1 className="text-2xl font-bold">
+                        Unapprove Booking Confirmation
+                      </h1>
+                    </div>
+                    <div className="w-fit">
+                      <SubHeader
+                        save={() => aproveBookingConfirmation("UNAPPROVED")}
+                        close={() => setUnapproveModal(false)}
+                      />
+                    </div>
+                    <div className="grid grid-cols-4 gap-4 items-center">
+                      <Label htmlFor="code" className="text-right">
+                        Unaproval Remark
+                      </Label>
+                      <Input
+                        id="code"
+                        className="col-span-3"
+                        value={remark}
+                        onChange={(e) => setRemark(e.target.value)}
+                      />
+                    </div>
+                  </DialogContent>
+                </Dialog>
+                <Dialog open={PostponedModal} onOpenChange={setPostponedModal}>
+                  <DialogTrigger asChild>
+                    <Button
+                      variant={"ghost"}
+                      disabled={
+                        !selectedData ||
+                        (selectedData &&
+                          ["APPROVED", "POSTPONED"].includes(
+                            selectedData.approvalStatus
+                          ))
+                      }
+                      size={"sm"}
+                      className="hover:bg-gray-200"
+                      onClick={() => setPostponedModal(true)}
+                    >
+                      <MdBlock className="mr-2 h-4 w-4" /> Postponed
+                    </Button>
+                  </DialogTrigger>
+                  <DialogContent className="min-w-[70vw]">
+                    <div className="flex items-center justify-between">
+                      <h1 className="text-2xl font-bold">
+                        Postponed Booking Confirmation
+                      </h1>
+                    </div>
+                    <div className="w-fit">
+                      <SubHeader
+                        save={() => aproveBookingConfirmation("POSTPONED")}
+                        close={() => setPostponedModal(false)}
+                      />
+                    </div>
+                    <div className="grid grid-cols-4 gap-4 items-center">
+                      <Label htmlFor="code" className="text-right">
+                        Postponed Remark
+                      </Label>
+                      <Input
+                        id="code"
+                        className="col-span-3"
+                        value={remark}
+                        onChange={(e) => setRemark(e.target.value)}
+                      />
+                    </div>
+                  </DialogContent>
+                </Dialog>
+                <Dialog>
+                  <DialogTrigger>
+                    <Button
+                      variant={"ghost"}
+                      size={"sm"}
+                      className="hover:bg-gray-200"
+                    >
+                      <FaRegCopy className="mr-2 h-4 w-4" /> Copy BC
+                    </Button>
+                  </DialogTrigger>
+                  <DialogContent className="min-w-[60vw]">
+                    <div className="mb-2 flex items-center justify-between">
+                      <h1 className="text-2xl font-bold">List Customer</h1>
+                    </div>
+                    <div className="grid gap-y-2">
+                      <div className="grid grid-cols-4 gap-4 items-center">
+                        <Label htmlFor="initial-company" className="text-right">
+                          Job Type
+                        </Label>
+                        <Select>
+                          <SelectTrigger className="w-[180px]">
+                            <SelectValue placeholder="User Type" />
+                          </SelectTrigger>
+                          <SelectContent>
+                            <SelectItem value="light">Sea Export</SelectItem>
+                            <SelectItem value="light">Sea Import</SelectItem>
+                            <SelectItem value="light">Air Export</SelectItem>
+                            <SelectItem value="light">Air Import</SelectItem>
+                            <SelectItem value="light">
+                              PPJK Sea Export
+                            </SelectItem>
+                            <SelectItem value="light">
+                              PPJK Sea Import
+                            </SelectItem>
+                            <SelectItem value="light">
+                              PPJK Air Export
+                            </SelectItem>
+                            <SelectItem value="light">Domestic</SelectItem>
+                            <SelectItem value="light">Trucking</SelectItem>
+                          </SelectContent>
+                        </Select>
                       </div>
-                      <div className="flex items-center space-x-0.5">
-                        <RadioGroupItem value="option-two" id="option-two" />
-                        <Label htmlFor="option-two">No</Label>
-                      </div>
-                    </RadioGroup>
-                  </div>
 
-                  <div className="flex justify-end gap-x-2">
-                    <Button type="submit" variant={"outline"}>
-                      Ok
-                    </Button>
-                    <Button type="submit" variant={"outline"}>
-                      Cancel
-                    </Button>
-                  </div>
-                </DialogContent>
-              </Dialog>
-            </>
+                      <div className="grid grid-cols-4 gap-4 items-center">
+                        <Label htmlFor="city" className="text-right">
+                          Booking Confirmation No.
+                        </Label>
+                        <div className="col-span-3 flex gap-2">
+                          <Input id="continent_code" disabled />
+                          <Dialog>
+                            <DialogTrigger>
+                              <Button variant={"outline"}>:</Button>
+                            </DialogTrigger>
+                            <DialogContent>
+                              <div className="mb-2 flex items-center justify-between">
+                                <h1 className="text-2xl font-bold">
+                                  List Booking Confirmation
+                                </h1>
+                              </div>
+                              <Table
+                                columnDefs={bookingConfirmationColumn}
+                                dataOnly
+                              />
+                            </DialogContent>
+                          </Dialog>
+                        </div>
+                      </div>
+
+                      <div className="grid grid-cols-4 gap-4 items-center">
+                        <Label htmlFor="city" className="text-right">
+                          Booking Date
+                        </Label>
+                        <Input
+                          id="continent_code"
+                          className="col-span-3"
+                          disabled
+                        />
+                      </div>
+
+                      <div className="grid grid-cols-4 gap-4 items-center">
+                        <Label htmlFor="city" className="text-right">
+                          Customer Name
+                        </Label>
+                        <Input
+                          id="continent_code"
+                          className="col-span-3"
+                          disabled
+                        />
+                      </div>
+                      <div className="grid grid-cols-4 gap-4 items-center">
+                        <Label htmlFor="city" className="text-right">
+                          PIC Name
+                        </Label>
+                        <Input
+                          id="continent_code"
+                          className="col-span-3"
+                          disabled
+                        />
+                      </div>
+                      <div className="grid grid-cols-4 gap-4 items-center">
+                        <Label htmlFor="city" className="text-right">
+                          Receipt Place
+                        </Label>
+                        <Input
+                          id="continent_code"
+                          className="col-span-3"
+                          disabled
+                        />
+                      </div>
+                      <div className="grid grid-cols-4 gap-4 items-center">
+                        <Label htmlFor="city" className="text-right">
+                          Delivery Place
+                        </Label>
+                        <Input
+                          id="continent_code"
+                          className="col-span-3"
+                          disabled
+                        />
+                      </div>
+                    </div>
+
+                    <div className="grid grid-cols-4 gap-4 items-center">
+                      <Label
+                        htmlFor="int-name"
+                        className="flex gap-x-2 items-center justify-end"
+                      >
+                        Copy All Data
+                        <TooltipProvider>
+                          <Tooltip>
+                            <TooltipTrigger>
+                              <BsFillQuestionCircleFill />
+                            </TooltipTrigger>
+                            <TooltipContent>
+                              <p className="w-64 text-center">
+                                If you choose Yes. then ALL data will be copied
+                                including Cargo and Profit Loss
+                              </p>
+                            </TooltipContent>
+                          </Tooltip>
+                        </TooltipProvider>
+                      </Label>
+                      <RadioGroup
+                        defaultValue="option-one"
+                        className="col-span-3 flex gap-x-4 gap-y-3"
+                      >
+                        <div className="flex items-center space-x-0.5">
+                          <RadioGroupItem value="option-one" id="option-one" />
+                          <Label htmlFor="option-one">Yes</Label>
+                        </div>
+                        <div className="flex items-center space-x-0.5">
+                          <RadioGroupItem value="option-two" id="option-two" />
+                          <Label htmlFor="option-two">No</Label>
+                        </div>
+                      </RadioGroup>
+                    </div>
+
+                    <div className="flex justify-end gap-x-2">
+                      <Button type="submit" variant={"outline"}>
+                        Ok
+                      </Button>
+                      <Button type="submit" variant={"outline"}>
+                        Cancel
+                      </Button>
+                    </div>
+                  </DialogContent>
+                </Dialog>
+              </>
+            }
+            limit={pagination.limit}
+            setLimit={pagination.setLimit}
+            currentPage={pagination.currentPage}
+            totalData={pagination.totalData}
+            totalPages={pagination.totalPages}
+            setPage={pagination.setPage}
+            addCustomPagination={(data) => {
+              setCustomPagination({ ...customPagination, ...data });
+            }}
+            disableDelete={
+              !selectedData ||
+              (selectedData &&
+                !["UNAPPROVED", "NEW"].includes(selectedData.approvalStatus))
+            }
+            // disableEdit={
+            //   !selectedData ||
+            //   (selectedData &&
+            //     ["APPROVED"].includes(selectedData.approvalStatus) &&
+            //     selectedData.shipmentOrder !== null)
+            // }
+          />
+        </div>
+        <ModalCreate
+          open={
+            modalType === "create" ||
+            (modalType === "edit" &&
+              selectedData?.id != null &&
+              "id" in selectedData)
           }
-          limit={pagination.limit}
-          setLimit={pagination.setLimit}
-          currentPage={pagination.currentPage}
-          totalData={pagination.totalData}
-          totalPages={pagination.totalPages}
-          setPage={pagination.setPage}
-          addCustomPagination={(data) => {
-            setCustomPagination({ ...customPagination, ...data });
-          }}
-          disableDelete={
-            !selectedData ||
-            (selectedData &&
-              !["UNAPPROVED", "NEW"].includes(selectedData.approvalStatus))
-          }
-          // disableEdit={
-          //   !selectedData ||
-          //   (selectedData &&
-          //     ["APPROVED"].includes(selectedData.approvalStatus) &&
-          //     selectedData.shipmentOrder !== null)
-          // }
+          close={closeModal}
+          save={handleSaveModal}
+          data={selectedData}
         />
-      </div>
-      <ModalCreate
-        open={
-          modalType === "create" ||
-          (modalType === "edit" &&
+        <ModalConfirmation
+          open={
+            modalType === "delete" &&
             selectedData?.id != null &&
-            "id" in selectedData)
-        }
-        close={closeModal}
-        save={handleSaveModal}
-        data={selectedData}
-      />
-      <ModalConfirmation
-        open={
-          modalType === "delete" &&
-          selectedData?.id != null &&
-          "id" in selectedData
-        }
-        close={closeModal}
-        save={handleDelete}
-      />
-      <ModalNotification
-        open={
-          (modalType === "delete" || modalType === "edit") &&
-          selectedData?.id == null
-        }
-        close={closeModal}
-        save={handleDelete}
-      />
-      <Toaster />
-    </div>
+            "id" in selectedData
+          }
+          close={closeModal}
+          save={handleDelete}
+        />
+        <ModalNotification
+          open={
+            (modalType === "delete" || modalType === "edit") &&
+            selectedData?.id == null
+          }
+          close={closeModal}
+          save={handleDelete}
+        />
+        <Toaster />
+      </div>
+    </>
   );
 }

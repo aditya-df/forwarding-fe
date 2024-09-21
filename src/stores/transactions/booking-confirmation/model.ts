@@ -77,6 +77,7 @@ export class EstimatedProfitLossItem {
   quantity!: number;
   perUnitCost!: number;
   totalAmount!: number;
+  isDeleted!: boolean;
 }
 
 export class Data extends BaseData {
